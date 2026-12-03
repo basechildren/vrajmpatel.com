@@ -32,11 +32,11 @@ updates:
           - patch
     ignore:
       # Direct dependency is required for pnpm OG builds; match astro-og-canvas.
-      # astro-og-canvas 0.13.1 requires canvaskit-wasm ^0.42.0.
+      # astro-og-canvas 0.13.3 requires canvaskit-wasm ^0.42.0.
       - dependency-name: canvaskit-wasm
         versions:
           - ">=0.43.0"
-      # @astrojs/check 0.9.10 currently declares TypeScript <=6.
+      # @astrojs/check 0.9.12 supports TypeScript 5 and 6.
       - dependency-name: typescript
         versions:
           - ">=7.0.0"

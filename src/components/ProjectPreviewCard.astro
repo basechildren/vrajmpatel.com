@@ -1,0 +1,315 @@
+---
+import { Image } from "astro:assets";
+import seeMyRacePoster from "../assets/seemyrace-production-site-poster.webp";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+{
+  slug === "operational-ticket-intelligence" && (
+    <div class="preview-card preview-card--ticket" aria-label="Operational Ticket Intelligence benchmark and policy preview">
+      <div class="preview-chrome">
+        <span class="preview-chrome-title">ticket-ops · eval &amp; guardrails</span>
+        <span class="preview-pill preview-pill--ok">Read-only guard</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-metrics-row">
+          <div class="preview-kpi">
+            <span class="preview-kpi-label">BERT sealed-test</span>
+            <strong class="preview-kpi-value">82.63%</strong>
+            <span class="preview-kpi-delta">+5.36 macro-F1 vs XGBoost</span>
+          </div>
+          <div class="preview-kpi">
+            <span class="preview-kpi-label">Gzip chart payload</span>
+            <strong class="preview-kpi-value">123 KB</strong>
+            <span class="preview-kpi-delta">−66% from Plotly (361 KB)</span>
+          </div>
+        </div>
+        <div class="preview-bars" aria-hidden="true">
+          <div class="preview-bar-row">
+            <span>BERT candidate</span>
+            <div class="preview-bar-track"><div class="preview-bar-fill preview-bar-fill--accent" style="width: 82.6%" /></div>
+            <strong>0.756 F1</strong>
+          </div>
+          <div class="preview-bar-row">
+            <span>XGBoost baseline</span>
+            <div class="preview-bar-track"><div class="preview-bar-fill preview-bar-fill--muted" style="width: 74%" /></div>
+            <strong>0.703 F1</strong>
+          </div>
+        </div>
+        <div class="preview-policy-strip">
+          <span>10,803 reconciled tickets</span>
+          <span>35,001 conversations</span>
+          <span>24.2 ms p50 read</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  slug === "building-indian-parliamentary-datasets" && (
+    <div class="preview-card preview-card--pipeline" aria-label="Indian Parliamentary Data ASR and checkpoint pipeline preview">
+      <div class="preview-chrome">
+        <span class="preview-chrome-title">parliament-etl · asr + sqlite</span>
+        <span class="preview-pill preview-pill--accent">200+ hrs · 1951–2024</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-metrics-row">
+          <div class="preview-kpi">
+            <span class="preview-kpi-label">Hindi CLM Word Error Rate</span>
+            <strong class="preview-kpi-value">40.1% → 30.1%</strong>
+            <span class="preview-kpi-delta">−10.0 pts · 110K-word CLM</span>
+          </div>
+          <div class="preview-kpi">
+            <span class="preview-kpi-label">AWS run efficiency</span>
+            <strong class="preview-kpi-value">$0.03/min</strong>
+            <span class="preview-kpi-delta">181 speeches · ~$216 spend</span>
+          </div>
+        </div>
+        <div class="preview-stages" aria-hidden="true">
+          <span class="preview-stage preview-stage--done">S3 Manifest ✓</span>
+          <span class="preview-stage-arrow">→</span>
+          <span class="preview-stage preview-stage--done">SQLite Cursor ✓</span>
+          <span class="preview-stage-arrow">→</span>
+          <span class="preview-stage preview-stage--active">PyMuPDF + Fuzzy</span>
+        </div>
+        <div class="preview-policy-strip">
+          <span>6 ASR engines evaluated</span>
+          <span>2,526 Lok Sabha checkpoint</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  slug === "full-stack-biometric-marathon" && (
+    <figure class="preview-card preview-card--product">
+      <div class="preview-chrome">
+        <span class="preview-chrome-title">seemyrace.ecolocate.org</span>
+        <span class="preview-pill preview-pill--ok">Live production</span>
+      </div>
+      <a
+        href="https://seemyrace.ecolocate.org/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="preview-image-link"
+        data-ph-event="outbound_link_clicked"
+        data-ph-resource="project_site"
+        data-ph-project={slug}
+        data-ph-placement="project_card_media"
+        aria-label="Open SeeMyRace live production website (opens in a new tab)"
+      >
+        <Image
+          src={seeMyRacePoster}
+          alt="SeeMyRace live production web application homepage"
+          width={1440}
+          height={900}
+          widths={[480, 768, 1280]}
+          sizes="(min-width: 960px) 560px, calc(100vw - 48px)"
+          format="webp"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="preview-caption">
+        <span>Production race-photo service · YOLOv8 + PaddleOCR + ArcFace/pgvector</span>
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .preview-card {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .preview-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .preview-chrome-title {
+    font: 500 0.75rem/1.3 var(--font-mono);
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .preview-pill {
+    flex-shrink: 0;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font: 500 0.75rem/1.25 var(--font-mono);
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    color: var(--copy);
+  }
+  .preview-pill--ok {
+    border-color: color-mix(in oklch, var(--signal-ok) 35%, transparent);
+    background: var(--signal-ok-soft);
+    color: var(--signal-ok);
+  }
+  .preview-pill--accent {
+    border-color: color-mix(in oklch, var(--accent) 35%, transparent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .preview-body {
+    padding: 1rem;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .preview-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .preview-kpi {
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .preview-kpi-label {
+    display: block;
+    font: 500 0.75rem/1.3 var(--font-mono);
+    color: var(--muted);
+  }
+  .preview-kpi-value {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .preview-kpi-delta {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--copy);
+  }
+  .preview-bars {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .preview-bar-row {
+    display: grid;
+    grid-template-columns: 7.75rem minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    gap: 0.65rem;
+    font: 400 0.75rem/1.3 var(--font-mono);
+    color: var(--copy);
+  }
+  .preview-bar-row strong {
+    text-align: right;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .preview-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .preview-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .preview-bar-fill--accent {
+    background: var(--accent);
+  }
+  .preview-bar-fill--muted {
+    background: var(--line-strong);
+  }
+  .preview-stages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .preview-stage {
+    padding: 0.28rem 0.6rem;
+    border-radius: 6px;
+    font: 500 0.75rem/1.3 var(--font-mono);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .preview-stage--done {
+    border-color: color-mix(in oklch, var(--signal-ok) 40%, transparent);
+    background: var(--signal-ok-soft);
+    color: var(--signal-ok);
+  }
+  .preview-stage--active {
+    border-color: color-mix(in oklch, var(--accent) 40%, transparent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .preview-stage-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .preview-policy-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.85rem;
+    font: 400 0.75rem/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+  .preview-image-link {
+    display: block;
+    background: var(--paper-2);
+  }
+  .preview-image-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .preview-caption {
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    font: 400 0.75rem/1.45 var(--font-mono);
+    color: var(--muted);
+  }
+  @media (max-width: 520px) {
+    .preview-metrics-row {
+      grid-template-columns: 1fr;
+    }
+    .preview-bar-row {
+      grid-template-columns: 1fr auto;
+    }
+    .preview-bar-track {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+</style>

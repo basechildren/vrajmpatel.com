@@ -1,74 +1,179 @@
 ---
-interface Props { sections: { id: string; label: string }[]; }
-const { sections } = Astro.props;
+interface Props {
+  sections: { id: string; label: string }[];
+  projectSlug?: string;
+}
+
+const { sections, projectSlug } = Astro.props;
 ---
+
 <nav class="case-nav case-tree" aria-label="On this page" data-case-navigation>
   <div class="case-tree-links">
-    {sections.map((section, index) => <a href={`#${section.id}`} aria-current={index === 0 ? "location" : undefined}>
-      <span class="tree-branch" aria-hidden="true">{index === sections.length - 1 ? "└─" : "├─"}</span>
-      <span class="tree-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-      <span>{section.label}</span><span class="tree-marker" aria-hidden="true"></span>
-    </a>)}
+    {
+      sections.map((section, index) => (
+        <a
+          href={`#${section.id}`}
+          aria-current={index === 0 ? "location" : undefined}
+          data-ph-event="toc_jumped"
+          data-ph-section={section.id}
+          data-ph-project={projectSlug}
+        >
+          <span class="tree-index" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span>{section.label}</span>
+          <span class="tree-marker" aria-hidden="true" />
+        </a>
+      ))
+    }
   </div>
 </nav>
+
 <script>
   const nav = document.querySelector<HTMLElement>("[data-case-navigation]");
   if (nav) {
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
-    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
     let pending = false;
+
     const update = () => {
       let current = 0;
-      sections.forEach((section, i) => { if (section && section.getBoundingClientRect().top <= 170) current = i; });
+      sections.forEach((section, i) => {
+        if (section && section.getBoundingClientRect().top <= 170) current = i;
+      });
       links.forEach((link, i) => {
         if (i === current) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
       pending = false;
     };
-    document.addEventListener("scroll", () => {
-      if (!pending) { pending = true; requestAnimationFrame(update); }
-    }, { passive: true });
+
+    document.addEventListener(
+      "scroll",
+      () => {
+        if (!pending) {
+          pending = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
     update();
   }
-  // Deep links to evidence remain useful when an ancestor is collapsed.
+
   const openHashTarget = () => {
     let target: HTMLElement | null = null;
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { return; }
+    try {
+      target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch {
+      return;
+    }
     if (!target) return;
     let ancestor = target.parentElement;
     let opened = false;
     while (ancestor) {
-      if (ancestor instanceof HTMLDetailsElement && !ancestor.open) { ancestor.open = true; opened = true; }
+      if (ancestor instanceof HTMLDetailsElement && !ancestor.open) {
+        ancestor.open = true;
+        opened = true;
+      }
       ancestor = ancestor.parentElement;
     }
     if (opened) target.scrollIntoView({ behavior: "instant" });
   };
+
   window.addEventListener("hashchange", openHashTarget);
   openHashTarget();
 </script>
 
 <style>
-  .case-nav.case-tree { min-width: 0; max-width: 100%; position: sticky; top: 5.5rem; display: block; z-index: 20; margin-top: 0; background: var(--paper, #faf9f6); border-bottom: 1px solid var(--line); overflow: visible; }
-  .case-tree-links { min-width: 0; max-width: 100%; display: flex; gap: 1.25rem; overflow-x: auto; scrollbar-width: thin; }
-  .case-tree a { gap: .45rem; font-family: var(--font-mono); font-size: .7rem; min-height: 3.5rem; }
-  .tree-branch, .tree-marker { display: none; }
-  .tree-index { color: var(--muted); font-size: .6rem; }
-  @media (min-width: 1024px) {
-    .case-nav.case-tree { top: 7rem; align-self: start; margin-top: 2.5rem; padding: .3rem 0 1.25rem 1rem; border: 0; border-left: 1px solid var(--line); background: transparent; }
-    .case-tree-links { display: grid; gap: 0; overflow: visible; }
-    .case-tree a { gap: .4rem; min-height: 2.75rem; border: 0; font-size: .67rem; white-space: normal; line-height: 1.5; }
-    .tree-branch { display: inline; color: var(--muted); }
-    .tree-marker { display: block; margin-left: auto; margin-right: .25rem; width: 5px; height: 5px; flex-shrink: 0; border-radius: 50%; background: transparent; }
-    .case-tree a[aria-current="location"] { color: var(--accent); }
-    .case-tree a[aria-current="location"] .tree-marker { background: var(--accent); }
-    .case-tree::after { bottom: auto; top: 0; width: 2px; height: 100%; transform-origin: top; }
+  .case-nav.case-tree {
+    min-width: 0;
+    max-width: 100%;
+    position: sticky;
+    top: 4.4rem;
+    display: block;
+    z-index: 20;
+    margin-top: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
   }
-  @supports (animation-timeline: scroll()) {
-    @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-      .case-tree::after { animation: case-reading-progress linear both; animation-timeline: scroll(root); }
+  .case-tree-links {
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .case-tree a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--copy);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+  .case-tree a:hover,
+  .case-tree a[aria-current="location"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tree-marker {
+    display: none;
+  }
+  .tree-index {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .case-nav.case-tree {
+      top: 4.8rem;
     }
   }
-  @keyframes case-reading-progress { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @media print { .case-tree { display: none; } }
+  @media (min-width: 1024px) {
+    .case-nav.case-tree {
+      top: 6rem;
+      align-self: start;
+      margin-top: 2rem;
+      padding: 0.25rem 0 1rem 1rem;
+      border: 0;
+      border-left: 1px solid var(--line);
+      background: transparent;
+    }
+    .case-tree-links {
+      display: grid;
+      gap: 0.15rem;
+      overflow: visible;
+    }
+    .case-tree a {
+      min-height: 44px;
+      border: 0;
+      font-size: 0.75rem;
+      white-space: normal;
+      line-height: 1.45;
+    }
+    .tree-marker {
+      display: block;
+      margin-left: auto;
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .case-tree a[aria-current="location"] .tree-marker {
+      background: var(--accent);
+    }
+  }
+  @media print {
+    .case-tree {
+      display: none;
+    }
+  }
 </style>

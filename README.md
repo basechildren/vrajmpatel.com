@@ -49,6 +49,8 @@ Production PostHog ingest is proxied through `https://e.vrajmpatel.com` by
 the Worker in `cloudflare/posthog-proxy`, and CI reads that host from the
 `PUBLIC_POSTHOG_HOST` Actions variable. Apex and `www` remain DNS-only in
 front of GitHub Pages. Always keep `ui_host` at `https://us.posthog.com`.
+Set the `POSTHOG_PROJECT_KEY` secret on the Cloudflare Worker to record
+server-side `resume_pdf_fetched` events for direct `/r/<variant>.pdf` downloads.
 
 The production tracker runs only on the canonical site and loads `posthog-js`
 with analytics and masked session replay on by default. Visitors can opt out

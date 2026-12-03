@@ -1,17 +1,20 @@
 ---
 import { getCollection, render } from "astro:content";
-import ProjectFilm from "../../components/ProjectFilm.astro";
-import WorkflowDemo from "../../components/WorkflowDemo.astro";
 import ContactBlock from "../../components/ContactBlock.astro";
 import CaseNavigation from "../../components/CaseNavigation.astro";
-import { projectDemos } from "../../data/projectDemos";
 import ProofGrid from "../../components/ProofGrid.astro";
 import SystemPath from "../../components/SystemPath.astro";
-import { isPublicProject, isCaseStudy, sortProjects } from "../../lib/projects";
+import TicketOpsPreview from "../../components/TicketOpsPreview.astro";
+import PipelineWorkbenchPreview from "../../components/PipelineWorkbenchPreview.astro";
+import SeeMyRacePreview from "../../components/SeeMyRacePreview.astro";
+import { selectedEngineering } from "../../data/recruiter";
+import { isCaseStudy, isPublicProject, sortProjects } from "../../lib/projects";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
-  const projects = (await getCollection("projects")).filter(isPublicProject);
+  const projects = (await getCollection("projects"))
+    .filter(isPublicProject)
+    .filter(isCaseStudy);
   return projects.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
@@ -20,18 +23,33 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const projects = (await getCollection("projects")).filter(isPublicProject).filter(isCaseStudy).sort(sortProjects);
-const nextProject = projects.length > 1 ? projects[(projects.findIndex(project => project.id === entry.id) + 1) % projects.length] : undefined;
+const engineering = selectedEngineering.find((item) =>
+  item.href.startsWith(`/projects/${entry.id}/#`),
+);
+const projects = (await getCollection("projects"))
+  .filter(isPublicProject)
+  .filter(isCaseStudy)
+  .sort(sortProjects);
+const nextProject =
+  projects.length > 1
+    ? projects[(projects.findIndex((p) => p.id === entry.id) + 1) % projects.length]
+    : undefined;
+
+const hasInteractivePreview =
+  entry.id === "operational-ticket-intelligence" ||
+  entry.id === "building-indian-parliamentary-datasets" ||
+  entry.id === "full-stack-biometric-marathon";
+
 const sections = [
-  ...(entry.data.overview ? [{ id: "overview", label: "Overview" }] : []),
-  ...(projectDemos[entry.id] ? [{ id: "walkthrough", label: "Example" }] : []),
+  ...(entry.data.overview ? [{ id: "overview", label: "Problem" }] : []),
+  ...(hasInteractivePreview ? [{ id: "walkthrough", label: "Interactive preview" }] : []),
   ...(entry.data.proof?.length ? [{ id: "results", label: "Results" }] : []),
   ...(entry.data.systemPath?.length ? [{ id: "architecture", label: "Architecture" }] : []),
-  { id: "evidence", label: "Details & evidence" },
+  { id: "evidence", label: "Details & scope" },
 ];
+
 const hasHeaderResources = Boolean(
-  (entry.data.privateRepo && !entry.data.status) ||
-    (!entry.data.privateRepo && entry.data.github) ||
+  (!entry.data.privateRepo && entry.data.github) ||
     entry.data.paper ||
     entry.data.link,
 );
@@ -41,197 +59,357 @@ const hasHeaderResources = Boolean(
   title={`${entry.data.title} — Vraj Patel`}
   description={entry.data.summary}
   ogImage={`/og/${entry.id}.png`}
-  ogImageAlt={`Project preview for ${entry.data.title}`}
-  schemaType="WebPage"
+  ogImageAlt={`Architecture and engineering case study for ${entry.data.title}`}
+  schemaType="TechArticle"
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Projects", url: "/projects/" },
+    { name: entry.data.title, url: `/projects/${entry.id}/` },
+  ]}
 >
-  <article class="case-study">
-    <a
-      href="/projects"
-      class="inline-flex min-h-11 items-center text-sm underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-    >
-      All projects
+  <article class="case-study" data-case-slug={entry.id}>
+    <a href="/projects/" class="text-link" data-astro-prefetch>
+      <span class="link-arrow link-arrow--left" aria-hidden="true">←</span>
+      <span class="link-label">All projects</span>
     </a>
 
     <header class="case-header">
-      <p class="eyebrow" data-scramble>
-        {entry.data.domain}
-      </p>
+      <p class="eyebrow">{entry.data.domain}</p>
       <h1 class="case-title" style={`view-transition-name: title-${entry.id}`}>
         {entry.data.title}
       </h1>
+      {entry.data.summary && <p class="page-lede">{entry.data.summary}</p>}
+
       {
-        entry.data.summary && (
-          <p class="mt-5 text-base leading-7 text-slate-600 dark:text-slate-400 sm:mt-6 sm:text-lg sm:leading-8">
-            {entry.data.summary}
-          </p>
+        hasHeaderResources && (
+          <div class="case-links">
+            {entry.data.link && (
+              <a
+                href={entry.data.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ph-event="outbound_link_clicked"
+                data-ph-resource="project_site"
+                data-ph-project={entry.id}
+                data-ph-placement="case_header"
+                class="button-primary"
+              >
+                Visit live product
+                <span class="sr-only"> (opens in a new tab)</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {!entry.data.privateRepo && entry.data.github && (
+              <a
+                href={entry.data.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ph-event="outbound_link_clicked"
+                data-ph-resource="github"
+                data-ph-project={entry.id}
+                data-ph-placement="case_header"
+                class="text-link"
+              >
+                <span class="link-label">Source code</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+                <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
+              </a>
+            )}
+            {entry.data.paper && (
+              <a
+                href={entry.data.paper}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ph-event="outbound_link_clicked"
+                data-ph-resource={entry.data.paperResource ?? "paper"}
+                data-ph-project={entry.id}
+                data-ph-placement="case_header"
+                class="text-link"
+              >
+                <span class="link-label">{entry.data.paperLabel ?? "Paper"}</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+                <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
         )
       }
 
-      <div
-        class:list={[
-          "mt-5 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium sm:mt-7",
-          !hasHeaderResources && "hidden",
-        ]}
-      >
-        {
-          entry.data.privateRepo ? (
-            !entry.data.status && (
-              <span class="text-slate-500 dark:text-slate-400">Private project</span>
-            )
-          ) : entry.data.github && (
-            <a
-              href={entry.data.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-ph-event="outbound_link_clicked"
-              data-ph-resource="github"
-              data-ph-project={entry.id}
-              class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-            >
-              Source
-            </a>
-          )
-        }
-        {
-          entry.data.paper && (
-            <a
-              href={entry.data.paper}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-ph-event="outbound_link_clicked"
-              data-ph-resource={entry.data.paperResource ?? "paper"}
-              data-ph-project={entry.id}
-              class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-            >
-              {entry.data.paperLabel ?? "Paper"}
-            </a>
-          )
-        }
-        {
-          entry.data.link && (
-            <a
-              href={entry.data.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-ph-event="outbound_link_clicked"
-              data-ph-resource="project_site"
-              data-ph-project={entry.id}
-              class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-            >
-              Live site
-            </a>
-          )
-        }
+      <div class="case-context">
+        {entry.data.status && <p class="case-status">{entry.data.status}</p>}
+        {entry.data.setting && <p>{entry.data.setting}</p>}
       </div>
 
-      {
-        (entry.data.setting || entry.data.status) && (
-          <dl class="case-specification">
-            {entry.data.setting && (
-              <div>
-                <dt class="font-mono text-xs text-slate-500 dark:text-slate-400">
-                  Setting
-                </dt>
-                <dd class="mt-2 text-sm leading-6 text-slate-800 dark:text-slate-200">
-                  {entry.data.setting}
-                </dd>
-              </div>
-            )}
-            {entry.data.status && (
-              <div>
-                <dt class="font-mono text-xs text-slate-500 dark:text-slate-400">
-                  Status
-                </dt>
-                <dd class="mt-2 text-sm leading-6 text-slate-800 dark:text-slate-200">
-                  {entry.data.status}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )
-      }
+      <dl class="case-specification surface-card" aria-label="Engineering summary">
+        {
+          entry.data.contribution && (
+            <div>
+              <dt>My ownership</dt>
+              <dd>{entry.data.contribution}</dd>
+            </div>
+          )
+        }
+        {
+          engineering && (
+            <div>
+              <dt>Core architectural decision</dt>
+              <dd>{engineering.title}</dd>
+              <dd class="mt-2">
+                <a href={`#${engineering.href.split("#")[1]}`} class="text-link text-xs">
+                  <span class="link-label">Jump to rationale</span>
+                  <span class="link-arrow link-arrow--down" aria-hidden="true">↓</span>
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          entry.data.tech && entry.data.tech.length > 0 && (
+            <div class="case-stack">
+              <dt>
+                {entry.id === "full-stack-biometric-marathon"
+                  ? "System stack"
+                  : "Stack"}
+              </dt>
+              <dd>
+                <ul class="project-feature-stack">
+                  {entry.data.tech.map((item) => (
+                    <li class="stack-chip">{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
     </header>
 
     <div class="case-layout">
-    <CaseNavigation sections={sections} />
-    <div class="case-content">
-    {entry.data.overview && <section id="overview" class="case-overview" aria-labelledby="overview-heading" data-reveal>
-      <p class="eyebrow">Overview</p>
-      <h2 id="overview-heading" class="section-title">The problem</h2>
-      <p>{entry.data.overview.problem}</p>
-      <h3>My contribution</h3>
-      <p>{entry.data.overview.built}</p>
-    </section>}
-    <div class="case-film"><ProjectFilm slug={entry.id} context="case" /></div>
-    <WorkflowDemo project={entry.id} />
-    {entry.data.proof?.length && <section id="results" class="page-section" aria-labelledby="project-evidence-heading">
-      <p class="eyebrow">Measured and implemented</p>
-      <h2 id="project-evidence-heading" class="section-title">Results, with their scope.</h2>
-      <ProofGrid items={entry.data.proof} columns={3} class="mt-6" />
-    </section>}
-    {entry.data.systemPath?.length && <SystemPath steps={entry.data.systemPath} label={entry.data.systemPathLabel} heading={entry.data.systemPathHeading} description={entry.data.systemPathDescription} />}
-    <section id="evidence" class="case-body" aria-label="Details and evidence"><Content /></section>
+      <CaseNavigation sections={sections} projectSlug={entry.id} />
 
-    {
-      entry.data.tech && entry.data.tech.length > 0 && (
-        <section class="border-t border-slate-200 pt-8 dark:border-slate-800" aria-labelledby="technologies-heading">
-          <h2 id="technologies-heading" class="text-lg font-semibold text-slate-950 dark:text-white">
-            Technologies
-          </h2>
-          <p class="mt-3 font-mono text-[0.8125rem] leading-6 text-slate-500 dark:text-slate-400">
-            {entry.data.tech.join(" · ")}
-          </p>
+      <div class="case-content">
+        {
+          entry.data.overview && (
+            <section
+              id="overview"
+              class="case-overview"
+              aria-labelledby="overview-heading"
+              data-track-section="case_overview"
+            >
+              <h2 id="overview-heading" class="section-title">
+                The problem
+              </h2>
+              <p>{entry.data.overview.problem}</p>
+            </section>
+          )
+        }
+
+        {entry.id === "operational-ticket-intelligence" && <TicketOpsPreview />}
+        {entry.id === "building-indian-parliamentary-datasets" && <PipelineWorkbenchPreview />}
+        {entry.id === "full-stack-biometric-marathon" && <SeeMyRacePreview />}
+
+        {
+          entry.data.proof && entry.data.proof.length > 0 && (
+            <section
+              id="results"
+              class="page-section"
+              aria-labelledby="project-evidence-heading"
+              data-track-section="case_results"
+            >
+              <p class="eyebrow">Measured outcomes</p>
+              <h2 id="project-evidence-heading" class="section-title">
+                Key results
+              </h2>
+              <ProofGrid items={entry.data.proof} columns={3} class="mt-5" />
+            </section>
+          )
+        }
+
+        {
+          entry.data.systemPath && entry.data.systemPath.length > 0 && (
+            <SystemPath
+              steps={entry.data.systemPath}
+              topology={entry.data.topology ?? "linear"}
+              label={entry.data.systemPathLabel}
+              heading={entry.data.systemPathHeading}
+              description={entry.data.systemPathDescription}
+            />
+          )
+        }
+
+        <section
+          id="evidence"
+          class="case-body"
+          aria-label="Engineering details and scope"
+          data-track-section="case_evidence"
+        >
+          <Content />
         </section>
-      )
-    }
-    {nextProject && <section class="next-case" aria-labelledby="next-case-heading">
-      <p class="eyebrow">Continue exploring</p>
-      <a href={`/projects/${nextProject.id}`} class="related-project" data-ph-event="project_opened" data-ph-project={nextProject.id} data-ph-placement="related_project"><h2 id="next-case-heading">{nextProject.data.title}</h2><span aria-hidden="true">↗</span></a>
-    </section>}
-    <ContactBlock project={entry.data.title} compact />
-    </div>
+
+        {
+          nextProject && (
+            <section class="next-case" aria-labelledby="next-case-heading">
+              <p class="eyebrow">Continue exploring</p>
+              <a
+                href={`/projects/${nextProject.id}/`}
+                class="related-project"
+                data-astro-prefetch
+                data-ph-event="project_opened"
+                data-ph-project={nextProject.id}
+                data-ph-placement="related_project"
+              >
+                <h2 id="next-case-heading">{nextProject.data.title}</h2>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </section>
+          )
+        }
+
+        <ContactBlock project={entry.data.title} projectSlug={entry.id} compact />
+      </div>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .case-study { max-width: 72rem; margin-inline: auto; }
-  .case-header { margin-top: 2.25rem; padding-bottom: 1.5rem; }
-  .case-title { max-width: 21ch; margin-top: 1rem; font-family: var(--font-display, Georgia, serif); font-size: clamp(2.75rem, 6vw, 5rem); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; color: var(--ink); text-wrap: balance; }
-  .case-header > p { max-width: 64ch; }
-  .case-specification { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2, var(--surface)); overflow: hidden; }
-  .case-specification > div { padding: 1.25rem; }
-  .case-specification > div + div { border-left: 1px solid var(--line); }
-  .case-specification dt { text-transform: uppercase; font-size: .65rem; letter-spacing: .09em; }
-  .case-specification dd { color: var(--ink); }
-  .case-film { margin-top: 2rem; }
-  .case-layout { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-  .case-content { min-width: 0; }
-  .case-content :global(.page-section) { margin-top: 0; padding-block: 3.5rem 1rem; }
-  .case-content :global(.case-overview) { padding-top: 2.5rem; }
-  .case-content :global(#overview), .case-content :global(#walkthrough), .case-content :global(#results), .case-content :global(#architecture), .case-content :global(#evidence) { scroll-margin-top: 10rem; }
-  .next-case { margin-top: 3rem; padding-block: 2rem; border-top: 1px solid var(--line); }
-  .related-project { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-top: 1.1rem; padding: 0; border: 0; color: var(--ink); }
-  .related-project h2 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: 2rem; line-height: 1.2; }
-  .related-project > span { font-size: 1.5rem; color: var(--accent); }
-  .related-project:hover h2 { color: var(--accent); }
-  .related-project:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+  .case-study {
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+  .case-header {
+    margin-top: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+  .case-title {
+    max-width: 24ch;
+    margin-top: 0.65rem;
+    font-size: clamp(2.25rem, 5vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
+    margin-top: 1.35rem;
+  }
+  .case-context {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .case-status {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .case-specification {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.5rem;
+    overflow: hidden;
+  }
+  .case-specification > div {
+    padding: 1.2rem;
+  }
+  .case-specification > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .case-specification dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+  .case-specification dd {
+    margin-top: 0.45rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  .case-specification > .case-stack {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .case-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .case-content {
+    min-width: 0;
+  }
+  .case-content :global(.page-section) {
+    margin-top: 0;
+    padding-block: 3rem 1rem;
+  }
+  .case-content :global(.case-overview) {
+    padding-top: 2rem;
+  }
+  .next-case {
+    margin-top: 2.5rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .related-project {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 0.85rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .related-project h2 {
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+  .related-project > span {
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+  .related-project:hover h2 {
+    color: var(--accent);
+  }
   @media (min-width: 1024px) {
-    .case-layout { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 3.5rem; align-items: start; }
-    .case-content { max-width: 48rem; }
-    .case-content :global(.system-step) { grid-template-columns: 2rem 1fr; }
-    .case-content :global(.system-step .step-content) { grid-column: 2; }
-    .case-content :global(#overview), .case-content :global(#walkthrough), .case-content :global(#results), .case-content :global(#architecture), .case-content :global(#evidence) { scroll-margin-top: 7rem; }
+    .case-layout {
+      grid-template-columns: 13.5rem minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+    .case-content {
+      max-width: 52rem;
+    }
   }
   @media (max-width: 639px) {
-    .case-header { margin-top: 1.5rem; }
-    .case-specification { grid-template-columns: 1fr; }
-    .case-specification > div { padding: 1rem; }
-    .case-specification > div + div { border-left: 0; border-top: 1px solid var(--line); }
+    .case-specification {
+      grid-template-columns: 1fr;
+    }
+    .case-specification > div + div {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
   }
   @media print {
-    .case-layout { display: block; }
-    .case-film, .next-case { display: none; }
-    .case-title { font-size: 28pt; }
+    .case-layout {
+      display: block;
+    }
+    .next-case {
+      display: none;
+    }
+    .case-title {
+      font-size: 24pt;
+    }
   }
 </style>

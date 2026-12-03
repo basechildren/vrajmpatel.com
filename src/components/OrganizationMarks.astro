@@ -29,12 +29,12 @@ const railHeight = size === "compact" ? 64 : 72;
       aria-hidden="true"
     >
       {
-        marks.map(({ logo, logoDark, label, surface, opticalScale }) => (
+        marks.map(({ logo, logoDark, surface, opticalScale }) => (
           <span
             class:list={[
-              "grid shrink-0 place-items-center overflow-hidden rounded-md border",
+              "org-mark-surface grid shrink-0 place-items-center overflow-hidden rounded-md border",
               surface === "princeton"
-                ? "border-[#e77500] bg-[#e77500] dark:border-[#e77500] dark:bg-[#e77500]"
+                ? "org-mark-surface--princeton border-[#e77500] bg-[#e77500] dark:border-[#e77500] dark:bg-[#e77500]"
                 : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900",
               size === "compact"
                 ? "h-12 w-28 sm:h-16 sm:w-40"
@@ -46,11 +46,10 @@ const railHeight = size === "compact" ? 64 : 72;
               alt=""
               width={railWidth}
               height={railHeight}
-              title={label}
               decoding="async"
               loading="lazy"
               class:list={[
-                "max-h-[calc(100%-0.75rem)] max-w-[calc(100%-0.75rem)] object-contain sm:max-h-[calc(100%-1rem)] sm:max-w-[calc(100%-1rem)]",
+                "org-mark-light max-h-[calc(100%-0.75rem)] max-w-[calc(100%-0.75rem)] object-contain sm:max-h-[calc(100%-1rem)] sm:max-w-[calc(100%-1rem)]",
                 logoDark && "dark:hidden",
                 opticalScale === "crop-padding" && "scale-[1.6] sm:scale-[1.75]",
               ]}
@@ -62,11 +61,10 @@ const railHeight = size === "compact" ? 64 : 72;
                   alt=""
                   width={railWidth}
                   height={railHeight}
-                  title={label}
                   decoding="async"
                   loading="lazy"
                   class:list={[
-                    "hidden max-h-[calc(100%-0.75rem)] max-w-[calc(100%-0.75rem)] object-contain sm:max-h-[calc(100%-1rem)] sm:max-w-[calc(100%-1rem)] dark:block",
+                    "org-mark-dark hidden max-h-[calc(100%-0.75rem)] max-w-[calc(100%-0.75rem)] object-contain sm:max-h-[calc(100%-1rem)] sm:max-w-[calc(100%-1rem)] dark:block",
                     opticalScale === "crop-padding" && "scale-[1.6] sm:scale-[1.75]",
                   ]}
                 />

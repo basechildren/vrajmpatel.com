@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-test("PostHog proxy worker targets US Cloud and is not a fake local stub", async () => {
+import { resolveResumePdfHref } from "../src/data/resumes.ts";
+
+test("PostHog proxy worker targets US Cloud, enables observability, and enforces strict controls", async () => {
   const root = path.resolve("cloudflare/posthog-proxy");
   const [worker, wrangler] = await Promise.all([
     readFile(path.join(root, "worker.js"), "utf8"),
@@ -16,9 +18,32 @@ test("PostHog proxy worker targets US Cloud and is not a fake local stub", async
   assert.match(worker, /CF-Connecting-IP/);
   assert.match(worker, /X-Vrajmpatel-Analytics-Mode/);
   assert.match(worker, /isTestingIngestion/);
+  assert.match(worker, /extractEdgeProperties/);
+  assert.match(worker, /resolveResumeRedirect/);
+  assert.doesNotMatch(worker, /"Access-Control-Allow-Origin": "\*"/);
   assert.doesNotMatch(worker, /localhost/);
+
   assert.match(wrangler, /vrajmpatel-ingest/);
   assert.match(wrangler, /workers_dev = false/);
+  assert.match(wrangler, /\[observability\]/);
+  assert.match(wrangler, /\[observability\.traces\]/);
+});
+
+test("resolveResumePdfHref uses first-party Worker redirect only when a non-PostHog proxy host is configured", () => {
+  assert.equal(resolveResumePdfHref("software", undefined), "/resumes/software.pdf");
+  assert.equal(resolveResumePdfHref("default", undefined), "/resume.pdf");
+  assert.equal(
+    resolveResumePdfHref("ml", "https://us.i.posthog.com"),
+    "/resumes/ml.pdf",
+  );
+  assert.equal(
+    resolveResumePdfHref("software", "https://e.vrajmpatel.com"),
+    "https://e.vrajmpatel.com/r/software.pdf",
+  );
+  assert.equal(
+    resolveResumePdfHref("data", "https://e.vrajmpatel.com/"),
+    "https://e.vrajmpatel.com/r/data.pdf",
+  );
 });
 
 test("tracker and CI stay proxy-ready without hardcoding the ingest host", async () => {
@@ -36,6 +61,7 @@ test("tracker and CI stay proxy-ready without hardcoding the ingest host", async
   assert.match(tracker, /const UI_HOST = "https:\/\/us\.posthog\.com"/);
   assert.match(tracker, /const DEFAULT_API_HOST = "https:\/\/us\.i\.posthog\.com"/);
   assert.match(tracker, /capture_dead_clicks: (?:consent|initialConsent)\.analytics/);
+  assert.match(tracker, /person_profiles: "always"/);
   assert.doesNotMatch(tracker, /opt_out_capturing_by_default/);
   assert.doesNotMatch(tracker, /e\.vrajmpatel\.com/);
   assert.doesNotMatch(layout, /e\.vrajmpatel\.com/);

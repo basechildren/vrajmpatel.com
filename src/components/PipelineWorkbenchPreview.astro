@@ -1,0 +1,446 @@
+---
+const shards = [
+  {
+    id: "LS-08",
+    span: "1985–1989",
+    raw: "Min. of Ext. Affairs",
+    normalized: "Ministry of External Affairs",
+    docs: 412,
+  },
+  {
+    id: "LS-11",
+    span: "1996–1998",
+    raw: "Dept. of Agri. & Co-op",
+    normalized: "Ministry of Agriculture",
+    docs: 388,
+  },
+  {
+    id: "LS-14",
+    span: "2004–2009",
+    raw: "Min. of Home Aff.",
+    normalized: "Ministry of Home Affairs",
+    docs: 564,
+  },
+  {
+    id: "LS-17",
+    span: "2019–2024",
+    raw: "M/o Health & F.W.",
+    normalized: "Ministry of Health & Family Welfare",
+    docs: 618,
+  },
+] as const;
+
+const engines = [
+  { name: "Amazon Transcribe + 110K Hindi CLM", note: "Selected · 40.1% → 30.1% WER on held-out rally audio", selected: true },
+  { name: "Google Cloud Speech-to-Text", note: "Evaluated · Studio Lab WER comparison", selected: false },
+  { name: "Azure AI Speech", note: "Evaluated · Studio Lab WER comparison", selected: false },
+  { name: "Deepgram Nova-2", note: "Evaluated · Studio Lab WER comparison", selected: false },
+  { name: "NeuralSpace", note: "Evaluated · regional Indic speech evaluation", selected: false },
+  { name: "OpenAI Whisper", note: "Evaluated · open-weights baseline", selected: false },
+] as const;
+---
+
+<section id="walkthrough" class="page-section interactive-showcase" aria-labelledby="pipeline-preview-heading" data-pipeline-preview>
+  <div class="showcase-header">
+    <div>
+      <p class="eyebrow">Interactive preview</p>
+      <h2 id="pipeline-preview-heading" class="section-title">Resumable checkpoint &amp; ASR workbench</h2>
+      <p class="muted-copy">
+        Trigger a simulated scrape interruption to see SQLite checkpoint recovery skip completed shards, or compare the Studio Lab &amp; IBS speech pipeline results.
+      </p>
+    </div>
+    <div class="showcase-tabs preview-controls" role="tablist" aria-label="Parliamentary pipeline preview mode">
+      <button type="button" role="tab" aria-selected="true" data-pipe-tab="checkpoint" class="tab-btn">
+        Checkpoint recovery
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-pipe-tab="asr" class="tab-btn">
+        Hindi ASR &amp; economics
+      </button>
+    </div>
+  </div>
+
+  <div class="showcase-surface surface-card">
+    <div data-pipe-panel="checkpoint" class="pipe-panel">
+      <div class="pipe-toolbar preview-controls">
+        <span class="pipe-status" data-pipe-status>Checkpoint state: Ready (shards LS-08, LS-11 committed)</span>
+        <div class="pipe-buttons">
+          <button type="button" class="button-secondary" data-pipe-action="drop">
+            Simulate network drop
+          </button>
+          <button type="button" class="button-primary" data-pipe-action="resume">
+            Resume from SQLite cursor
+          </button>
+          <button type="button" class="text-link" data-pipe-action="reset">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="shard-table-wrap">
+        <table class="shard-table">
+          <caption class="sr-only">Illustrative parliamentary archive shards and SQLite checkpoint recovery state</caption>
+          <thead>
+            <tr>
+              <th scope="col">Shard</th>
+              <th scope="col">Raw ministry string</th>
+              <th scope="col">Normalized candidate</th>
+              <th scope="col">Checkpoint status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              shards.map((shard, index) => (
+                <tr data-shard-row={shard.id}>
+                  <td>
+                    <strong>{shard.id}</strong>
+                    <span class="shard-sub">{shard.span} · {shard.docs} PDFs</span>
+                  </td>
+                  <td><code>{shard.raw}</code></td>
+                  <td>{shard.normalized}</td>
+                  <td>
+                    <span
+                      class:list={["shard-badge", index < 2 ? "shard-badge--ok" : "shard-badge--pending"]}
+                      data-shard-badge={shard.id}
+                    >
+                      {index < 2 ? "Committed · skipped on rerun" : "Queued"}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="pipe-footnote" data-pipe-log aria-live="polite">
+        Illustrative archive records: raw strings remain stored beside normalized candidates so political scientists can audit every fuzzy mapping.
+      </p>
+    </div>
+
+    <div data-pipe-panel="asr" class="pipe-panel" hidden>
+      <div class="asr-grid">
+        <div class="asr-card">
+          <p class="eyebrow">IBS production speech pipeline · 2024 run</p>
+          <h3>Custom Hindi language model WER reduction</h3>
+          <div class="wer-bars">
+            <div class="wer-row">
+              <div class="wer-head"><span>Default Amazon Transcribe (Hindi)</span><strong>40.1% WER</strong></div>
+              <div class="wer-track"><div class="wer-fill wer-fill--muted" style="width: 80.2%" /></div>
+            </div>
+            <div class="wer-row">
+              <div class="wer-head"><span>+ 110K-word Custom Language Model</span><strong>30.1% WER (−10.0 pts)</strong></div>
+              <div class="wer-track"><div class="wer-fill wer-fill--ok" style="width: 60.2%" /></div>
+            </div>
+          </div>
+          <dl class="asr-stats">
+            <div><dt>Total audio processed</dt><dd>200+ hours (300+ speeches · 40+ GB)</dd></div>
+            <div><dt>2024 corpus completion</dt><dd>181 / 182 speeches (~110 hours)</dd></div>
+            <div><dt>AWS processing cost</dt><dd>~$216 total (~$0.03 / audio-minute)</dd></div>
+          </dl>
+        </div>
+
+        <div class="asr-card">
+          <p class="eyebrow">Studio Lab · comparative evaluation</p>
+          <h3>Six Hindi speech engines benchmarked</h3>
+          <ul class="engine-list">
+            {
+              engines.map((engine) => (
+                <li class:list={[engine.selected && "engine-selected"]}>
+                  <strong>{engine.name}</strong>
+                  <span>{engine.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const emitPipeDemo = (action: string, tab: string) => {
+    window.dispatchEvent(
+      new CustomEvent("vraj:demo-interact", {
+        detail: { project: "building-indian-parliamentary-datasets", action, tab },
+      }),
+    );
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-pipeline-preview]").forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-pipe-tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-pipe-panel]")];
+    const status = root.querySelector<HTMLElement>("[data-pipe-status]");
+    const log = root.querySelector<HTMLElement>("[data-pipe-log]");
+
+    const setBadge = (id: string, text: string, tone: "ok" | "warn" | "block" | "pending") => {
+      const el = root.querySelector<HTMLElement>(`[data-shard-badge="${id}"]`);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `shard-badge shard-badge--${tone}`;
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.pipeTab ?? "checkpoint";
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        panels.forEach((p) => {
+          p.hidden = p.dataset.pipePanel !== target;
+        });
+        emitPipeDemo("switch_tab", target);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-pipe-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.pipeAction;
+        if (action === "drop") {
+          setBadge("LS-08", "Committed · retained", "ok");
+          setBadge("LS-11", "Committed · retained", "ok");
+          setBadge("LS-14", "Interrupted (HTTP timeout)", "block");
+          setBadge("LS-17", "Waiting on cursor", "pending");
+          if (status) status.textContent = "Checkpoint state: Interrupted at shard LS-14";
+          if (log) {
+            log.textContent =
+              "Network dropped mid-batch on LS-14. SQLite kept LS-08 and LS-11 committed so 800 already-parsed PDFs will not be re-scraped.";
+          }
+        } else if (action === "resume") {
+          setBadge("LS-08", "Skipped (checkpoint hit)", "ok");
+          setBadge("LS-11", "Skipped (checkpoint hit)", "ok");
+          setBadge("LS-14", "Resumed & committed ✓", "ok");
+          setBadge("LS-17", "Processed & committed ✓", "ok");
+          if (status) status.textContent = "Checkpoint state: Run complete (2 shards reused, 2 resumed)";
+          if (log) {
+            log.textContent =
+              "Resumed from SQLite cursor at LS-14. Reused LS-08 & LS-11 without duplicate Selenium requests, then committed LS-14 and LS-17.";
+          }
+        } else if (action === "reset") {
+          setBadge("LS-08", "Committed · skipped on rerun", "ok");
+          setBadge("LS-11", "Committed · skipped on rerun", "ok");
+          setBadge("LS-14", "Queued", "pending");
+          setBadge("LS-17", "Queued", "pending");
+          if (status) status.textContent = "Checkpoint state: Ready (shards LS-08, LS-11 committed)";
+          if (log) {
+            log.textContent =
+              "Illustrative archive records: raw strings remain stored beside normalized candidates so political scientists can audit every fuzzy mapping.";
+          }
+        }
+        emitPipeDemo(action ?? "action", "checkpoint");
+      });
+    });
+  });
+</script>
+
+<style>
+  .showcase-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  .showcase-tabs {
+    display: inline-flex;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-2);
+    gap: 0.25rem;
+  }
+  .tab-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--copy);
+    font: 500 0.8125rem/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px oklch(0% 0 0 / 0.08);
+  }
+  .showcase-surface {
+    margin-top: 1.25rem;
+    overflow: hidden;
+  }
+  .pipe-panel {
+    padding: 1.15rem;
+  }
+  .pipe-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .pipe-status {
+    font: 500 0.78rem/1.4 var(--font-mono);
+    color: var(--ink);
+  }
+  .pipe-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+  }
+  .shard-table-wrap {
+    overflow-x: auto;
+    margin-top: 0.9rem;
+  }
+  .shard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .shard-table th,
+  .shard-table td {
+    text-align: left;
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .shard-table th {
+    font: 500 0.75rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .shard-table code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--copy);
+  }
+  .shard-sub {
+    display: block;
+    font: 400 0.75rem/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+  .shard-badge {
+    display: inline-block;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    font: 500 0.75rem/1.3 var(--font-mono);
+    white-space: nowrap;
+  }
+  .shard-badge--ok {
+    background: var(--signal-ok-soft);
+    color: var(--signal-ok);
+  }
+  .shard-badge--block {
+    background: var(--signal-block-soft);
+    color: var(--signal-block);
+  }
+  .shard-badge--pending {
+    background: var(--paper-2);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .pipe-footnote {
+    margin-top: 0.9rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--copy);
+  }
+  .asr-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .asr-card {
+    padding: 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-2);
+  }
+  .asr-card h3 {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .wer-bars {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+  .wer-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--copy);
+  }
+  .wer-head strong {
+    font-family: var(--font-mono);
+    color: var(--ink);
+  }
+  .wer-track {
+    margin-top: 0.35rem;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .wer-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .wer-fill--muted {
+    background: var(--line-strong);
+  }
+  .wer-fill--ok {
+    background: var(--signal-ok);
+  }
+  .asr-stats {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .asr-stats dt {
+    font: 500 0.75rem/1.3 var(--font-mono);
+    color: var(--muted);
+  }
+  .asr-stats dd {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .engine-list {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .engine-list li {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .engine-list li.engine-selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .engine-list strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink);
+  }
+  .engine-list span {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--copy);
+  }
+  @media (min-width: 720px) {
+    .asr-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

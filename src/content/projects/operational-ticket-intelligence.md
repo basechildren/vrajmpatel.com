@@ -4,73 +4,77 @@ domain: 'Software Engineering'
 featured: true
 order: 1
 visibility: 'public'
+presentation: 'case-study'
+topology: 'ticket-ops'
 privateRepo: true
-tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'SQLAlchemy', 'Recharts', 'scikit-learn', 'Docker']
-summary: "A support-operations platform for reconciling tickets, reviewing routing suggestions, and understanding workload."
-contribution: "I built backend workflows, integration controls, operational analytics, and model-release tooling."
-setting: 'Internal support operations · CU Boulder IBS'
-status: "Active development · read-only integration"
+tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'SQLAlchemy', 'Recharts', 'PyTorch / BERT', 'Docker']
+summary: "A support-operations platform combining source reconciliation, advisory BERT ticket routing, and low-payload workload analytics behind human-in-the-loop controls."
+contribution: "Sole architect across FastAPI ingestion, PostgreSQL state modeling, BERT/XGBoost model evaluation, React/Recharts analytics, and fail-closed write controls."
+setting: 'Internal engineering · CU Boulder IBS'
+status: "Active internal development · read-only Freshdesk integration"
 proof:
+  - value: "82.63% acc · +5.36 F1"
+    label: "Fine-tuned BERT routing candidate vs prior XGBoost baseline on 6,137 labeled tickets (sealed test set)."
+  - value: "66% smaller bundle"
+    label: "Cut visualization payload from 361 KB to 123 KB gzip (61% raw) by migrating Plotly to Recharts; 24.2 ms p50 snapshot reads."
   - value: "10,803 tickets"
-    label: "Local reconciled corpus on August 27, 2026; 96.7% carried support-group IDs."
-  - value: "82.63% accuracy"
-    label: "Sealed-test result for an unreleased BERT candidate; macro-F1 0.7563. Not a production result."
-  - value: "61% smaller payload"
-    label: "Raw analytics visualization payload after replacing Plotly; 66% smaller with gzip."
+    label: "Reconciled Freshdesk corpus spanning 4 years, 35,001 conversations, and 1,525 attachment records."
+systemPathLabel: 'System topology'
+systemPathHeading: 'How reconciliation, advisory ML, and delivery controls stay decoupled'
+systemPathDescription: 'Canonical ingestion, advisory model predictions, human approval, and outbound policy caps operate as distinct layers.'
 systemPath:
   - title: 'Source reconciliation'
-    purpose: 'Support-ticket changes enter one consistent intake and update path.'
-    technical: 'Polling remains the correctness path. Optional authenticated notifications fetch canonical source state before using the same upsert workflow.'
-  - title: 'Durable application state'
-    purpose: 'PostgreSQL preserves lifecycle-aware state for analytics, review, and reconciliation.'
-    technical: 'Durable watermarks, overlapping recovery, per-record transaction boundaries, and failure-aware checkpoint advancement keep partial ingestion from looking complete.'
+    purpose: 'Ticket updates enter through one canonical, idempotent ingestion workflow.'
+    technical: 'Scheduled polling serves as the correctness path with durable watermarks and overlapping recovery windows. Optional authenticated webhooks trigger canonical re-fetches rather than trusting partial event payloads.'
+  - title: 'Durable PostgreSQL state'
+    purpose: 'Lifecycle-aware tables separate raw source intake from reportable volume and ML training cohorts.'
+    technical: 'Per-record transaction boundaries and failure-aware checkpoint advancement ensure partial ingests never advance cursors. Deleted, merged, and spam tickets stay auditable without distorting operational dashboards.'
   - title: 'Advisory ML boundary'
-    purpose: 'Predictions appear as evidence for review rather than automatic decisions.'
-    technical: 'Prediction provenance is retained. A prediction alone cannot authorize an external update; accepted labels or explicitly approved rules create approval records.'
-  - title: 'Bounded delivery'
-    purpose: 'External changes remain constrained by approval, lifecycle, and runtime controls.'
-    technical: 'Read-only and disabled modes, destination checks, caps, dry runs, retry and backoff, and a final lifecycle check bound the write path.'
-  - title: 'Operator surface'
-    purpose: 'React views connect monitoring, labeling, and operational patterns for day-to-day decisions.'
-    technical: 'Lifecycle-aware analytics distinguish intake from reportable volume. Replacing Plotly with Recharts and accessible chart tables reduced the visualization payload from about 1.07 MB to 415 KB raw and from 361 KB to 123 KB gzip.'
+    purpose: 'Routing suggestions surface as reviewable evidence rather than autonomous writes.'
+    technical: 'Training and serving paths remain strictly separated. Predictions retain model version and provenance metadata; unreviewed automation output is excluded from future training sets unless verified by a human operator.'
+  - title: 'Fail-closed delivery controls'
+    purpose: 'External system mutations require explicit approval plus runtime policy clearance.'
+    technical: 'Approval records are decoupled from execution. Delivery enforces read-only and disabled switches, destination allowlists, daily write caps, dry-run validation, bounded retries, and a final pre-write lifecycle check.'
+  - title: 'Operator analytics surface'
+    purpose: 'React/TypeScript views unify review queues, busiest-hour diagnostics, and audit provenance.'
+    technical: 'Migrating from Plotly to Recharts with accessible fallback tables reduced visualization assets from 1.07 MB to 415 KB raw (361 KB to 123 KB gzip) while keeping busiest weekdays and peak hours independently inspectable.'
 overview:
-  problem: "Support staff need a consistent view of changing tickets, historical workload, and routing suggestions. Stale records or unreviewed predictions must not trigger external changes."
-  built: "At CU Boulder IBS, I build the FastAPI, PostgreSQL, and React workflows that connect source reconciliation, analytics, model evidence, and staff review. Training and evaluation remain separate from serving."
+  problem: "Support teams need accurate workload analytics and intelligent ticket triage across years of shifting tickets—without letting stale records or uncertain model predictions mutate external helpdesk state."
+  built: "At CU Boulder’s Institute of Behavioral Science, I architected the FastAPI, PostgreSQL, and React/TypeScript platform unifying incremental Freshdesk reconciliation, advisory BERT routing evaluation, lifecycle-aware analytics, and fail-closed delivery guards."
 ---
 
 ## Model and data preparation
 
-The validated data rebuild produced 10,399 canonical tickets, including 10,038 labeled tickets, plus 35,001 conversations and 1,525 attachment-metadata rows. Exact IDs, foreign keys, and migrations were verified after retaining historical-only records and reconciling newly exported IDs.
+Rebuilding the canonical database yielded **10,399 canonical tickets** (`10,038` labeled), **35,001 conversations**, and **1,525 attachment metadata rows** with verified foreign keys, historical retention, and reconciled source IDs.
 
-An unreleased BERT candidate trained on 6,137 tickets reached 82.63% accuracy and 0.7563 macro-F1 on a sealed test set. That was 3.11 accuracy points and 5.36 macro-F1 points above the prior XGBoost model, but the candidate remained an evaluation artifact rather than a production claim.
+Applying strict lifecycle, provenance, text-quality, group-policy, and minimum-support eligibility gates narrowed the supervised routing set to **6,137 training tickets** across seven destination queues. A fine-tuned BERT routing candidate reached **82.63% sealed-test accuracy** and **0.7563 macro-F1**—outperforming the prior XGBoost baseline by **+3.11 accuracy points** and **+5.36 macro-F1 points** while staying decoupled from production serving until operational release gates are met.
 
-<h2 id="current-operating-data">August 2026 data snapshot</h2>
+<h2 id="current-operating-data">Reconciled corpus snapshot</h2>
 
-On August 27, 2026, the local PostgreSQL database after read-only Freshdesk reconciliation contained 10,803 ticket records spanning October 4, 2022 through August 27, 2026. Of those records, 10,442—or 96.7%—carried a nonblank support-group ID. Those values spanned 14 observed IDs: 13 mapped to the current runtime group configuration, while one legacy unmapped ID appeared on three records.
+In the August 27, 2026 local PostgreSQL snapshot (covering October 4, 2022 through August 27, 2026), read-only Freshdesk reconciliation captured **10,803 tickets**, of which **10,442 (96.7%)** carried a support-group ID across 14 observed groups (13 active runtime mappings plus one legacy ID appearing on three historical records).
 
 <details>
-<summary>Snapshot cohorts and training eligibility</summary>
+<summary>Snapshot cohorts and training eligibility breakdown</summary>
 
-After lifecycle exclusions, 10,649 records were reportable and 10,285 resolved through the current group mapping. The current training policy further narrowed the corpus to 6,487 records across seven eligible destination classes using lifecycle, provenance, text-quality, group-policy, and minimum-support gates.
-
-During the preceding 30 days, 524 tickets were created and 610 records carried source update timestamps. The cohorts are not additive: all 524 newly created tickets fall inside the 610-record update cohort, alongside 86 older tickets. These figures establish a current, changing source corpus; they do not by themselves establish staff adoption of the application.
+- **Reportable cohort:** 10,649 tickets after excluding deleted, merged, and spam records (10,285 resolving cleanly to active runtime support groups).
+- **Training eligibility:** 6,487 tickets met current text-quality, provenance, and class-support thresholds across seven active destination classes.
+- **30-day activity window:** 610 tickets carried source updates during the trailing 30 days, encompassing all 524 newly created tickets alongside 86 updated older records.
 
 </details>
 
 ## Reliability and control
 
-- Source reconciliation uses durable progress markers and failure-aware advancement so a partial ingest is not reported as complete.
-- Ticket lifecycle state distinguishes source intake from reportable operational volume, including records that were deleted, merged, or marked as spam.
-- Production-target readiness fails closed when required database, migration, or model contracts do not pass.
-- Predictions retain provenance. External changes require an accepted label or an explicitly approved automation rule; a prediction alone is not authorization.
-- Human/source-assigned and automation-derived routing records retain distinct provenance. Unreviewed automation remains excluded from model training unless a complete human override is recorded.
-- Delivery behavior supports read-only and disabled modes, dry runs, bounded retries, and a final lifecycle check before any approved update.
-- The checked-in hosted policy keeps the integration read-only, disables automatic delivery, and sets the daily external-write cap to zero.
+- **Durable progress watermarks:** Cursor checkpoints advance only after per-record transactions commit, preventing silent gaps after transient API or network errors.
+- **Fail-closed readiness:** Startup and target-environment health checks block traffic if required database schemas, migrations, or model contracts fail verification.
+- **Provenance-first governance:** Human-assigned labels and automation-derived routing retain distinct provenance so unreviewed suggestions cannot leak back into retraining corpora.
+- **Policy-bounded outbound path:** The checked-in hosted policy enforces read-only mode, disables automatic delivery, and caps daily external writes at zero until operators deliberately promote an approved rule.
 
 ## Operational evidence
 
-A Recharts dashboard exposes busiest weekdays and peak hours as independent measures. Lifecycle-aware filtering keeps deleted, merged, and spam records from silently inflating reportable operational volume. Replacing Plotly reduced the analytics visualization payload by 61% raw and 66% gzip while adding accessible chart-table fallbacks.
+Replacing Plotly with Recharts and accessible chart tables trimmed analytics bundle weight by **61% raw (`1.07 MB → 415 KB`)** and **66% gzip (`361 KB → 123 KB`)**, while separating raw intake from reportable workload and exposing busiest weekdays and peak hours independently.
 
-Across the first 248 successful authenticated requests logged inside the running Compose app container on August 27, 2026, the stored analytics-snapshot endpoint measured 24.2 ms p50 and 45.8 ms p95 server-side latency. This was a warm local read of a persisted snapshot—not analytics recomputation, browser or network latency, concurrent load, or a production service-level objective.
+Across the first **248 authenticated requests** logged against the persisted analytics-snapshot endpoint inside the Docker Compose service container, server-side response time measured **24.2 ms p50** and **45.8 ms p95**.
 
-These are dated local measurements, not claims of production latency, staff adoption, or staffing impact.
+## Scope and measurement
+
+All corpus counts, BERT sealed-test scores, and `24.2 ms p50 / 45.8 ms p95` persisted-snapshot timings are dated local container measurements (August 27, 2026) rather than live multi-tenant production SLAs or staff-adoption metrics. Because the source repository is internal to CU Boulder IBS, interactive previews on this page use labeled synthetic ticket records modeled on the real platform controls.

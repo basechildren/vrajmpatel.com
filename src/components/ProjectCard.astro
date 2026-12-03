@@ -1,226 +1,146 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import ProjectFilm from "./ProjectFilm.astro";
+import ProjectPreviewCard from "./ProjectPreviewCard.astro";
+import { domainFilterGroup } from "../lib/projects";
 
 interface Props {
   entry: CollectionEntry<"projects">;
   headingLevel?: "h2" | "h3";
-  showDomain?: boolean;
-  variant?: "compact" | "rich" | "feature";
+  variant?: "feature" | "code";
+  placement?: string;
 }
 
 const {
   entry,
   headingLevel = "h3",
-  showDomain = true,
-  variant = "rich",
+  variant = "feature",
+  placement = "project_list",
 } = Astro.props;
 const Heading = headingLevel;
-const technologies = entry.data.tech?.slice(0, 4) ?? [];
-const showPrivateLabel =
-  entry.data.privateRepo &&
-  !entry.data.status?.toLocaleLowerCase().includes("private");
-const hasRichActions = Boolean(
-  showPrivateLabel ||
-    (!entry.data.privateRepo && entry.data.github) ||
-    entry.data.paper ||
-    entry.data.notebook ||
-    entry.data.link,
-);
+const technologies = entry.data.tech?.slice(0, 5) ?? [];
+const primaryProof = entry.data.proof?.[0];
+const isLive = Boolean(entry.data.link);
+const filterGroup = domainFilterGroup(entry.data.domain);
 ---
 
 {
   variant === "feature" ? (
-    <article class="project-feature" data-reveal data-spotlight>
+    <article
+      class="project-feature"
+      data-reveal
+      data-filter-group={filterGroup}
+    >
       <div class="project-feature-copy">
-        <p class="eyebrow">{entry.data.domain}</p>
+        <div class="project-feature-top">
+          <p class="eyebrow">{entry.data.domain}</p>
+          {
+            isLive ? (
+              <span class="project-status-badge project-status-badge--live">
+                Live production
+              </span>
+            ) : (
+              entry.data.setting && (
+                <span class="project-status-badge">{entry.data.setting}</span>
+              )
+            )
+          }
+        </div>
         <div class="project-feature-title">
           <Heading style={`view-transition-name: title-${entry.id}`}>
-            <a href={`/projects/${entry.id}`} data-ph-event="project_opened" data-ph-project={entry.id} data-ph-placement="project_list">{entry.data.title}</a>
+            <a
+              href={`/projects/${entry.id}/`}
+              data-astro-prefetch
+              data-ph-event="project_opened"
+              data-ph-project={entry.id}
+              data-ph-placement={placement}
+            >
+              {entry.data.title}
+            </a>
           </Heading>
           <span class="project-arrow" aria-hidden="true">↗</span>
         </div>
-        <p class="project-feature-summary">{entry.data.summary}</p>
-        {entry.data.contribution && <p class="project-feature-summary">{entry.data.contribution}</p>}
-        {entry.data.proof?.[0] && (
-          <p class="project-feature-proof">
-            <strong class="font-medium">{entry.data.proof[0].value}</strong>
-            <span class="mt-1 block font-sans text-xs leading-relaxed">{entry.data.proof[0].label}</span>
-          </p>
-        )}
-        <div class="project-action">
-          <a href={`/projects/${entry.id}`} class="text-link" data-ph-event="project_opened" data-ph-project={entry.id} data-ph-placement="project_list_action">View case study <span aria-hidden="true" class="ml-2">→</span></a>
-        </div>
-      </div>
-      <ProjectFilm slug={entry.id} context="card" />
-    </article>
-  ) : variant === "compact" ? (
-    <article data-reveal class="project-row grid gap-3 border-t border-slate-200 py-6 sm:grid-cols-[8rem_1fr] sm:gap-7 dark:border-slate-800">
-      <div>
-        {showDomain && (
-          <p class="font-mono text-xs leading-5 text-slate-500 dark:text-slate-400">
-            {entry.data.domain}
-          </p>
-        )}
-      </div>
-      <div class="min-w-0">
-        <a
-          href={`/projects/${entry.id}`}
-          data-ph-event="project_opened"
-          data-ph-project={entry.id}
-          data-ph-placement="project_list"
-          class="group inline-flex min-h-11 items-center rounded-sm"
-        >
-          <Heading class="text-lg font-semibold tracking-tight text-slate-950 underline decoration-slate-300 underline-offset-4 group-hover:text-blue-700 dark:text-white dark:decoration-slate-700 dark:group-hover:text-blue-400 sm:text-xl">
-            {entry.data.title}
-          </Heading>
-        </a>
         {entry.data.summary && (
-          <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">
-            {entry.data.summary}
-          </p>
+          <p class="project-feature-summary">{entry.data.summary}</p>
         )}
-        {entry.data.contribution && <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-700 dark:text-slate-300">{entry.data.contribution}</p>}
-        {entry.data.proof?.[0] && (
-          <p class="mt-3 border-l-2 border-blue-600 pl-3 text-sm leading-6 text-slate-600 dark:text-slate-400">
-            <strong class="font-semibold text-slate-950 dark:text-white">
-              {entry.data.proof[0].value}
-            </strong>{" "}
-            {entry.data.proof[0].label}
-          </p>
-        )}
-        <a
-          href={`/projects/${entry.id}`}
-          data-ph-event="project_opened"
-          data-ph-project={entry.id}
-          data-ph-placement="project_list_action"
-          class="mt-2 inline-flex min-h-11 items-center text-sm font-medium underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-        >
-          View case study
-        </a>
-      </div>
-    </article>
-  ) : (
-    <article data-reveal class="project-row grid gap-3 border-t border-slate-200 py-7 sm:grid-cols-[9rem_1fr] sm:gap-7 dark:border-slate-800">
-      <div>
-        {showDomain && (
-          <>
-            <p class="font-mono text-xs leading-5 text-slate-500 dark:text-slate-400">
-              {entry.data.domain}
-            </p>
-            {entry.data.status && (
-              <p class="mt-1 text-[0.8125rem] leading-5 text-slate-500 dark:text-slate-400">
-                {entry.data.status}
-              </p>
-            )}
-          </>
-        )}
-      </div>
-
-      <div class="min-w-0">
-        <a
-          href={`/projects/${entry.id}`}
-          data-ph-event="project_opened"
-          data-ph-project={entry.id}
-          data-ph-placement="project_list"
-          class="group inline-flex min-h-11 items-center rounded-sm"
-        >
-          <Heading class="text-xl font-semibold tracking-tight text-slate-950 underline decoration-slate-300 underline-offset-4 group-hover:text-blue-700 dark:text-white dark:decoration-slate-700 dark:group-hover:text-blue-400 sm:text-2xl">
-            {entry.data.title}
-          </Heading>
-        </a>
-
-        {entry.data.summary && (
-          <p class="mt-3 max-w-2xl text-[0.95rem] leading-7 text-slate-600 dark:text-slate-400">
-            {entry.data.summary}
-          </p>
-        )}
-
         {entry.data.contribution && (
-          <p class="mt-4 max-w-2xl text-sm leading-6 text-slate-700 dark:text-slate-300">
-            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">
-              Contribution
-            </span>
-            <span class="mx-2 text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>
+          <p class="project-feature-contribution">
+            <span>Ownership</span>
             {entry.data.contribution}
           </p>
         )}
-
-        {entry.data.proof?.[0] && (
-          <p class="mt-4 border-l-2 border-blue-600 pl-4 text-sm leading-6 text-slate-600 dark:text-slate-400">
-            <strong class="font-semibold text-slate-950 dark:text-white">
-              {entry.data.proof[0].value}
-            </strong>{" "}
-            {entry.data.proof[0].label}
-          </p>
-        )}
-
-        {hasRichActions && (
-          <div class="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            {showPrivateLabel ? (
-              <span class="text-slate-500 dark:text-slate-400">Private project</span>
-            ) : (
-              !entry.data.privateRepo &&
-              entry.data.github && (
-                <a
-                  href={entry.data.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-ph-event="outbound_link_clicked"
-                  data-ph-resource="github"
-                  data-ph-project={entry.id}
-                  class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-                >
-                  Source
-                </a>
-              )
-            )}
-            {entry.data.paper && (
-              <a
-                href={entry.data.paper}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-ph-event="outbound_link_clicked"
-                data-ph-resource={entry.data.paperResource ?? "paper"}
-                data-ph-project={entry.id}
-                class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-              >
-                {entry.data.paperLabel ?? "Paper"}
-              </a>
-            )}
-            {entry.data.notebook && (
-              <a
-                href={entry.data.notebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-ph-event="outbound_link_clicked"
-                data-ph-resource="notebook"
-                data-ph-project={entry.id}
-                class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-              >
-                Notebook
-              </a>
-            )}
-            {entry.data.link && (
-              <a
-                href={entry.data.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-ph-event="outbound_link_clicked"
-                data-ph-resource="project_site"
-                data-ph-project={entry.id}
-                class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
-              >
-                Live site
-              </a>
-            )}
-          </div>
-        )}
-
         {technologies.length > 0 && (
-          <p class="mt-3 font-mono text-[0.8125rem] leading-5 text-slate-500 dark:text-slate-400">
-            {technologies.join(" · ")}
+          <ul class="project-feature-stack" aria-label="Technologies">
+            {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
+          </ul>
+        )}
+        {primaryProof && (
+          <p class="project-feature-proof">
+            <strong>{primaryProof.value}</strong>
+            <span>{primaryProof.label}</span>
           </p>
+        )}
+        <div class="project-action">
+          <a
+            href={`/projects/${entry.id}/`}
+            class="text-link"
+            data-astro-prefetch
+            data-ph-event="project_opened"
+            data-ph-project={entry.id}
+            data-ph-placement="project_list_action"
+          >
+            <span class="link-label">Read case study</span>
+            <span class="sr-only"> — {entry.data.title}</span>
+            <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+          </a>
+          {entry.data.link && (
+            <a
+              href={entry.data.link}
+              class="text-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-ph-event="outbound_link_clicked"
+              data-ph-resource="project_site"
+              data-ph-project={entry.id}
+              data-ph-placement={placement}
+            >
+              <span class="link-label">Visit live product</span>
+              <span class="sr-only"> — {entry.data.title} (opens in a new tab)</span>
+              <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div class="project-feature-media">
+        <ProjectPreviewCard slug={entry.id} />
+      </div>
+    </article>
+  ) : (
+    <article class="code-card" data-reveal data-filter-group={filterGroup}>
+      <p class="eyebrow">{entry.data.domain}</p>
+      <Heading class="code-card-title">{entry.data.title}</Heading>
+      {entry.data.summary && <p class="code-card-summary">{entry.data.summary}</p>}
+      {technologies.length > 0 && (
+        <ul class="project-feature-stack" aria-label="Technologies">
+          {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
+        </ul>
+      )}
+      <div class="code-card-footer">
+        {entry.data.github && (
+          <a
+            href={entry.data.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-link"
+            data-ph-event="outbound_link_clicked"
+            data-ph-resource="github"
+            data-ph-project={entry.id}
+            data-ph-placement="code_shelf"
+          >
+            <span class="link-label">Inspect source on GitHub</span>
+            <span class="sr-only"> — {entry.data.title} (opens in a new tab)</span>
+            <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
+          </a>
         )}
       </div>
     </article>

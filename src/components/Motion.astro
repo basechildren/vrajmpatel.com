@@ -1,21 +1,44 @@
 <script>
-  import { reveal, splitLines, scramble, countUp, onEnter } from "../lib/motion";
-  // Every effect enhances visible content and is removed on focus, print, or reduced motion.
-  document.querySelectorAll<HTMLElement>("[data-intro]").forEach(element => reveal(element, 8));
-  document.querySelectorAll<HTMLElement>("[data-split]").forEach(splitLines);
+  import { onEnter, reveal } from "../lib/motion";
+
   onEnter("[data-reveal]", reveal);
-  onEnter("[data-reveal-stagger]", element => {
-    element.querySelectorAll<HTMLElement>(":scope > *").forEach((child, index) => reveal(child, 12, Math.min(index * .025, .4)));
+  onEnter("[data-reveal-stagger]", (element) => {
+    element
+      .querySelectorAll<HTMLElement>(":scope > *")
+      .forEach((child, index) => reveal(child, 8, Math.min(index * 0.03, 0.24)));
   });
-  onEnter("[data-scramble]", scramble);
-  onEnter("[data-count]", countUp);
-  if (matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
-    document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach(card => {
-      card.addEventListener("pointermove", event => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+
+  // Expand closed <details> cleanly when printing, suppress synthetic toggle tracking,
+  // and preserve tracking across repeated beforeprint events until print closes.
+  const openedForPrint = new Set<HTMLDetailsElement>();
+
+  const expandForPrint = () => {
+    document.documentElement.dataset.printing = "true";
+    document
+      .querySelectorAll<HTMLDetailsElement>("main details:not([open])")
+      .forEach((el) => {
+        el.dataset.printAutoOpen = "true";
+        el.open = true;
+        openedForPrint.add(el);
       });
+  };
+
+  const restoreAfterPrint = () => {
+    openedForPrint.forEach((el) => {
+      el.open = false;
+      delete el.dataset.printAutoOpen;
     });
-  }
+    openedForPrint.clear();
+    // Defer clearing the printing flag so async native toggle events settle ignored.
+    queueMicrotask(() => {
+      delete document.documentElement.dataset.printing;
+    });
+  };
+
+  window.addEventListener("beforeprint", expandForPrint);
+  window.addEventListener("afterprint", restoreAfterPrint);
+  window.matchMedia("print").addEventListener("change", (event) => {
+    if (event.matches) expandForPrint();
+    else restoreAfterPrint();
+  });
 </script>

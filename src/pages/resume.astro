@@ -1,0 +1,128 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactBlock from "../components/ContactBlock.astro";
+import { resolveResumePdfHref, resumeVariants } from "../data/resumes";
+
+const focus: Record<string, string> = {
+  software: "Backend services, FastAPI/React architecture, APIs, and internal tools.",
+  data: "Source reconciliation, SQL modeling, and restartable multi-stage pipelines.",
+  ml: "Applied NLP/CV evaluation, custom language models, and human-in-the-loop review.",
+  master: "Complete engineering history, research appointments, open-source projects, and education.",
+};
+---
+
+<BaseLayout
+  title="Resumes — Vraj Patel | Software, Data and ML Engineering"
+  description="Download Vraj Patel's tailored software engineering, data engineering, ML engineering, and comprehensive master resumes in PDF or plain text."
+  ogImage="/og/resume.png"
+  ogImageAlt="Resumes for Vraj Patel — Software, Data, and ML Engineering"
+>
+  <header class="page-header">
+    <p class="eyebrow">PDF · Plain text</p>
+    <h1 class="page-title">Resumes</h1>
+    <p class="page-lede">
+      Choose a focused one-page resume matched to your role track, or open the
+      two-page master resume for full engineering and research context.
+    </p>
+    <p class="mt-5">
+      <a
+        href="/brief/"
+        class="text-link"
+        data-ph-event="recruiter_brief_opened"
+        data-ph-placement="resume_page"
+      >
+        <span class="link-label">Read the 60-second recruiter brief</span>
+        <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+      </a>
+    </p>
+  </header>
+
+  <section class="resume-grid" aria-label="Resume versions">
+    {
+      resumeVariants.map((variant) => (
+        <article class="surface-card resume-card" data-reveal>
+          <p class="eyebrow">
+            {variant.pages === 1 ? "One page" : "Two pages"} · PDF
+          </p>
+          <h2>{variant.label}</h2>
+          <p class="resume-headline">{variant.headline}</p>
+          <p class="resume-focus">{focus[variant.id]}</p>
+          <div class="resume-actions">
+            <a
+              href={resolveResumePdfHref(variant.id)}
+              class="button-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-ph-event="resume_clicked"
+              data-ph-variant={variant.id}
+              data-ph-placement="resume_page"
+            >
+              View PDF
+              <span class="sr-only"> — {variant.label} (opens in a new tab)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href={variant.markdown}
+              class="text-link"
+              data-ph-event="resume_clicked"
+              data-ph-variant={variant.id}
+              data-ph-placement="resume_text"
+            >
+              Markdown / text
+              <span class="sr-only"> — {variant.label}</span>
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <ContactBlock />
+</BaseLayout>
+
+<style>
+  .resume-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .resume-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .resume-card h2 {
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    margin-top: 0.65rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .resume-headline {
+    margin-top: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--accent);
+  }
+  .resume-focus {
+    color: var(--copy);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    margin-top: 0.85rem;
+  }
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 720px) {
+    .resume-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

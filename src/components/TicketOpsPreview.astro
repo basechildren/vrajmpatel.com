@@ -1,0 +1,662 @@
+---
+const tickets = [
+  {
+    id: "TKT-4812",
+    subject: "Provision replacement laptop & Jamf enrollment",
+    group: "Endpoint Operations",
+    confidence: 0.94,
+    model: "bert-routing-cand-v2",
+    excerpt: "New faculty workstation arrived; needs Secure Compute Jamf profile and asset tag sync.",
+  },
+  {
+    id: "TKT-4819",
+    subject: "Campus VPN & restricted research share access",
+    group: "Network & Identity",
+    confidence: 0.88,
+    model: "bert-routing-cand-v2",
+    excerpt: "Postdoc onboarding requires Entra ID group update and restricted IBS storage permissions.",
+  },
+  {
+    id: "TKT-4827",
+    subject: "Grant budget code question for lab software renewal",
+    group: "Finance / Procurement",
+    confidence: 0.61,
+    model: "bert-routing-cand-v2",
+    excerpt: "Ambiguous request referencing both statistical license keys and sub-award fund code.",
+  },
+] as const;
+---
+
+<section id="walkthrough" class="page-section interactive-showcase" aria-labelledby="ticket-preview-heading" data-ticket-ops-preview>
+  <div class="showcase-header">
+    <div>
+      <p class="eyebrow">Interactive preview</p>
+      <h2 id="ticket-preview-heading" class="section-title">Approval boundary &amp; benchmark console</h2>
+      <p class="muted-copy">
+        Inspect how advisory BERT predictions stay decoupled from outbound Freshdesk writes, or explore the real model and bundle benchmarks.
+      </p>
+    </div>
+    <div class="showcase-tabs preview-controls" role="tablist" aria-label="Ticket Intelligence preview mode">
+      <button type="button" role="tab" aria-selected="true" data-preview-tab="console" class="tab-btn">
+        Approval console
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-preview-tab="benchmarks" class="tab-btn">
+        Model &amp; payload charts
+      </button>
+    </div>
+  </div>
+
+  <div class="showcase-surface surface-card">
+    <div data-preview-panel="console" class="console-grid">
+      <div class="console-queue">
+        <div class="console-panel-head">
+          <span>Reconciled queue (synthetic sample)</span>
+          <span class="mono-tag">3 tickets</span>
+        </div>
+        <div class="ticket-list" role="group" aria-label="Synthetic support tickets">
+          {
+            tickets.map((t, idx) => (
+              <button
+                type="button"
+                class="ticket-row"
+                data-ticket-select={t.id}
+                data-ticket-subject={t.subject}
+                data-ticket-group={t.group}
+                data-ticket-confidence={String(t.confidence)}
+                data-ticket-excerpt={t.excerpt}
+                aria-pressed={idx === 0 ? "true" : "false"}
+              >
+                <div class="ticket-row-top">
+                  <strong>{t.id}</strong>
+                  <span class:list={["conf-badge", t.confidence < 0.7 ? "conf-badge--warn" : "conf-badge--ok"]}>
+                    {Math.round(t.confidence * 100)}% BERT
+                  </span>
+                </div>
+                <span class="ticket-row-subject">{t.subject}</span>
+                <span class="ticket-row-meta">Suggested: {t.group} · <em data-row-state={t.id}>Pending review</em></span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="console-detail">
+        <div class="console-panel-head">
+          <span data-detail-id>TKT-4812</span>
+          <label class="policy-select-wrap">
+            <span>Delivery policy:</span>
+            <select data-policy-select aria-label="Outbound delivery policy">
+              <option value="read_only" selected>Read-only (no outbound writes)</option>
+              <option value="dry_run">Dry-run audit mode</option>
+              <option value="approved_rule">Explicit rule enabled</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="detail-card">
+          <h3 data-detail-subject>{tickets[0].subject}</h3>
+          <p data-detail-excerpt>{tickets[0].excerpt}</p>
+          <dl class="detail-meta">
+            <div>
+              <dt>Advisory suggestion</dt>
+              <dd data-detail-group>{tickets[0].group}</dd>
+            </div>
+            <div>
+              <dt>Confidence &amp; provenance</dt>
+              <dd data-detail-confidence>94% · bert-routing-cand-v2 (advisory only)</dd>
+            </div>
+            <div>
+              <dt>Review state</dt>
+              <dd data-detail-state>Pending operator review</dd>
+            </div>
+            <div>
+              <dt>Outbound gate</dt>
+              <dd data-detail-gate class="gate-blocked">Blocked · read-only policy active</dd>
+            </div>
+          </dl>
+
+          <div class="detail-actions preview-controls">
+            <button type="button" class="button-primary" data-ticket-action="approve">
+              Approve suggestion
+            </button>
+            <button type="button" class="button-secondary" data-ticket-action="reject">
+              Reject / override
+            </button>
+            <button type="button" class="text-link" data-ticket-action="reset">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="audit-log" aria-live="polite">
+          <p class="audit-log-title">Fail-closed event trace</p>
+          <ol data-audit-trace>
+            <li><code>reconcile.watermark</code> committed TKT-4812 from Freshdesk snapshot.</li>
+            <li><code>ml.advisory</code> scored Endpoint Operations (0.94) — write permission NOT granted.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div data-preview-panel="benchmarks" class="benchmarks-panel" hidden>
+      <div class="bench-grid">
+        <div class="bench-card">
+          <p class="eyebrow">Sealed test set · 6,137 training tickets</p>
+          <h3>BERT candidate vs. XGBoost baseline</h3>
+          <div class="chart-rows">
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Accuracy — BERT candidate</span><strong>82.63% (+3.11)</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--accent" style="width: 82.63%" /></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Accuracy — XGBoost baseline</span><strong>79.52%</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--muted" style="width: 79.52%" /></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Macro-F1 — BERT candidate</span><strong>0.7563 (+5.36)</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--ok" style="width: 75.63%" /></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Macro-F1 — XGBoost baseline</span><strong>0.7027</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--muted" style="width: 70.27%" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bench-card">
+          <p class="eyebrow">Frontend &amp; API efficiency</p>
+          <h3>Plotly → Recharts migration &amp; snapshot latency</h3>
+          <div class="chart-rows">
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Plotly gzip bundle (before)</span><strong>361 KB</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--muted" style="width: 100%" /></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Recharts + tables gzip (after)</span><strong>123 KB (−66%)</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--ok" style="width: 34.1%" /></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Snapshot endpoint p50 (248 reqs)</span><strong>24.2 ms</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--accent" style="width: 24.2%" /></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-row-head"><span>Snapshot endpoint p95 (248 reqs)</span><strong>45.8 ms</strong></div>
+              <div class="chart-track"><div class="chart-fill chart-fill--accent" style="width: 45.8%" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-strip">
+        <div><span>10,803</span><small>Reconciled Freshdesk tickets</small></div>
+        <div><span>10,649</span><small>Reportable after lifecycle filters</small></div>
+        <div><span>6,487</span><small>Training-eligible (7 classes)</small></div>
+        <div><span>35,001</span><small>Linked conversations</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const emitDemo = (action: string, tab: string) => {
+    window.dispatchEvent(
+      new CustomEvent("vraj:demo-interact", {
+        detail: { project: "operational-ticket-intelligence", action, tab },
+      }),
+    );
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-ticket-ops-preview]").forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-preview-tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-preview-panel]")];
+    const rows = [...root.querySelectorAll<HTMLButtonElement>("[data-ticket-select]")];
+    const policySelect = root.querySelector<HTMLSelectElement>("[data-policy-select]");
+    const detailId = root.querySelector<HTMLElement>("[data-detail-id]");
+    const detailSubject = root.querySelector<HTMLElement>("[data-detail-subject]");
+    const detailExcerpt = root.querySelector<HTMLElement>("[data-detail-excerpt]");
+    const detailGroup = root.querySelector<HTMLElement>("[data-detail-group]");
+    const detailConf = root.querySelector<HTMLElement>("[data-detail-confidence]");
+    const detailState = root.querySelector<HTMLElement>("[data-detail-state]");
+    const detailGate = root.querySelector<HTMLElement>("[data-detail-gate]");
+    const trace = root.querySelector<HTMLOListElement>("[data-audit-trace]");
+
+    const decisions = new Map<string, "pending" | "approved" | "rejected">();
+    let activeId = rows[0]?.dataset.ticketSelect ?? "TKT-4812";
+
+    const gateSummary = (decision: "pending" | "approved" | "rejected", policy: string) => {
+      if (decision === "pending") {
+        return { text: "Blocked · awaiting operator approval", cls: "gate-blocked" };
+      }
+      if (decision === "rejected") {
+        return { text: "No outbound call · routed for human override", cls: "gate-warn" };
+      }
+      if (policy === "read_only") {
+        return { text: "Blocked · read-only policy active (no outbound writes)", cls: "gate-blocked" };
+      }
+      if (policy === "dry_run") {
+        return { text: "Dry-run logged · payload validated, zero external writes", cls: "gate-warn" };
+      }
+      return { text: "Eligible after final lifecycle check & daily cap check", cls: "gate-ok" };
+    };
+
+    const renderActive = () => {
+      const row = rows.find((r) => r.dataset.ticketSelect === activeId) ?? rows[0];
+      if (!row) return;
+      const decision = decisions.get(activeId) ?? "pending";
+      const policy = policySelect?.value ?? "read_only";
+      const confPct = Math.round(Number(row.dataset.ticketConfidence ?? "0.9") * 100);
+
+      rows.forEach((r) => {
+        const id = r.dataset.ticketSelect ?? "";
+        r.setAttribute("aria-pressed", String(id === activeId));
+        const st = r.querySelector<HTMLElement>(`[data-row-state="${id}"]`);
+        const d = decisions.get(id) ?? "pending";
+        if (st) {
+          st.textContent =
+            d === "approved" ? "Approved" : d === "rejected" ? "Overridden" : "Pending review";
+        }
+      });
+
+      if (detailId) detailId.textContent = activeId;
+      if (detailSubject) detailSubject.textContent = row.dataset.ticketSubject ?? "";
+      if (detailExcerpt) detailExcerpt.textContent = row.dataset.ticketExcerpt ?? "";
+      if (detailGroup) detailGroup.textContent = row.dataset.ticketGroup ?? "";
+      if (detailConf) {
+        detailConf.textContent = `${confPct}% · bert-routing-cand-v2 (advisory only)`;
+      }
+      if (detailState) {
+        detailState.textContent =
+          decision === "approved"
+            ? "Operator approved routing label"
+            : decision === "rejected"
+              ? "Operator rejected suggestion (excluded from auto-routing)"
+              : "Pending operator review";
+      }
+      if (detailGate) {
+        const g = gateSummary(decision, policy);
+        detailGate.textContent = g.text;
+        detailGate.className = g.cls;
+      }
+    };
+
+    const appendLog = (code: string, message: string) => {
+      if (!trace) return;
+      const li = document.createElement("li");
+      const elCode = document.createElement("code");
+      elCode.textContent = code;
+      li.append(elCode, ` ${message}`);
+      trace.append(li);
+      while (trace.children.length > 4) trace.removeChild(trace.firstElementChild!);
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.previewTab ?? "console";
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        panels.forEach((p) => {
+          p.hidden = p.dataset.previewPanel !== target;
+        });
+        emitDemo("switch_tab", target);
+      });
+    });
+
+    rows.forEach((row) => {
+      row.addEventListener("click", () => {
+        activeId = row.dataset.ticketSelect ?? activeId;
+        renderActive();
+        appendLog("queue.select", `Loaded ${activeId} with provenance metadata.`);
+        emitDemo("select_ticket", "console");
+      });
+    });
+
+    policySelect?.addEventListener("change", () => {
+      renderActive();
+      appendLog("policy.update", `Outbound policy set to ${policySelect.value}.`);
+      emitDemo("change_policy", "console");
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-ticket-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.ticketAction;
+        const policy = policySelect?.value ?? "read_only";
+        if (action === "approve") {
+          decisions.set(activeId, "approved");
+          appendLog(
+            "review.approve",
+            policy === "read_only"
+              ? `${activeId} approved; delivery still blocked by read-only policy.`
+              : policy === "dry_run"
+                ? `${activeId} approved; dry-run validated with zero outbound mutations.`
+                : `${activeId} approved; passed final lifecycle and cap checks.`,
+          );
+        } else if (action === "reject") {
+          decisions.set(activeId, "rejected");
+          appendLog(
+            "review.override",
+            `${activeId} rejected; human override logged for future training review.`,
+          );
+        } else if (action === "reset") {
+          decisions.clear();
+          if (policySelect) policySelect.value = "read_only";
+          if (trace) trace.innerHTML = "";
+          appendLog("state.reset", "Cleared sample decisions and restored read-only policy.");
+        }
+        renderActive();
+        emitDemo(action ?? "action", "console");
+      });
+    });
+
+    renderActive();
+  });
+</script>
+
+<style>
+  .showcase-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  .showcase-tabs {
+    display: inline-flex;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-2);
+    gap: 0.25rem;
+  }
+  .tab-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--copy);
+    font: 500 0.8125rem/1.2 var(--font-sans);
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px oklch(0% 0 0 / 0.08);
+  }
+  .showcase-surface {
+    margin-top: 1.25rem;
+    overflow: hidden;
+  }
+  .console-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .console-queue {
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .console-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font: 500 0.75rem/1.3 var(--font-mono);
+    color: var(--muted);
+  }
+  .mono-tag {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--copy);
+  }
+  .ticket-list {
+    display: grid;
+  }
+  .ticket-row {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.9rem 1rem;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .ticket-row:last-child {
+    border-bottom: 0;
+  }
+  .ticket-row:hover {
+    background: var(--accent-soft);
+  }
+  .ticket-row[aria-pressed="true"] {
+    background: var(--surface);
+    border-left-color: var(--accent);
+  }
+  .ticket-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font: 500 0.75rem/1.3 var(--font-mono);
+    color: var(--ink);
+  }
+  .ticket-row-subject {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .ticket-row-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .ticket-row-meta em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+  .conf-badge {
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+  }
+  .conf-badge--ok {
+    background: var(--signal-ok-soft);
+    color: var(--signal-ok);
+  }
+  .conf-badge--warn {
+    background: var(--signal-warn-soft);
+    color: var(--signal-warn);
+  }
+  .policy-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--copy);
+  }
+  .policy-select-wrap select {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--paper-2);
+    color: var(--ink);
+    font: 500 0.75rem/1.3 var(--font-mono);
+  }
+  .detail-card {
+    padding: 1.15rem 1.25rem;
+  }
+  .detail-card h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .detail-card > p {
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--copy);
+  }
+  .detail-meta {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .detail-meta dt {
+    font: 500 0.75rem/1.3 var(--font-mono);
+    color: var(--muted);
+  }
+  .detail-meta dd {
+    margin-top: 0.2rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .gate-blocked {
+    color: var(--signal-block) !important;
+  }
+  .gate-warn {
+    color: var(--signal-warn) !important;
+  }
+  .gate-ok {
+    color: var(--signal-ok) !important;
+  }
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-top: 1.25rem;
+  }
+  .audit-log {
+    padding: 0.9rem 1.25rem 1.15rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .audit-log-title {
+    font: 500 0.75rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .audit-log ol {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--copy);
+  }
+  .audit-log code {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.78rem;
+  }
+  .benchmarks-panel {
+    padding: 1.25rem;
+  }
+  .bench-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .bench-card {
+    padding: 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-2);
+  }
+  .bench-card h3 {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .chart-rows {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+  .chart-row-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--copy);
+  }
+  .chart-row-head strong {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+  .chart-track {
+    margin-top: 0.35rem;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .chart-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .chart-fill--accent {
+    background: var(--accent);
+  }
+  .chart-fill--ok {
+    background: var(--signal-ok);
+  }
+  .chart-fill--muted {
+    background: var(--line-strong);
+  }
+  .funnel-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--line);
+  }
+  .funnel-strip > div {
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-2);
+  }
+  .funnel-strip span {
+    display: block;
+    font: 600 1.2rem/1.2 var(--font-mono);
+    color: var(--ink);
+  }
+  .funnel-strip small {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+    color: var(--copy);
+  }
+  @media (min-width: 720px) {
+    .console-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    }
+    .console-queue {
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+    .detail-meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bench-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .funnel-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

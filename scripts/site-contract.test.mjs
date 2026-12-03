@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { access, readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
@@ -7,174 +7,189 @@ const dist = path.resolve("dist");
 const readPage = (...segments) =>
   readFile(path.join(dist, ...segments, "index.html"), "utf8");
 
-test("homepage and recruiter brief expose evidence-led navigation", async () => {
-  const [homepage, brief] = await Promise.all([
-    readPage(),
-    readPage("brief"),
-  ]);
+test("homepage and recruiter brief surface flagship engineering impact, skills, and logistics", async () => {
+  const [homepage, brief] = await Promise.all([readPage(), readPage("brief")]);
 
-  assert.match(homepage, /Evidence at a glance/);
-  assert.match(homepage, /Recruiter brief/);
-  assert.match(homepage, /10\.8K tickets/);
-  assert.match(homepage, /40\+ GB of audio/);
-  assert.match(homepage, /15 minutes to under 1/);
-  assert.match(homepage, /August 27, 2026/);
-  assert.ok(homepage.indexOf('id="selected-work"') < homepage.indexOf('id="proof-heading"'));
-  assert.match(
-    homepage,
-    /Undergraduate Research Assistant, Satellite Telemetry Data Analysis/,
-  );
-  assert.match(
-    homepage,
-    /The Data Mine of the Rockies · Purdue University and L3Harris/,
-  );
-  assert.match(homepage, /Aug 2024 – May 2025/);
+  assert.equal((homepage.match(/<h1\b/g) ?? []).length, 1);
+  assert.match(homepage, /82\.63% acc/);
+  assert.match(homepage, /66% gzip cut/);
+  assert.match(homepage, /40\.1% → 30\.1% WER/);
+  assert.match(homepage, /Space Force/);
+  assert.match(homepage, /Expected May 2028/);
+  assert.match(homepage, /3\.84/);
+  assert.match(homepage, /U\.S\. Citizen/);
+  assert.match(homepage, /Studio Lab · University of Colorado Boulder/);
+  assert.match(homepage, /The Data Mine of the Rockies · Purdue University and L3Harris/);
   assert.match(homepage, /github\.com\/basechildren/);
   assert.match(homepage, /github\.com\/PatVraj/);
   assert.doesNotMatch(homepage, /github\.com\/IBS-Vraj/);
+  assert.doesNotMatch(homepage, /data-ph-account="PatVraj"/, "account telemetry must stay lowercase");
   assert.equal(
     (homepage.match(/data-ph-placement="project_list_action"/g) ?? []).length,
     3,
     "the homepage should expose all three flagship case studies",
   );
-  assert.match(brief, /Selected contributions/);
+
+  const ids = [...homepage.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "DOM ids must be unique on homepage");
+
+  assert.match(brief, /Technical stack/);
+  assert.match(brief, /Role-specific resumes/);
+  assert.match(brief, /U\.S\. Space Force/);
+  assert.match(brief, /Expected May 2028/);
+  assert.match(brief, /3\.84 technical GPA/);
   assert.match(brief, /data-print-brief/);
-  assert.match(brief, /Resume \(PDF\)/);
 });
 
-test("about leads with public GitHub activity before the profile narrative", async () => {
+test("projects page separates flagship case studies from inspectable open-source code with filters", async () => {
+  const projects = await readPage("projects");
+
+  assert.match(projects, /data-domain-filters/);
+  assert.match(projects, /Flagship case studies/);
+  assert.match(projects, /Selected open-source/);
+  assert.match(projects, /github\.com\/PatVraj\/home-cloud-infra/);
+  assert.match(projects, /github\.com\/PatVraj\/mental-health-nlp-pipeline/);
+  assert.match(projects, /github\.com\/PatVraj\/hate-blocker/);
+  assert.match(projects, /github\.com\/PatVraj\/Classifying-Diabetes/);
+  assert.match(projects, /github\.com\/PatVraj\/automated-interview-scoring/);
+  assert.match(projects, /https:\/\/seemyrace\.ecolocate\.org\//);
+});
+
+test("about leads with professional narrative before public GitHub activity", async () => {
   const about = await readPage("about");
   const main = about.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main, "About page content was not generated");
-  const headingIndex = main.indexOf("GitHub activity across personal and academic work");
-  const backgroundIndex = main.indexOf("Background");
+  const backgroundIndex = main.indexOf('id="background-heading"');
+  const githubIndex = main.indexOf('id="github-activity-heading"');
 
-  assert.ok(headingIndex > -1, "GitHub activity heading was not generated");
   assert.ok(backgroundIndex > -1, "Background heading was not generated");
-  assert.ok(headingIndex < backgroundIndex, "GitHub activity should precede Background");
-  assert.match(about, /contributions across two accounts/);
-  const activity = JSON.parse(await readFile("src/data/githubActivitySnapshot.json", "utf8"));
-  assert.match(about, activity.source === "checked-in-baseline" ? /Snapshot verified/ : /Last refreshed/);
-  assert.match(about, /<time[^>]+datetime="[^"]+Z"[^>]+data-activity-refresh-time/);
-  assert.doesNotMatch(about, /data-activity-sync-time/);
-  assert.match(about, /github\.com\/basechildren/);
-  assert.match(about, /github\.com\/PatVraj/);
+  assert.ok(githubIndex > -1, "GitHub activity heading was not generated");
+  assert.ok(
+    backgroundIndex < githubIndex,
+    "Professional background should precede the public GitHub activity graph",
+  );
+  assert.match(about, /public contributions across two accounts/);
   assert.match(about, /data-account-total="personal">[1-9][0-9]*/);
   assert.match(about, /data-account-total="academic">[1-9][0-9]*/);
-  assert.match(about, /Latest weeks shown\. Swipe horizontally for earlier activity\./);
-  assert.match(about, /role="region"[^>]+aria-label="Scrollable GitHub contribution calendar"/);
-  assert.match(about, /aria-describedby="activity-calendar-summary activity-scroll-hint"/);
-  assert.match(about, /class="min-w-\[50rem\]" aria-hidden="true"/);
   assert.doesNotMatch(about, /github\.com\/IBS-Vraj/);
 });
 
-test("flagship case study includes the complete public-safe system path", async () => {
-  const page = await readPage("projects", "operational-ticket-intelligence");
-
-  for (const step of [
-    "Source reconciliation",
-    "Durable application state",
-    "Advisory ML boundary",
-    "Bounded delivery",
-    "Operator surface",
-  ]) {
-    assert.match(page, new RegExp(step));
-  }
-
-  assert.match(page, /82\.63% accuracy/);
-  assert.match(page, /macro-F1 0\.7563/);
-  assert.match(page, /10,803 ticket records/);
-  assert.match(page, /10,442(?:—|&mdash;)or 96\.7%/);
-  assert.match(page, /13 mapped to the current runtime group configuration/);
-  assert.match(page, /6,487 records across seven eligible destination classes/);
-  assert.match(page, /alongside 86 older tickets/);
-  assert.match(page, /24\.2 ms p50 and 45\.8 ms p95/);
-  assert.match(page, /unreleased BERT candidate/i);
-  assert.match(page, /not analytics recomputation, browser or network latency, concurrent load, or a production service-level objective/i);
-});
-
-test("SeeMyRace presents recruiter-ready evidence without overstating ML ownership", async () => {
-  const [page, brief, llms] = await Promise.all([
+test("flagship case studies render bespoke interactive previews and branching topologies", async () => {
+  const [ticket, parliament, race] = await Promise.all([
+    readPage("projects", "operational-ticket-intelligence"),
+    readPage("projects", "building-indian-parliamentary-datasets"),
     readPage("projects", "full-stack-biometric-marathon"),
-    readPage("brief"),
-    readFile(path.join(dist, "llms.txt"), "utf8"),
   ]);
 
-  for (const evidence of [
-    /32 commits(?: · | &middot; )7 merged PRs/,
-    /MongoDB(?: → | &rarr; )PostgreSQL \+ pgvector/,
-    /128(?: → | &rarr; )512 dimensions/,
-    /Body-first analysis/,
-    /Canny-backed Stroke Width Transform/,
-    /These are architecture changes, not measured accuracy gains/,
-    /does not contain a controlled, labeled before-and-after accuracy study/,
-  ]) {
-    assert.match(page, evidence);
-  }
+  assert.match(ticket, /data-ticket-ops-preview/);
+  assert.match(ticket, /82\.63%/);
+  assert.match(ticket, /0\.7563/);
+  assert.match(ticket, /10,803/);
+  assert.match(ticket, /24\.2 ms p50/);
+  assert.match(ticket, /04 POLICY GATE/);
+  assert.doesNotMatch(ticket, /ph-no-capture/, "case study previews must remain observable by analytics");
 
-  assert.match(brief, /athlete verification, GPX race creation/);
-  assert.match(brief, /upload\/search workflows/);
-  assert.match(page, /Software Engineering/);
-  assert.match(page, /I contributed the authenticated confirm\/deny workflow, GPX-backed race creation/);
-  assert.match(page, /requested a distinct Jira implementation ticket/);
-  assert.match(page, /restricted to non-commercial research/);
-  assert.match(page, /work added by other team members/);
-  assert.match(page, /proof-grid--three/);
-  assert.match(llms, /user-scoped match verification/);
-  assert.match(llms, /Full-Stack Software Engineering and Applied ML/);
-  assert.match(llms, /architectural changes, not measured accuracy gains/);
+  assert.match(parliament, /data-pipeline-preview/);
+  assert.match(parliament, /40\.1% → 30\.1%/);
+  assert.match(parliament, /200\+ hours/);
+  assert.match(parliament, /2,526 Lok Sabha/);
+  assert.match(parliament, /03 PRINCETON SCRAPER/);
+
+  assert.match(race, /data-seemyrace-preview/);
+  assert.match(race, /https:\/\/seemyrace\.ecolocate\.org\//);
+  assert.match(race, /32 commits/);
+  assert.match(race, /PostgreSQL \+ pgvector/);
+  assert.match(race, /04 FACE BRANCH/);
+  assert.match(race, /non-commercial research restrictions/);
 });
 
-test("archived projects and retired research PDFs are not published", async () => {
-  const archivedSlugs = [
-    "automated-interview-scoring",
-    "end-to-end-disease-prediction",
-    "generative-ai-mental-health",
-    "ralphie-bites-marketplace",
-    "real-time-nlp-detection",
-    "self-hosted-cloud-infrastructure",
-  ];
-  const retiredPaths = [
-    ...archivedSlugs.flatMap((slug) => [
-      path.join(dist, "projects", slug, "index.html"),
-      path.join(dist, "og", `${slug}.png`),
-    ]),
-    path.join(dist, "mental-health-classification-chatbot.pdf"),
-    path.join(dist, "indian-parliament-data-grant.pdf"),
-  ];
+test("resumes, discovery documents, OG PNGs, favicons, and JSON-LD are valid across dist", async () => {
+  const [resumePage, llmsTxt, llmsFull, profileMd] = await Promise.all([
+    readPage("resume"),
+    readFile(path.join(dist, "llms.txt"), "utf8"),
+    readFile(path.join(dist, "llms-full.txt"), "utf8"),
+    readFile(path.join(dist, "profile.md"), "utf8"),
+  ]);
 
-  for (const retiredPath of retiredPaths) {
-    await assert.rejects(access(retiredPath));
+  for (const variant of ["software", "data", "ml", "master"]) {
+    await access(path.join(dist, "resumes", `${variant}.pdf`));
+    await access(path.join(dist, "resumes", `${variant}.md`));
+    assert.match(resumePage, new RegExp(variant));
   }
+  await access(path.join(dist, "resume.pdf"));
+  await access(path.join(dist, "favicon.svg"));
+  await access(path.join(dist, "favicon.ico"));
+  await access(path.join(dist, "apple-touch-icon.png"));
+
+  assert.match(llmsTxt, /Vraj Patel/);
+  assert.match(llmsTxt, /\/resume\//);
+  assert.match(llmsFull, /Operational Ticket Intelligence/);
+  assert.match(profileMd, /Technical skills/);
+
+  const expectedOgImages = [
+    "home.png",
+    "projects.png",
+    "experience.png",
+    "about.png",
+    "brief.png",
+    "resume.png",
+    "privacy.png",
+    "operational-ticket-intelligence.png",
+    "building-indian-parliamentary-datasets.png",
+    "full-stack-biometric-marathon.png",
+  ];
+  for (const file of expectedOgImages) {
+    const info = await stat(path.join(dist, "og", file));
+    assert.ok(info.size > 5_000, `OG image ${file} should be non-empty (${info.size} B)`);
+  }
+
+  // Validate JSON-LD on indexable pages and confirm /404 omits canonical & JSON-LD
+  for (const segs of [[], ["projects"], ["experience"], ["about"], ["brief"], ["resume"], ["projects", "operational-ticket-intelligence"]]) {
+    const html = await readPage(...segs);
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ldMatch, `Missing JSON-LD on /${segs.join("/")}`);
+    const parsed = JSON.parse(ldMatch[1]);
+    assert.equal(parsed["@context"], "https://schema.org");
+    assert.match(html, /<link rel="canonical" href="https:\/\/www\.vrajmpatel\.com\//);
+  }
+
+  const notFound = await readFile(path.join(dist, "404.html"), "utf8");
+  assert.match(notFound, /noindex, follow/);
+  assert.doesNotMatch(notFound, /<link rel="canonical"/);
+  assert.doesNotMatch(notFound, /application\/ld\+json/);
+});
+
+test("archived projects and retired PDFs stay unpublished and sitemap excludes /404", async () => {
+  const archivedSlugs = ["ralphie-bites-marketplace"];
+  for (const slug of archivedSlugs) {
+    await assert.rejects(access(path.join(dist, "projects", slug, "index.html")));
+    await assert.rejects(access(path.join(dist, "og", `${slug}.png`)));
+  }
+  await assert.rejects(access(path.join(dist, "mental-health-classification-chatbot.pdf")));
 
   const sitemapFile = (await readdir(dist)).find((name) => /^sitemap-\d+\.xml$/.test(name));
   assert.ok(sitemapFile, "generated sitemap was not found");
   const sitemap = await readFile(path.join(dist, sitemapFile), "utf8");
+  assert.match(sitemap, /https:\/\/www\.vrajmpatel\.com\/resume\//);
+  assert.match(sitemap, /https:\/\/www\.vrajmpatel\.com\/privacy\//);
+  assert.doesNotMatch(sitemap, /\/404/);
   for (const slug of archivedSlugs) {
     assert.doesNotMatch(sitemap, new RegExp(slug));
   }
 });
 
-test("privacy policy is published, linked, and opt-out capable", async () => {
-  const [homepage, privacy] = await Promise.all([
-    readPage(),
-    readPage("privacy"),
-  ]);
+test("privacy policy discloses Cloudflare Workers proxy, edge metadata, and opt-out controls", async () => {
+  const [homepage, privacy] = await Promise.all([readPage(), readPage("privacy")]);
 
-  assert.match(homepage, /href="\/privacy"/);
-  assert.match(homepage, />Privacy</);
+  assert.match(homepage, /href="\/privacy\/"/);
   assert.match(homepage, /name="posthog-config"/);
-  assert.match(homepage, /data-api-host="https:\/\//);
   assert.match(homepage, /data-ui-host="https:\/\/us\.posthog\.com"/);
-  assert.doesNotMatch(homepage, /Privacy choices/);
   assert.doesNotMatch(homepage, /consent-banner/);
-  assert.doesNotMatch(homepage, /data-consent-analytics/);
-  assert.doesNotMatch(homepage, /data-consent-replay/);
-  assert.doesNotMatch(homepage, /data-consent-confirm/);
-  assert.doesNotMatch(homepage, /turn either off/i);
-  assert.doesNotMatch(homepage, /stay off until you save/i);
+  assert.doesNotMatch(homepage, /Privacy choices/);
 
-  assert.match(privacy, /<h1[^>]*>[\s\S]*Privacy/);
+  assert.match(privacy, /Cloudflare/);
+  assert.match(privacy, /e\.vrajmpatel\.com/);
+  assert.match(privacy, /ASN\/organization/);
   assert.match(privacy, /dead clicks/);
   assert.match(privacy, /on by default/i);
   assert.match(privacy, /opt out/i);
@@ -182,82 +197,8 @@ test("privacy policy is published, linked, and opt-out capable", async () => {
   assert.match(privacy, /data-consent-form/);
   assert.match(privacy, /data-consent-analytics[^>]*checked/);
   assert.match(privacy, /data-consent-replay[^>]*checked/);
-  assert.doesNotMatch(privacy, /data-consent-confirm/);
-  assert.match(privacy, /data-consent-status-analytics/);
-  assert.match(privacy, /data-consent-status-replay/);
-  assert.match(privacy, /data-consent-saved/);
-  assert.match(privacy, /Save preferences/);
-  assert.match(privacy, /Saved for this browser\./);
-  assert.match(privacy, /theme and shortcut preferences are saved separately/);
-  assert.doesNotMatch(privacy, /both default to off/i);
   assert.doesNotMatch(privacy, /Do Not Track/);
   assert.doesNotMatch(privacy, /Global Privacy Control/);
-  assert.doesNotMatch(privacy, /data-consent-privacy-signal/);
-  assert.doesNotMatch(privacy, /Privacy choices/);
-  assert.doesNotMatch(privacy, /Terms of Service/);
   assert.doesNotMatch(privacy, /mailto:/i);
   assert.doesNotMatch(privacy, /type="email"/i);
-
-  await assert.rejects(access(path.join(dist, "terms", "index.html")));
-
-  const sitemapFile = (await readdir(dist)).find((name) => /^sitemap-\d+\.xml$/.test(name));
-  assert.ok(sitemapFile, "generated sitemap was not found");
-  const sitemap = await readFile(path.join(dist, sitemapFile), "utf8");
-  assert.match(sitemap, /https:\/\/www\.vrajmpatel\.com\/privacy\/?/);
-});
-
-test("engineering instrument includes accessible synthetic films and shortcuts", async () => {
-  const homepage = await readPage();
-  assert.equal((homepage.match(/<h1\b/g) ?? []).length, 1);
-  const placements = [...homepage.matchAll(/data-system-flow-placement="([\w-]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(placements, ["hero", "after-work"]);
-  assert.ok(homepage.indexOf('data-system-flow-placement="hero"') < homepage.indexOf('id="selected-work"'));
-  assert.ok(homepage.indexOf('data-system-flow-placement="after-work"') > homepage.indexOf('id="selected-work"'));
-  const ids = [...homepage.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(new Set(ids).size, ids.length, "ids must be unique on the homepage");
-  for (const card of homepage.split('<article class="project-feature"').slice(1)) {
-    const copy = card.indexOf("project-feature-copy");
-    assert.ok(copy > -1 && copy < card.indexOf("data-film"), "project card text comes before its film");
-  }
-  assert.equal((homepage.match(/\bdata-film(?:\s|>)/g) ?? []).length, 3);
-  assert.match(homepage, /<dialog[^>]+id="keyboard-shortcuts"/);
-  assert.doesNotMatch(homepage, /data-build-time|status-branch|status-sha|Source revision/, "the status bar must not publish build metadata");
-  const videos = [...homepage.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/g)].map(match => match[0]);
-  assert.equal(videos.length, 3);
-  for (const video of videos) {
-    assert.match(video, /\bmuted\b/);
-    assert.match(video, /\bplaysinline\b/);
-    assert.match(video, /preload="none"/);
-    assert.match(video, /poster="\/films\/[^" ]+-poster\.webp"/);
-    assert.match(video, /<source data-src="[^" ]+\.webm" type="video\/webm"/);
-    assert.match(video, /<source data-src="[^" ]+\.mp4" type="video\/mp4"/);
-    assert.doesNotMatch(video, /<source src=/, "videos must not request bytes before interaction");
-  }
-  for (const caption of homepage.matchAll(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/g)) {
-    if (caption[1].includes("Recreation")) assert.match(caption[1], /synthetic data/);
-  }
-  assert.equal((homepage.match(/Recreation · synthetic data/g) ?? []).length, 3);
-  assert.doesNotMatch(homepage, /12 sec \/ loop/);
-  assert.doesNotMatch(homepage, /fig\. 0\d|System 01/);
-  await assert.rejects(access(path.join(dist, "dev", "films")));
-  for (const slug of ["operational-ticket-intelligence", "building-indian-parliamentary-datasets", "full-stack-biometric-marathon"]) {
-    const page = await readPage("projects", slug);
-    assert.match(page, /data-film-context="case"/);
-    assert.equal((page.match(/\bdata-film(?:\s|>)/g) ?? []).length, 1, "case studies show one film");
-    assert.ok(page.indexOf('id="overview"') < page.indexOf('data-film-context="case"'), "the case film follows the overview");
-    assert.doesNotMatch(page, />\s*Contribution\s*</, "the header Contribution cell duplicates My contribution");
-    assert.doesNotMatch(page, /fig\. 0\d|~\/work\//);
-    assert.match(page, /Recreation · synthetic data/);
-    const names = [...page.matchAll(/view-transition-name:\s*([\w-]+)/g)].map(match => match[1]);
-    assert.equal(new Set(names).size, names.length, "view transition names must be unique per page");
-  }
-});
-
-test("dev film recording sets stay out of the production build", async () => {
-  await assert.rejects(access(path.join(dist, "dev")));
-  const assets = (await readdir(path.join(dist, "_astro"))).filter((name) => /\.(?:css|js)$/.test(name));
-  for (const name of assets) {
-    const contents = await readFile(path.join(dist, "_astro", name), "utf8");
-    assert.doesNotMatch(contents, /\.film-set\b|__film|html,body\{width:1280px/, `${name} contains the dev film recording set`);
-  }
 });

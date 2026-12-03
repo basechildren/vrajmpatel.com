@@ -1,25 +1,27 @@
 import assert from "node:assert/strict";
-import { readdir, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { test } from "node:test";
 
-const directory = new URL("../public/films/", import.meta.url);
-const slugs = ["operational-ticket-intelligence", "building-indian-parliamentary-datasets", "full-stack-biometric-marathon"];
-const budgets = { ".webm": 900_000, ".mp4": 1_400_000, "-poster.webp": 120_000 };
+const budgets = [
+  { file: "../src/assets/profile.jpg", maxBytes: 200_000 },
+  { file: "../src/assets/seemyrace-production-site-poster.webp", maxBytes: 120_000 },
+  { file: "../public/resume.pdf", maxBytes: 150_000 },
+  { file: "../public/resumes/software.pdf", maxBytes: 150_000 },
+  { file: "../public/resumes/data.pdf", maxBytes: 150_000 },
+  { file: "../public/resumes/ml.pdf", maxBytes: 150_000 },
+  { file: "../public/resumes/master.pdf", maxBytes: 200_000 },
+  { file: "../public/favicon.svg", maxBytes: 4_000 },
+  { file: "../public/favicon.ico", maxBytes: 16_000 },
+  { file: "../public/apple-touch-icon.png", maxBytes: 24_000 },
+];
 
-test("every flagship film ships both formats and a poster within its budget", async () => {
-  const files = await readdir(directory);
-  for (const slug of slugs) {
-    for (const suffix of Object.keys(budgets)) {
-      const name = `${slug}${suffix}`;
-      assert.ok(files.includes(name), `Missing ${name}`);
-    }
-  }
-  for (const name of files) {
-    const suffix = Object.keys(budgets).find((candidate) => name.endsWith(candidate));
-    if (!suffix) continue;
-    const limit = budgets[suffix];
-    const { size } = await stat(new URL(name, directory));
-    assert.ok(size > 0, `${name} must not be empty`);
-    assert.ok(size <= limit, `${name}: ${size.toLocaleString()} bytes exceeds ${limit.toLocaleString()} bytes`);
+test("key media assets, favicons, and resume PDFs stay non-empty and within byte budgets", async () => {
+  for (const { file, maxBytes } of budgets) {
+    const { size } = await stat(new URL(file, import.meta.url));
+    assert.ok(size > 0, `${file} must not be empty`);
+    assert.ok(
+      size <= maxBytes,
+      `${file}: ${size.toLocaleString()} bytes exceeds ${maxBytes.toLocaleString()} bytes`,
+    );
   }
 });

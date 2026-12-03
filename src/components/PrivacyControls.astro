@@ -1,4 +1,4 @@
-<section class="privacy-settings instrument-frame ph-no-capture" aria-labelledby="browser-heading">
+<section class="privacy-settings surface-card ph-no-capture" aria-labelledby="browser-heading">
   <p class="eyebrow">Privacy settings</p>
   <h2 id="browser-heading">This browser</h2>
   <p class="privacy-settings-intro">Changes apply to this browser only.</p>
@@ -13,18 +13,32 @@
       <legend class="sr-only">Analytics and replay for this browser</legend>
       <label class="privacy-option">
         <input type="checkbox" name="analytics" data-consent-analytics checked />
-        <span><strong>Analytics</strong><span class="privacy-option-description">Pages you visit and how you interact with the site.</span></span>
+        <span>
+          <strong>Analytics</strong>
+          <span class="privacy-option-description">Pages you visit, scroll depth, and how you interact with demos and links.</span>
+        </span>
       </label>
       <label class="privacy-option">
         <input type="checkbox" name="replay" data-consent-replay checked />
-        <span><strong>Session replay</strong><span class="privacy-option-description">A replay of your visit with text entered in form fields hidden.</span></span>
+        <span>
+          <strong>Session replay</strong>
+          <span class="privacy-option-description">A replay of your visit with text entered in form fields hidden.</span>
+        </span>
       </label>
     </fieldset>
-    <p class="hidden privacy-error" data-consent-error role="alert">Your browser couldn’t save these settings. Check that local storage is allowed for this site, then try again.</p>
-    <button type="submit" data-consent-save disabled class="button-primary privacy-save">Save preferences</button>
-    <p class="hidden privacy-saved" data-consent-saved role="status">Saved for this browser.</p>
+    <p class="hidden privacy-error" data-consent-error role="alert">
+      Your browser couldn’t save these settings. Check that local storage is allowed for this site, then try again.
+    </p>
+    <button type="submit" data-consent-save disabled class="button-primary privacy-save">
+      Save preferences
+    </button>
+    <p class="hidden privacy-saved" data-consent-saved role="status">
+      Saved for this browser.
+    </p>
   </form>
-  <noscript><p class="privacy-saved">Enable JavaScript to save analytics and replay preferences in this browser.</p></noscript>
+  <noscript>
+    <p class="privacy-saved">Enable JavaScript to save analytics and replay preferences in this browser.</p>
+  </noscript>
 </section>
 
 <script>
@@ -72,8 +86,14 @@
     form.dataset.consentReady = "true";
 
     const readConsent = () => {
-      try { return parseStoredConsent(localStorage.getItem(CONSENT_STORAGE_KEY)) ?? defaultConsent(); }
-      catch { return defaultConsent(); }
+      try {
+        return (
+          parseStoredConsent(localStorage.getItem(CONSENT_STORAGE_KEY)) ??
+          defaultConsent()
+        );
+      } catch {
+        return defaultConsent();
+      }
     };
 
     const syncStatus = (consent: PostHogConsent) => {
@@ -126,27 +146,111 @@
   };
 
   setupPrivacyControls();
-  document.addEventListener("astro:page-load", setupPrivacyControls);
 </script>
 
 <style>
-  .privacy-settings { padding: clamp(1.25rem, 4vw, 2rem); background: var(--paper-2); color: var(--ink); }
-  h2 { margin-top: .5rem; color: var(--ink); font-size: 1.65rem; line-height: 1.25; font-weight: 550; letter-spacing: -.035em; }
-  .privacy-settings-intro { max-width: 56ch; margin-top: .85rem; color: var(--copy); font-size: .9375rem; line-height: 1.75; }
-  .privacy-current { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; margin-top: 1.4rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); font-size: .8125rem; }
-  .privacy-current > div { display: flex; gap: .6rem; align-items: center; }
-  .privacy-current dt { color: var(--copy); }
-  .privacy-current dd { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 4px; padding: .1rem .5rem; font: .75rem/1.7 var(--font-mono); }
-  .privacy-options { margin: .25rem 0 1.4rem; border: 0; padding: 0; min-width: 0; }
-  .privacy-option { display: grid; grid-template-columns: 18px minmax(0,1fr); align-items: start; gap: .9rem; padding: 1.1rem 0; cursor: pointer; min-height: 44px; }
-  .privacy-option + .privacy-option { border-top: 1px solid var(--line); }
-  .privacy-option input { appearance: auto; width: 18px; height: 18px; margin: .15rem 0 0; accent-color: var(--accent); cursor: pointer; }
-  .privacy-option strong { display: block; color: var(--ink); font-size: .9375rem; font-weight: 550; line-height: 1.5; }
-  .privacy-option-description { display: block; margin-top: .3rem; color: var(--copy); font-size: .875rem; line-height: 1.7; }
-  .privacy-option:focus-within { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 3px; }
-  .privacy-save { min-height: 44px; cursor: pointer; }
-  .privacy-save:disabled { opacity: .55; cursor: not-allowed; }
-  .privacy-saved, .privacy-error { margin-top: 1rem; font-size: .8125rem; line-height: 1.75; color: var(--copy); }
-  .privacy-error { color: #a3202b; margin-bottom: 1rem; }
-  :global(.dark) .privacy-error { color: #ffabb2; }
+  .privacy-settings {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+  h2 {
+    margin-top: 0.45rem;
+    color: var(--ink);
+    font-size: 1.55rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .privacy-settings-intro {
+    max-width: 56ch;
+    margin-top: 0.75rem;
+    color: var(--copy);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+  .privacy-current {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.5rem;
+    margin-top: 1.25rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem;
+  }
+  .privacy-current > div {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .privacy-current dt {
+    color: var(--copy);
+  }
+  .privacy-current dd {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 0.1rem 0.5rem;
+    font: 500 0.75rem/1.6 var(--font-mono);
+  }
+  .privacy-options {
+    margin: 0.25rem 0 1.25rem;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .privacy-option {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.9rem;
+    padding: 1rem 0;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .privacy-option + .privacy-option {
+    border-top: 1px solid var(--line);
+  }
+  .privacy-option input {
+    appearance: auto;
+    width: 18px;
+    height: 18px;
+    margin: 0.15rem 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .privacy-option strong {
+    display: block;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .privacy-option-description {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--copy);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .privacy-save {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .privacy-save:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .privacy-saved,
+  .privacy-error {
+    margin-top: 0.9rem;
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--copy);
+  }
+  .privacy-error {
+    color: var(--signal-block);
+    margin-bottom: 0.85rem;
+  }
 </style>

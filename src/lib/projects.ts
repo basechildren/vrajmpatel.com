@@ -6,6 +6,9 @@ export const isPublicProject = (entry: CollectionEntry<"projects">) =>
 export const isCaseStudy = (entry: CollectionEntry<"projects">) =>
   entry.data.presentation === "case-study";
 
+export const isCodeProject = (entry: CollectionEntry<"projects">) =>
+  entry.data.presentation === "code";
+
 export const isPublicExperience = (entry: CollectionEntry<"experience">) =>
   entry.data.visibility === "public";
 
@@ -17,3 +20,16 @@ export const sortProjects = (
     Number(Boolean(right.data.featured)) - Number(Boolean(left.data.featured));
   return featuredOrder || (left.data.order ?? 99) - (right.data.order ?? 99);
 };
+
+export function domainFilterGroup(
+  domain: CollectionEntry<"projects">["data"]["domain"],
+): "backend-data" | "applied-ml" | "infrastructure" {
+  switch (domain) {
+    case "Machine Learning":
+      return "applied-ml";
+    case "Systems Infrastructure":
+      return "infrastructure";
+    default:
+      return "backend-data";
+  }
+}

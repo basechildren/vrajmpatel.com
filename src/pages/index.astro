@@ -1,12 +1,12 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
+import portrait from "../assets/profile.jpg";
 import ExperienceItem from "../components/ExperienceItem.astro";
 import ProofGrid from "../components/ProofGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import { profile } from "../data/profile";
 import ContactBlock from "../components/ContactBlock.astro";
-import SystemFlow from "../components/SystemFlow.astro";
+import { profile } from "../data/profile";
 import { proofPoints } from "../data/recruiter";
 import {
   isCaseStudy,
@@ -22,50 +22,152 @@ const featured = (await getCollection("projects", ({ data }) => data.featured))
   .sort(sortProjects)
   .slice(0, 3);
 
-const recentExperience = (await getCollection("experience"))
+const allExperience = (await getCollection("experience"))
   .filter(isPublicExperience)
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 4);
+  .sort((a, b) => a.data.order - b.data.order);
 ---
-<BaseLayout title="Vraj Patel — Systems Integration Engineer" description="Backend services, data pipelines, and applied ML systems built by Vraj Patel at CU Boulder." schemaType="Person">
-  <section class="home-intro" aria-labelledby="intro-heading">
-    <div class="home-intro-copy">
+
+<BaseLayout
+  title="Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer"
+  description={profile.description}
+  ogImage="/og/home.png"
+  ogImageAlt="Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer"
+  schemaType="Person"
+>
+  <section class="home-hero" aria-labelledby="intro-heading">
+    <div>
       <div class="home-identity">
-        <Image src="/profile.jpg" alt="Portrait of Vraj Patel" width={88} height={88} class="home-portrait" loading="eager" />
-        <p class="eyebrow"><span class="home-role" data-scramble>{profile.role}</span><br />{profile.location}</p>
+        <Image
+          src={portrait}
+          alt="Portrait of Vraj Patel"
+          width={104}
+          height={104}
+          widths={[52, 104]}
+          sizes="52px"
+          format="webp"
+          class="home-portrait"
+          loading="eager"
+          decoding="async"
+        />
+        <div>
+          <p class="home-name">{profile.name}</p>
+          <p class="home-meta">
+            {profile.role} · {profile.employer.short} · {profile.location}
+          </p>
+        </div>
       </div>
-      <h1 id="intro-heading" class="home-name" data-intro>{profile.name}</h1>
-      <p class="home-statement" data-split>I build backend services, <em class="display-accent">data pipelines,</em> and tools for support operations.</p>
-      <p class="muted-copy">At CU Boulder’s Institute of Behavioral Science. My work connects Python, SQL, applied ML, and the people who use the results.</p>
-      <nav class="action-row" aria-label="Explore my work">
-        <a href="#selected-work" class="button-primary">Explore the work <span aria-hidden="true" class="ml-3">↗</span></a>
-        <a href="/brief" class="text-link" data-ph-event="recruiter_brief_opened" data-ph-placement="hero">Recruiter brief</a>
-        <a href="#contact" class="text-link">Contact</a>
+
+      <h1 id="intro-heading" class="home-headline">
+        I engineer production <em class="display-accent">data pipelines,</em> backend
+        services, and applied ML systems.
+      </h1>
+
+      <p class="home-lede">
+        Connecting Python, TypeScript, SQL, and cloud infrastructure to build
+        reliable internal platforms, restartable research pipelines, and
+        human-reviewed ML workflows.
+      </p>
+
+      <div class="credential-strip" aria-label="Key credentials">
+        <span class="credential-pill"><strong>{profile.education}</strong> ({profile.graduation})</span>
+        <span class="credential-pill"><strong>3.84</strong> Technical GPA · B.S. CS</span>
+        <span class="credential-pill"><strong>{profile.citizenship}</strong></span>
+      </div>
+
+      <nav class="action-row" aria-label="Explore portfolio">
+        <a href="#selected-work" class="button-primary">
+          Explore flagship systems <span aria-hidden="true">↓</span>
+        </a>
+        <a href="/resume/" class="button-secondary" data-astro-prefetch>
+          Choose a resume
+        </a>
+        <a
+          href="/brief/"
+          class="text-link"
+          data-astro-prefetch
+          data-ph-event="recruiter_brief_opened"
+          data-ph-placement="hero"
+        >
+          <span class="link-label">60-second recruiter brief</span>
+          <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+        </a>
       </nav>
     </div>
-    <div class="home-system"><SystemFlow placement="hero" /></div>
   </section>
 
-  <section id="selected-work" class="page-section" aria-labelledby="work-heading">
+  <section
+    id="selected-work"
+    class="page-section"
+    aria-labelledby="work-heading"
+    data-track-section="selected_work"
+  >
     <div class="section-heading" data-reveal>
-      <div><p class="eyebrow" data-scramble>01 / Selected work</p><h2 id="work-heading" class="section-title">Three systems. Different problems.</h2></div>
-      <a href="/projects" class="text-link">All case studies</a>
+      <div>
+        <p class="eyebrow">01 / Flagship systems</p>
+        <h2 id="work-heading" class="section-title">
+          Production engineering &amp; research systems
+        </h2>
+      </div>
+      <a href="/projects/" class="text-link" data-astro-prefetch>
+        <span class="link-label">All projects &amp; open-source code</span>
+        <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+      </a>
     </div>
-    <div class="work-bento">{featured.map(entry => <ProjectCard entry={entry} headingLevel="h3" variant="feature" />)}</div>
+    <div class="work-stack">
+      {
+        featured.map((entry) => (
+          <ProjectCard
+            entry={entry}
+            headingLevel="h3"
+            variant="feature"
+            placement="home_featured"
+          />
+        ))
+      }
+    </div>
   </section>
-  <div class="home-system-after-work"><SystemFlow placement="after-work" /></div>
 
-  <section class="page-section" aria-labelledby="proof-heading">
-    <div data-reveal><p class="eyebrow">02 / Evidence at a glance</p><h2 id="proof-heading" class="section-title">Results with context.</h2></div>
-    <ProofGrid items={proofPoints} class="mt-6" />
+  <section
+    id="impact"
+    class="page-section"
+    aria-labelledby="proof-heading"
+    data-track-section="engineering_impact"
+  >
+    <div data-reveal>
+      <p class="eyebrow">02 / Engineering impact</p>
+      <h2 id="proof-heading" class="section-title">
+        Measured outcomes across ML, systems, and aerospace
+      </h2>
+    </div>
+    <ProofGrid items={proofPoints} columns={4} class="mt-6" />
   </section>
 
-  <section class="page-section" aria-labelledby="experience-heading">
+  <section
+    id="experience"
+    class="page-section"
+    aria-labelledby="experience-heading"
+    data-track-section="home_experience"
+  >
     <div class="section-heading" data-reveal>
-      <div><p class="eyebrow">03 / Career</p><h2 id="experience-heading" class="section-title">Engineering and research.</h2></div>
-      <a href="/experience" class="text-link">Full experience</a>
+      <div>
+        <p class="eyebrow">03 / Career</p>
+        <h2 id="experience-heading" class="section-title">
+          Engineering and research appointments
+        </h2>
+      </div>
+      <a href="/experience/" class="text-link" data-astro-prefetch>
+        <span class="link-label">Full timeline &amp; details</span>
+        <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+      </a>
     </div>
-    <div class="mt-6">{recentExperience.map(entry => <ExperienceItem entry={entry} variant="compact" />)}</div>
+    <div class="mt-6">
+      {
+        allExperience.map((entry) => (
+          <ExperienceItem entry={entry} variant="compact" />
+        ))
+      }
+    </div>
   </section>
+
   <ContactBlock />
 </BaseLayout>

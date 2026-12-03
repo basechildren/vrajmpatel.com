@@ -1,12 +1,16 @@
 ---
-title: 'Diabetes Risk Modeling'
+title: 'Diabetes Risk Modeling & SHAP Analysis'
 domain: 'Machine Learning'
 featured: false
 order: 6
-visibility: 'archived'
-tech: ['TensorFlow', 'Keras Tuner', 'Scikit-Learn', 'Pandas', 'NumPy']
+presentation: 'code'
+visibility: 'public'
+tech: ['TensorFlow', 'Keras Tuner', 'scikit-learn', 'SHAP', 'Pandas', 'NumPy']
 github: 'https://github.com/PatVraj/Classifying-Diabetes/tree/main'
-summary: 'Compared five model families on 400,000+ BRFSS survey responses, with attention to class imbalance and screening tradeoffs.'
+summary: 'Built SVM (74.8%) and Hyperband-tuned Keras neural network (75.5%) plus SHAP DeepExplainer analysis on a balanced 70,692-row CDC BRFSS sample—cutting tuning compute ~40%.'
+contribution: 'Implemented coarse-to-fine SVM GridSearchCV, 133-trial Keras Tuner Hyperband search with early stopping, and SHAP DeepExplainer feature attribution.'
 ---
 
-Compared SVM, decision trees, random forests, logistic regression, and Keras Tuner neural networks on BRFSS 2015 survey data from 400,000+ U.S. respondents. Accounted for class imbalance and the recall–precision tradeoff involved in screening. Tuned accuracy was about 75.3% for logistic regression, 74.8% for SVM, and 74.3% for the decision tree. General health, BMI, age, high blood pressure, and income were consistently important features.
+Three-person ML study (CSCI 4502) on CDC BRFSS 2015 health survey records (`400,000+` respondents) using the balanced `70,692`-row diabetes-indicators dataset to evaluate screening recall–precision tradeoffs.
+
+I built the **SVM** (`74.8%` test accuracy), **Keras neural network** (`75.5%` test accuracy after a 133-trial Keras Tuner Hyperband search), and **SHAP DeepExplainer** interpretability suite, cutting tuning compute by ~40% through coarse-to-fine grid search and early stopping. General health, BMI, high blood pressure, age, and cholesterol emerged as the strongest SHAP drivers.

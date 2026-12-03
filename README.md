@@ -5,16 +5,15 @@ portfolio. It is a static Astro site deployed with GitHub Pages.
 
 ## Local development
 
-Use Node.js 26.12.1 or a newer Node.js 26 release and the pnpm version declared
-in `package.json`.
+Use the Node.js version in `.nvmrc` and the pnpm version in `package.json`.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The development server starts at `http://localhost:4321`. `.nvmrc` selects
-Node.js 26 for local development and both GitHub Actions workflows.
+The development server starts at `http://localhost:4321`. Both GitHub
+Actions workflows use the Node.js version in `.nvmrc`.
 
 ## Updating the site
 

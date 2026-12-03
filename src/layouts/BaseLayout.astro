@@ -1,39 +1,53 @@
 ---
 import "../styles/global.css";
 import "../styles/shell.css";
+import interLatinWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import instrumentItalicWoff2 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
 import Motion from "../components/Motion.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import StatusBar from "../components/StatusBar.astro";
 import ShortcutsDialog from "../components/ShortcutsDialog.astro";
 import Tracker from "../components/Tracker.astro";
 import { profile } from "../data/profile";
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
   ogImageAlt?: string;
-  schemaType?: "Person" | "WebPage";
+  schemaType?: "Person" | "WebPage" | "ProfilePage" | "TechArticle";
+  breadcrumbs?: readonly BreadcrumbItem[];
   robots?: "index, follow" | "noindex, follow";
 }
 
 const {
-  title = "Vraj Patel",
-  description = "Systems integration engineer building backend and ML systems at CU Boulder.",
-  ogImage = "/profile.jpg",
-  ogImageAlt = "Portrait of Vraj Patel",
+  title = "Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer",
+  description = profile.description,
+  ogImage = "/og/home.png",
+  ogImageAlt = "Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer",
   schemaType = "WebPage",
+  breadcrumbs,
   robots = "index, follow",
 } = Astro.props;
 
-const wideLayout = Astro.url.pathname === "/" || Astro.url.pathname.startsWith("/projects");
-const homeLayout = Astro.url.pathname === "/";
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const isIndexable = !robots.startsWith("noindex");
+const normalizedPath = Astro.url.pathname.replace(/\/?$/, "/");
+const wideLayout =
+  normalizedPath === "/" || normalizedPath.startsWith("/projects/");
+const homeLayout = normalizedPath === "/";
+const canonicalUrl = new URL(normalizedPath, Astro.site);
 const imageUrl = new URL(ogImage, Astro.site);
+
 const person = {
   "@type": "Person",
+  "@id": "https://www.vrajmpatel.com/#person",
   name: profile.name,
-  url: "https://www.vrajmpatel.com",
+  url: "https://www.vrajmpatel.com/",
+  image: new URL("/og/about.png", Astro.site).href,
   jobTitle: profile.role,
   worksFor: {
     "@type": "Organization",
@@ -47,23 +61,89 @@ const person = {
     "@type": "CollegeOrUniversity",
     name: "University of Colorado Boulder",
   },
+  homeLocation: {
+    "@type": "Place",
+    name: profile.location,
+  },
+  knowsAbout: [
+    "Backend Engineering",
+    "Data Engineering",
+    "Systems Integration",
+    "Applied Machine Learning",
+    "Python",
+    "TypeScript",
+    "PostgreSQL",
+    "FastAPI",
+  ],
   sameAs: [
-    "https://www.linkedin.com/in/vrajmp/",
+    profile.linkedin,
     ...profile.githubProfiles.map(({ href }) => href),
   ],
 };
 
+const website = {
+  "@type": "WebSite",
+  "@id": "https://www.vrajmpatel.com/#website",
+  url: "https://www.vrajmpatel.com/",
+  name: profile.name,
+  description: profile.description,
+  author: { "@id": "https://www.vrajmpatel.com/#person" },
+};
+
+const breadcrumbGraph = breadcrumbs?.length
+  ? [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbs.map((crumb, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: crumb.name,
+          item: new URL(crumb.url, Astro.site).href,
+        })),
+      },
+    ]
+  : [];
+
 const structuredData =
   schemaType === "Person"
-    ? { "@context": "https://schema.org", ...person }
-    : {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: title,
-        description,
-        url: canonicalUrl,
-        author: person,
-      };
+    ? { "@context": "https://schema.org", "@graph": [person, website] }
+    : schemaType === "ProfilePage"
+      ? {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "ProfilePage",
+              name: title,
+              description,
+              url: canonicalUrl.href,
+              mainEntity: person,
+            },
+            ...breadcrumbGraph,
+          ],
+        }
+      : schemaType === "TechArticle"
+        ? {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "TechArticle",
+                headline: title,
+                description,
+                url: canonicalUrl.href,
+                image: imageUrl.href,
+                author: person,
+              },
+              ...breadcrumbGraph,
+            ],
+          }
+        : {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: title,
+            description,
+            url: canonicalUrl.href,
+            author: person,
+          };
 ---
 
 <!DOCTYPE html>
@@ -77,22 +157,28 @@ const structuredData =
     <meta name="robots" content={robots} />
     <meta
       name="theme-color"
-      content="#faf9f6"
+      content="#faf9f5"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#0b0a11"
+      content="#121218"
       media="(prefers-color-scheme: dark)"
     />
 
+    <link rel="preload" href={interLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrumentItalicWoff2} as="font" type="font/woff2" crossorigin />
+
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content={schemaType === "TechArticle" ? "article" : "website"} />
+    {isIndexable && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name" content="Vraj Patel" />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -100,24 +186,40 @@ const structuredData =
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="canonical" href={canonicalUrl} />
+    {isIndexable && <link rel="canonical" href={canonicalUrl} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
 
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
-    ></script>
+    {
+      isIndexable && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData)}
+        />
+      )
+    }
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation-duration: 200ms;
+        }
+      }
+    </style>
     <script is:inline>
       (() => {
         let savedTheme = null;
         try {
           savedTheme = localStorage.getItem("theme");
         } catch {
-          // Storage can be blocked; the system preference still works.
+          // Storage can be blocked; system preference still applies.
         }
         const prefersDark = window.matchMedia(
           "(prefers-color-scheme: dark)",
@@ -133,56 +235,64 @@ const structuredData =
       apiHost={import.meta.env.PUBLIC_POSTHOG_HOST}
     />
   </head>
-  <body
-    class="site-body grid-paper"
-  >
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-slate-950 focus:px-4 focus:py-2 focus:text-white"
-    >
-      Skip to content
-    </a>
+  <body class="site-body">
+    <a href="#main" class="skip-link">Skip to content</a>
 
     <SiteHeader />
 
-    <main id="main" class:list={["site-main", { "site-main-wide": wideLayout, "site-main-home": homeLayout }]}>
+    <main
+      id="main"
+      class:list={[
+        "site-main",
+        { "site-main-wide": wideLayout, "site-main-home": homeLayout },
+      ]}
+    >
       <slot />
     </main>
 
     <footer class="site-footer print:hidden">
-      <div
-        class="site-footer-links"
-      >
-        <p class="footer-copyright">&copy; {new Date().getFullYear()} {profile.name} · {profile.location}</p>
+      <div class="site-footer-links">
+        <p class="footer-copyright">
+          &copy; {new Date().getFullYear()} {profile.name} · {profile.location}
+        </p>
         <nav aria-label="Footer links" class="footer-navigation">
+          <a href="/resume/" data-astro-prefetch>Resumes</a>
+          <a href="/privacy/" data-astro-prefetch>Privacy</a>
           <a
-            href="/privacy"
-            class="inline-flex min-h-11 touch-manipulation items-center underline underline-offset-4 focus-visible:rounded-sm"
-          >Privacy</a>
-          <a
-            href="https://www.linkedin.com/in/vrajmp/"
+            href={profile.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             data-ph-event="social_profile_clicked"
             data-ph-network="linkedin"
-            class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-slate-950 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-white"
-          >LinkedIn</a>
+            data-ph-placement="footer"
+          >
+            LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+          </a>
           {
-            profile.githubProfiles.map(({ href, label, username }) => (
+            profile.githubProfiles.map(({ href, label, accountKey }) => (
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-ph-event="social_profile_clicked"
                 data-ph-network="github"
-                data-ph-account={username}
-                class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-slate-950 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-white"
-              >{label}</a>
+                data-ph-account={accountKey}
+                data-ph-placement="footer"
+              >
+                {label}<span class="sr-only"> (opens in a new tab)</span>
+              </a>
             ))
           }
+          <button
+            type="button"
+            class="footer-shortcuts-btn"
+            data-shortcuts-open
+            hidden
+          >
+            Shortcuts (?)
+          </button>
         </nav>
       </div>
-      <StatusBar />
     </footer>
     <ShortcutsDialog />
   </body>

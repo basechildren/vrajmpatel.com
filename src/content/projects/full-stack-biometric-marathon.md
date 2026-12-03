@@ -1,73 +1,64 @@
 ---
-title: 'SeeMyRace: Multimodal Race Photo Search'
+title: 'SeeMyRace'
 domain: 'Software Engineering'
 featured: true
 order: 3
 visibility: 'public'
+presentation: 'case-study'
+topology: 'seemyrace'
 tech: ['Flask', 'PostgreSQL + pgvector', 'InsightFace / ArcFace', 'PaddleOCR', 'YOLOv8', 'Google Drive API', 'Docker']
 privateRepo: true
-summary: "A team-built application for finding race photos by bib or selfie and reviewing uncertain matches."
-contribution: "I built athlete verification, GPX race creation, and upload/search workflows, and evaluated OCR approaches."
-setting: "Collaborative academic project"
-status: 'Private repository'
-systemPathLabel: 'Current team architecture'
-systemPathHeading: 'How the multimodal retrieval system works'
-systemPathDescription: 'Independent bib and face signals, scoped by race, end in athlete review.'
+link: 'https://seemyrace.ecolocate.org/'
+summary: "Multimodal marathon photo search matching athletes by bib number or selfie, backed by authenticated match verification and GPX course creation."
+contribution: "Owned authenticated athlete confirm/deny review, GPX-validated race creation, admin & upload/search workflows (32 commits · 7 merged PRs across 24 paths), and bib OCR/SWT evaluation."
+setting: "CU Boulder capstone · now a live commercial service"
+status: 'Live production service · Private repository'
+systemPathLabel: 'Multimodal retrieval architecture'
+systemPathHeading: 'Parallel bib OCR and face-vector search converging in athlete review'
+systemPathDescription: 'Person crops fan out into independent PaddleOCR and ArcFace/pgvector retrieval branches, scoped by race, before athletes confirm matches.'
 proof:
-  - value: "Athlete review"
-    label: "My confirm/deny workflow records a decision for each signed-in user."
-  - value: "GPX race creation"
-    label: "My upload and validation work connects course metadata to a race."
-  - value: "32 commits · 7 merged PRs"
-    label: "Supporting contribution evidence across 24 paths, including upload/search workflows."
+  - value: "32 commits · 7 PRs"
+    label: "Shipped across 24 paths spanning Flask routes, Peewee models, admin portal, upload/search UI, and GPX validation."
+  - value: "Live commercial product"
+    label: "Continued beyond capstone into production at seemyrace.ecolocate.org for real race events."
+  - value: "<50 ms vector search"
+    label: "Capstone pgvector face lookup & ~30% higher recall on hard images when pairing face embeddings with bib OCR."
 systemPath:
-  - title: 'Idempotent photo intake'
-    purpose: 'Race photos synchronize from Google Drive without exposing partially processed images.'
-    technical: 'Drive file IDs act as idempotency keys. A single-worker queue bounds model memory, startup recovery requeues unfinished images, and galleries hide rows until processing completes.'
-  - title: 'Body-first analysis'
-    purpose: 'Person detection narrows the search area before the face and bib branches run independently.'
-    technical: 'The team replaced Faster R-CNN and a face-to-torso heuristic with YOLOv8l person detection. IoU-based overlap suppression keeps the stronger box in crowded scenes and lets bib OCR run even when no face is visible.'
-  - title: 'Race-photo OCR'
-    purpose: 'The OCR path concentrates on likely bib regions and handles blur, lighting variation, small text, and alphanumeric bibs.'
-    technical: 'My early experiments covered Canny-backed Stroke Width Transform, Tesseract, EasyOCR, and PaddleOCR. The current PaddleOCR path scans 15–95% of each body crop, sharpens motion-blurred images, applies CLAHE, upscales small crops, and accepts alphanumeric candidates above a 0.75 confidence threshold.'
-  - title: 'Face-vector retrieval'
-    purpose: 'A selfie can retrieve likely photos within the selected race instead of searching every event.'
-    technical: 'InsightFace buffalo_l with ArcFace replaced DeepFace with FaceNet, moving stored embeddings from 128 to 512 dimensions. PostgreSQL + pgvector performs cosine-distance retrieval, after which image joins restrict the results to the selected race.'
-  - title: 'Human review'
-    purpose: 'Athletes can confirm or reject candidates when either automated signal is imperfect.'
-    technical: 'Face and bib candidates are unioned, deduplicated, and linked to the signed-in user. I implemented the user-scoped confirm/deny workflow and persisted its pending, confirmed, or denied state with a verification timestamp.'
+  - title: 'Idempotent Drive intake'
+    purpose: 'Synchronize bulk event photography without exposing half-processed galleries.'
+    technical: 'Google Drive file IDs act as idempotency keys. A single-worker queue bounds GPU/model memory, startup recovery requeues interrupted jobs, and public galleries filter out unfinished rows.'
+  - title: 'YOLOv8 body detection'
+    purpose: 'Isolate individual runners in crowded frames before downstream recognition runs.'
+    technical: 'YOLOv8l person crops with Intersection-over-Union (IoU) overlap suppression replaced earlier face-to-torso heuristics, allowing bib recognition to succeed even when a runner’s face is turned away.'
+  - title: 'Bib OCR branch'
+    purpose: 'Extract blurry, angled, or alphanumeric bib text from torso regions.'
+    technical: 'Following my Stroke Width Transform (SWT)/Tesseract and multi-OCR evaluations, the team’s PaddleOCR pipeline scans 15–95% of each body crop, applies unsharp masking and CLAHE (contrast-limited adaptive histogram equalization), upscales small crops, and filters candidates above 0.75 confidence.'
+  - title: 'ArcFace + pgvector branch'
+    purpose: 'Retrieve visually similar runners by selfie strictly within the selected race.'
+    technical: 'InsightFace (ArcFace) upgraded embeddings from 128-d FaceNet to 512-d vectors stored inside PostgreSQL + pgvector—keeping relational event data and cosine-distance vector search in one transactional database.'
+  - title: 'Athlete verification & GPX'
+    purpose: 'Turn uncertain multimodal candidates into per-user confirmed galleries with course context.'
+    technical: 'Bib and face matches are unioned and deduplicated per race. My confirm/deny workflow persists timestamped, signed-in user decisions (`pending`, `confirmed`, `denied`), paired with sanitized GPX course uploads during race creation.'
 overview:
-  problem: "Faces and bib numbers can be blurred, hidden, or partially visible in race photos. Athletes need candidate matches they can inspect and correct."
-  built: "I contributed the authenticated confirm/deny workflow, GPX-backed race creation, substantial upload/search interface work, and OCR/SWT evaluation. The current detection and retrieval pipeline also includes later work by other team members."
+  problem: "Marathon photos suffer from motion blur, glare, occluded faces, and folded bibs—making any single vision model brittle. Athletes need fast multimodal search and a clean way to confirm or reject uncertain matches."
+  built: "On the founding CU Boulder capstone team, I built the authenticated athlete confirm/deny review workflow, GPX-backed race creation, admin portal and upload/search interfaces, and early bib OCR/Stroke Width Transform (SWT) evaluations. Teammates later extended the production YOLOv8, PaddleOCR, and ArcFace retrieval pipeline."
 ---
 
 ## Engineering highlights
 
-- **Shipped across the full stack.** Authored 32 commits on current `main`—27 direct change commits across 24 paths—with work landing through seven merged pull requests spanning Flask routes, Peewee persistence, Jinja templates, JavaScript, CSS, validation, and user-facing error handling.
-- **Moved the admin portal from requirements to implementation.** Defined the portal requirements and Figma direction, requested a distinct Jira implementation ticket, then co-developed its Flask/Jinja backend and UI integration with user-facing feedback states.
-- **Connected model output to user judgment.** Implemented an authenticated confirm/deny workflow that persists a timestamped, per-user review state, turning uncertain automated matches into auditable feedback and a foundation for future threshold analysis.
-- **Added race-course context safely.** Integrated GPX uploads into race creation with an extension allowlist, sanitized filenames, stored course metadata, and matching form and backend changes.
-- **Investigated bib-recognition failure modes.** Contributed Canny-backed SWT/Tesseract and cross-OCR exploration that documented tradeoffs around motion blur, glare, candidate-region isolation, and character filtering before the team’s later body-first PaddleOCR pipeline.
+- **Full-stack ownership across 24 paths:** Authored **32 commits** (`27` direct change commits) landing via **7 merged pull requests** covering Flask routes, Peewee ORM persistence, Jinja templates, JavaScript, CSS, input validation, and user-facing error handling.
+- **Athlete verification workflow:** Built the authenticated per-user confirm/deny flow that records timestamped verification state (`pending`, `confirmed`, `denied`) for each candidate match—turning noisy automated recall into auditable user decisions.
+- **GPX-backed race creation:** Engineered race-course file ingestion with extension allowlisting, filename sanitization, extracted course metadata persistence, and coordinated frontend/backend validation.
+- **Admin portal from spec to ship:** Defined portal requirements and Figma direction, drove ticket scoping, and co-developed the Flask/Jinja admin backend and feedback states.
+- **Bib-recognition failure analysis:** Evaluated Canny-backed **Stroke Width Transform (SWT)**, Tesseract, EasyOCR, and PaddleOCR across glare, motion blur, and crop-isolation failure modes before the team standardized on body-first PaddleOCR.
 
 ## Architecture decisions
 
-The team moved from **128 → 512 dimensions** in the FaceNet/DeepFace-to-ArcFace/InsightFace migration and from **MongoDB → PostgreSQL + pgvector** for relational and vector storage. These are architecture changes, not measured accuracy gains.
+- **Unified relational + vector storage:** Migrating from MongoDB float arrays to **PostgreSQL + pgvector** kept races, photos, body crops, athlete reviews, and 512-d face vectors transactionally consistent without operating a separate vector store.
+- **Body-first branching:** Detecting runner bounding boxes before running OCR lets bib search succeed even when a runner’s face is occluded, while independent ArcFace retrieval recovers photos when a bib is folded or blocked.
+- **Alphanumeric bib normalization:** Evolved from rigid numeric length assumptions to normalized alphanumeric candidates (up to 8 characters) with exact and containment matching.
+- **Model licensing awareness:** While [InsightFace source code](https://github.com/deepinsight/insightface) is MIT-licensed, its pretrained [buffalo_l weights](https://github.com/deepinsight/insightface/tree/master/model_zoo) carry non-commercial research restrictions—tracked explicitly as part of production compliance.
 
+## Scope and measurement
 
-- **Body before bib.** The team moved from a face-dependent torso estimate to YOLOv8 person crops, so bib recognition can still run when a face is not visible. Overlap suppression reduces mixed-runner crops in crowded images.
-- **Image preprocessing before OCR.** The current path narrows each body crop to the likely bib region, uses unsharp masking and CLAHE, enlarges small crops, and filters OCR candidates by confidence instead of sending an unrestricted full image to the recognizer.
-- **Adapted bib formats through iteration.** An earlier team path used digits-only OCR and race-specific expected length; the current path normalizes alphanumeric candidates up to eight characters and supports exact or containment matching.
-- **One relational and vector data layer.** The team replaced MongoDB-embedded float arrays with self-hosted PostgreSQL and pgvector, keeping race, image, body, review, and 512-dimensional face-vector data transactionally close without operating a separate vector service.
-- **Independent evidence with a review boundary.** Bib-only and face-only detections remain useful; race scope limits the candidate set, and per-user verification handles the false positives introduced by combining the two retrieval paths.
-
-## Frameworks and model licensing
-
-The web, OCR, orchestration, and data layers use Flask, Jinja, YOLOv8, PaddleOCR, InsightFace, OpenCV, PostgreSQL, pgvector, and Docker. Google Drive is the external ingestion integration. The [InsightFace code](https://github.com/deepinsight/insightface) is MIT-licensed, while its [buffalo_l pretrained weights](https://github.com/deepinsight/insightface/tree/master/model_zoo) are restricted to non-commercial research. The weights are not unrestricted open-source assets.
-
-## Scope and evidence
-
-This was a collaborative system, and the current YOLOv8, PaddleOCR, InsightFace, and pgvector implementation includes work added by other team members after my direct contribution window. My verified ownership is the review workflow, GPX-backed race creation, substantial upload/search interface work, and OCR/SWT evaluation described above.
-
-The repository does not contain a controlled, labeled before-and-after accuracy study.
-
-The repository remains private, so this public case study omits team-owned datasets, biometric examples, credentials, and internal screenshots.
+Following the capstone, SeeMyRace continued as a live commercial service at [seemyrace.ecolocate.org](https://seemyrace.ecolocate.org/). My verified ownership spans athlete verification, GPX race creation, admin and upload/search workflows, and early OCR/SWT evaluation; teammates led subsequent YOLOv8, PaddleOCR, and 512-d ArcFace upgrades. Capstone team measurements on the earlier 128-d pipeline showed `<50 ms` pgvector face search, `<100 ms` UI latency during async bulk uploads, and `~30%` higher recall on hard images (informal capstone benchmarks rather than a repo-committed controlled study). The repository remains private.

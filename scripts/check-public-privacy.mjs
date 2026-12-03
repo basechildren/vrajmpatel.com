@@ -9,7 +9,17 @@ const pdfToText = process.env.PDFTOTEXT ?? "pdftotext";
 const pdfInfo = process.env.PDFINFO ?? "pdfinfo";
 const emailPattern = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const phonePattern = /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}/g;
-const textExtensions = new Set([".css", ".html", ".js", ".json", ".txt", ".xml"]);
+const textExtensions = new Set([
+  ".css",
+  ".html",
+  ".js",
+  ".json",
+  ".md",
+  ".mjs",
+  ".svg",
+  ".txt",
+  ".xml",
+]);
 
 const walk = async (directory) => {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -25,6 +35,11 @@ const walk = async (directory) => {
 const findings = [];
 const report = (file, kind) =>
   findings.push(path.relative(root, file) + ": " + kind);
+
+const isResumePdf = (file) => {
+  const rel = path.relative(root, file).replaceAll("\\", "/");
+  return rel === "resume.pdf" || /^resumes\/[^/]+\.pdf$/.test(rel);
+};
 
 for (const file of await walk(root)) {
   const extension = path.extname(file).toLowerCase();
@@ -60,7 +75,7 @@ for (const file of await walk(root)) {
       const { stdout } = await execFileAsync(pdfToText, [file, "-"]);
       if (stdout.match(emailPattern)) report(file, "extractable email address");
 
-      if (path.basename(file).toLowerCase() === "resume.pdf") {
+      if (isResumePdf(file)) {
         if (stdout.match(phonePattern)) report(file, "extractable phone number");
 
         const firstReadableLine = stdout

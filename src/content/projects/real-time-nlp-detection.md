@@ -1,16 +1,16 @@
 ---
-title: 'HateBlocker: Toxic-Content Detection'
+title: 'HateBlocker: Classical NLP & Toxicity Detection'
 domain: 'Machine Learning'
 featured: false
 order: 5
-visibility: 'archived'
-tech: ['FastAPI', 'BERT', 'XGBoost', 'TF-IDF', 'Chrome Extension', 'JavaScript']
+presentation: 'code'
+visibility: 'public'
+tech: ['Python', 'scikit-learn', 'XGBoost', 'TF-IDF', 'FastAPI', 'Chrome Extension']
 github: 'https://github.com/PatVraj/hate-blocker/tree/main'
-summary: 'Five-person team project pairing a Chrome extension with FastAPI models to replace toxic tweet text on X/Twitter. BERT reached 91.61% accuracy on a 2,479-example held-out test set.'
+summary: 'Five-person toxicity-filtering system (24,783 tweets). Owned the classical-ML pipeline: 5,000-term TF-IDF + 17 stylometric features; XGBoost hit 90.72% held-out accuracy and ships as the default FastAPI model.'
+contribution: 'Owned EDA, 5,000-term TF-IDF + 17 stylometric features, grid-searched classical baselines, and the default XGBoost serving artifact (within 1 point of GPU BERT without GPU inference).'
 ---
 
-Co-built a Chrome extension and FastAPI service in a five-person team project focused on toxic content in X/Twitter timelines. The extension identifies tweet text, sends it to the classification API, and replaces text classified as hateful or offensive.
+In a five-person project filtering toxic posts via a Chrome extension and FastAPI service (24,783 labeled tweets; 2,479 held-out test examples), I owned the classical-ML track: exploratory analysis, a 5,000-term TF-IDF vocabulary paired with 17 engineered stylometric features, and grid-searched logistic regression, SVM, random forest, naive Bayes, and XGBoost baselines.
 
-The team trained and evaluated models on 24,783 labeled tweets from the Davidson Hate Speech and Offensive Language dataset. The held-out test set contained 2,479 examples. BERT reached 91.61% accuracy and XGBoost reached 90.72% on the three-class hateful, offensive, or neither task; SVM, logistic regression, random forest, and naive Bayes served as baselines.
-
-The public repository verifies the team implementation and evaluation output. My specific contribution is intentionally not expanded here until the collaboration boundary is documented precisely.
+XGBoost achieved **90.72% test accuracy**—within one point of teammates’ fine-tuned GPU BERT (`91.61%`) without GPU serving overhead—and serves as the default serialized model in the team’s FastAPI backend. Minority hateful-class recall remained `0.24`, documented as the primary target for class-reweighting follow-up.

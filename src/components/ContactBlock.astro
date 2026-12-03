@@ -1,12 +1,56 @@
 ---
-interface Props { project?: string; compact?: boolean; }
-const { project, compact = false } = Astro.props;
+import { profile } from "../data/profile";
+
+interface Props {
+  project?: string;
+  projectSlug?: string;
+  compact?: boolean;
+}
+
+const { project, projectSlug, compact = false } = Astro.props;
+const onResumePage = Astro.url.pathname.startsWith("/resume");
 ---
-<section id="contact" class:list={["contact-block", compact && "contact-block--compact"]} aria-labelledby="contact-heading" data-reveal>
+
+<section
+  id="contact"
+  class:list={["contact-block", compact && "contact-block--compact"]}
+  aria-labelledby="contact-heading"
+  data-reveal
+>
   <div>
     <p class="eyebrow">Get in touch</p>
-    <h2 id="contact-heading" class="section-title">{project ? "Discuss this project." : "Let’s talk about the work."}</h2>
-    <p class="muted-copy">{project ? `Questions about ${project}, the tradeoffs, or my contribution?` : "For engineering opportunities or project questions."}</p>
+    <h2 id="contact-heading" class="section-title">
+      {project ? "Discuss this system." : "Let’s talk engineering."}
+    </h2>
+    <p class="muted-copy">
+      {
+        project
+          ? `Questions about ${project}, the architecture tradeoffs, or my ownership?`
+          : "Open to backend, data engineering, systems integration, and applied ML roles."
+      }
+    </p>
   </div>
-  <a class="button-primary" href="https://www.linkedin.com/in/vrajmp/" target="_blank" rel="noopener noreferrer" data-ph-event="social_profile_clicked" data-ph-network="linkedin" data-ph-placement="contact">Message me on LinkedIn</a>
+  <div class="contact-actions">
+    <a
+      class="button-primary"
+      href={profile.linkedin}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-ph-event="social_profile_clicked"
+      data-ph-network="linkedin"
+      data-ph-placement="contact"
+      data-ph-project={projectSlug}
+    >
+      Message on LinkedIn
+      <span class="sr-only"> (opens in a new tab)</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+    {
+      !onResumePage && (
+        <a href="/resume/" class="button-secondary" data-astro-prefetch>
+          Choose a resume
+        </a>
+      )
+    }
+  </div>
 </section>

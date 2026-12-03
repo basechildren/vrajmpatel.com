@@ -1,12 +1,16 @@
 ---
-title: 'Mental Health NLP Research'
+title: 'Mental Health NLP & LLaMA 3.2 Fine-Tuning'
 domain: 'Machine Learning'
 featured: false
-order: 4
-visibility: 'archived'
-tech: ['PyTorch', 'Hugging Face', 'LLaMA 3.2', 'LoRA', 'Unsloth', 'TensorFlow']
+order: 5
+presentation: 'code'
+visibility: 'public'
+tech: ['PyTorch', 'LLaMA 3.2', 'LoRA / QLoRA', 'Unsloth', 'Hugging Face', 'BERT']
 github: 'https://github.com/PatVraj/mental-health-nlp-pipeline/tree/main'
-summary: 'Academic NLP research that fine-tuned LLaMA 3.2 and trained BERT classifiers for mental-health text; not a clinical product.'
+summary: 'Academic NLP research fine-tuning LLaMA 3.2 1B (LoRA/QLoRA via Unsloth) and BERT intent classifiers across 53,000+ text samples (0.79 macro-F1); research-only, non-clinical.'
+contribution: 'End-to-end training pipeline for LoRA/QLoRA LLM adaptation and BERT classification benchmarks.'
 ---
 
-Academic NLP research project for intent classification and domain-specific response experiments. Fine-tuned LLaMA 3.2 1B with LoRA and QLoRA through Unsloth, and trained BERT-style classifiers for mental-health text labeling. The classifier reached 0.79 macro-F1 on aggregated research data. This was not a diagnostic, treatment, or clinical-decision product. The training pipeline processed 53,000+ text samples.
+Academic NLP research project exploring intent classification and domain-adapted generation across **53,000+ text samples**. Fine-tuned **LLaMA 3.2 1B** with **LoRA / QLoRA** via Unsloth and trained BERT-family classifiers reaching **0.79 macro-F1** on aggregated research datasets.
+
+Explicitly scoped as an academic ML research pipeline—not a diagnostic, treatment, or clinical-decision tool.

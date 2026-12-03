@@ -5,26 +5,30 @@ import ExperienceItem from "../components/ExperienceItem.astro";
 import { isPublicExperience } from "../lib/projects";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const entries = (await getCollection("experience")).filter(isPublicExperience).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const entries = (await getCollection("experience"))
+  .filter(isPublicExperience)
+  .sort((a, b) => a.data.order - b.data.order);
 const experience = await Promise.all(
-  entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+  entries.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  })),
 );
 ---
 
 <BaseLayout
   title="Experience — Vraj Patel"
-  description="Systems integration, backend, data, and machine-learning experience across CU Boulder, Purdue, and L3Harris."
+  description="Systems integration, backend, data engineering, and machine-learning experience across CU Boulder, Princeton University, Purdue, and L3Harris."
+  ogImage="/og/experience.png"
+  ogImageAlt="Engineering and Research Experience — Vraj Patel"
 >
-  <header class="experience-header max-w-3xl pb-10 sm:pb-14" data-reveal>
-    <p class="eyebrow" data-scramble>Career</p>
-    <h1 class="mt-3 text-4xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-5xl">
-      Experience
-    </h1>
-    <p class="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-400">
-      Systems integration and data engineering at CU Boulder and Princeton,
-      alongside satellite cybersecurity research through Purdue and L3Harris.
+  <header class="page-header">
+    <p class="eyebrow">Career · 5 appointments</p>
+    <h1 class="page-title">Experience</h1>
+    <p class="page-lede">
+      Systems integration, data engineering, and applied ML at CU Boulder and
+      Princeton University, alongside satellite cybersecurity research through
+      Purdue’s Data Mine and L3Harris.
     </p>
   </header>
 
@@ -37,10 +41,12 @@ const experience = await Promise.all(
       ))
     }
   </section>
+
   <ContactBlock />
 </BaseLayout>
 
 <style>
-  .experience-header h1 { font-family: var(--font-display, Georgia, serif); font-size: clamp(3.5rem, 7vw, 5.5rem); line-height: 1.05; font-weight: 400; color: var(--ink); }
-  .experience-timeline { max-width: 64rem; }
+  .experience-timeline {
+    max-width: 64rem;
+  }
 </style>

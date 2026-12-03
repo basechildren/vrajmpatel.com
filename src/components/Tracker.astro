@@ -64,9 +64,13 @@ const apiHost = normalizeApiHost(
       parseStoredConsent,
       type PostHogConsent,
     } from "../lib/posthogConsent";
-    import { filterConsentedPostHogEvent } from "../lib/posthogPrivacy";
+    import {
+      classifyReferrer,
+      filterConsentedPostHogEvent,
+      normalizeTrackingValue,
+    } from "../lib/posthogPrivacy";
 
-    void (async () => {
+    const bootAnalytics = async () => {
       const config = document.querySelector<HTMLMetaElement>(
         'meta[name="posthog-config"]',
       );
@@ -84,7 +88,7 @@ const apiHost = normalizeApiHost(
       }
 
       // Full posthog-js is required for session replay, heatmaps, web vitals,
-      // and $pageleave. The slim.no-external bundle cannot load recorder.js.
+      // and $pageleave. The slim bundle cannot load recorder.js.
       const { default: posthog } = await import("posthog-js");
       let analyticsPageviewSent = false;
 
@@ -123,9 +127,16 @@ const apiHost = normalizeApiHost(
 
       const testingMode = readAnalyticsMode() === "testing";
 
-      const readConsent = () =>
-        parseStoredConsent(localStorage.getItem(CONSENT_STORAGE_KEY)) ??
-        defaultConsent();
+      const readConsent = (): PostHogConsent => {
+        try {
+          return (
+            parseStoredConsent(localStorage.getItem(CONSENT_STORAGE_KEY)) ??
+            defaultConsent()
+          );
+        } catch {
+          return defaultConsent();
+        }
+      };
 
       const effectiveConsent = (consent: PostHogConsent) =>
         testingMode ? optedOutConsent() : consent;
@@ -139,15 +150,22 @@ const apiHost = normalizeApiHost(
         },
       } as const;
 
+      const referrerCategory = classifyReferrer(document.referrer);
+      const currentPage = window.location.pathname;
+      const caseSlug = document.querySelector<HTMLElement>("[data-case-slug]")
+        ?.dataset.caseSlug;
+
       const applyConsent = (requestedConsent: PostHogConsent) => {
         const consent = effectiveConsent(requestedConsent);
         posthog.set_config({
           autocapture: consent.analytics,
+          rageclick: consent.analytics,
           capture_pageview: false,
           capture_pageleave: consent.analytics,
           capture_performance: consent.analytics,
           capture_heatmaps: consent.analytics,
           capture_dead_clicks: consent.analytics,
+          capture_exceptions: consent.analytics,
           disable_session_recording: !consent.replay,
         });
 
@@ -158,19 +176,8 @@ const apiHost = normalizeApiHost(
           analyticsPageviewSent = false;
         }
 
-        if (consent.analytics) {
-          (
-            posthog as {
-              webVitalsAutocapture?: { startIfEnabled?: () => void };
-            }
-          ).webVitalsAutocapture?.startIfEnabled?.();
-        }
-
         if (consent.replay) {
-          posthog.startSessionRecording({
-            sampling: true,
-            linked_flag: true,
-          });
+          posthog.startSessionRecording({ sampling: true });
         } else if (posthog.sessionRecordingStarted()) {
           posthog.stopSessionRecording();
         }
@@ -179,6 +186,8 @@ const apiHost = normalizeApiHost(
           posthog.capture("$pageview", {
             $current_url: window.location.origin + window.location.pathname,
             $pathname: window.location.pathname,
+            referrer_category: referrerCategory,
+            ...(caseSlug ? { project: caseSlug } : {}),
           });
           analyticsPageviewSent = true;
         }
@@ -189,15 +198,15 @@ const apiHost = normalizeApiHost(
       posthog.init(projectKey, {
         api_host: apiHost,
         ui_host: uiHost,
-        person_profiles: "identified_only",
+        person_profiles: "always",
         autocapture: initialConsent.analytics,
-        rageclick: false,
+        rageclick: initialConsent.analytics,
         capture_pageview: false,
         capture_pageleave: initialConsent.analytics,
         capture_performance: initialConsent.analytics,
         capture_heatmaps: initialConsent.analytics,
         capture_dead_clicks: initialConsent.analytics,
-        capture_exceptions: false,
+        capture_exceptions: initialConsent.analytics,
         disable_session_recording: !initialConsent.replay,
         disable_surveys: true,
         disable_scroll_properties: false,
@@ -218,31 +227,17 @@ const apiHost = normalizeApiHost(
         loaded: () => applyConsent(readConsent()),
       });
 
-      let lastTrackedPathname = window.location.pathname;
-      const capturePageview = () => {
-        if (!effectiveConsent(readConsent()).analytics) return;
-
-        const pathname = window.location.pathname;
-        if (pathname === lastTrackedPathname && analyticsPageviewSent) return;
-
-        posthog.capture("$pageview", {
-          $current_url: window.location.origin + pathname,
-          $pathname: pathname,
-        });
-        lastTrackedPathname = pathname;
-        analyticsPageviewSent = true;
-      };
-
-      document.addEventListener("astro:page-load", capturePageview);
-
       const allowedEvents = new Set([
         "outbound_link_clicked",
         "project_opened",
         "recruiter_brief_opened",
         "resume_clicked",
         "social_profile_clicked",
+        "proof_clicked",
+        "experience_case_opened",
+        "toc_jumped",
       ]);
-      const propertyValuePattern = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+
       const allowedPropertyNames = new Set([
         "kind",
         "network",
@@ -250,8 +245,11 @@ const apiHost = normalizeApiHost(
         "placement",
         "project",
         "resource",
+        "variant",
+        "section",
       ]);
 
+      // 1. Delegated click tracking with lowercase normalization
       document.addEventListener("click", (event) => {
         if (!effectiveConsent(readConsent()).analytics) return;
         if (!(event.target instanceof Element)) return;
@@ -267,15 +265,162 @@ const apiHost = normalizeApiHost(
         for (const propertyName of allowedPropertyNames) {
           const datasetKey =
             "ph" + propertyName[0].toUpperCase() + propertyName.slice(1);
-          const value = trackedElement.dataset[datasetKey]?.trim();
-          if (value && propertyValuePattern.test(value)) {
-            properties[propertyName] = value;
+          const normalized = normalizeTrackingValue(
+            trackedElement.dataset[datasetKey],
+          );
+          if (normalized) {
+            properties[propertyName] = normalized;
           }
         }
 
         posthog.capture(eventName, properties);
       });
 
+      // 2. Interactive preview actions (TicketOps, Parliamentary Workbench, SeeMyRace)
+      window.addEventListener("vraj:demo-interact", (event) => {
+        if (!effectiveConsent(readConsent()).analytics) return;
+        const detail = (
+          event as CustomEvent<{ project?: string; action?: string; tab?: string }>
+        ).detail;
+        const project = normalizeTrackingValue(detail?.project);
+        const action = normalizeTrackingValue(detail?.action);
+        const tab = normalizeTrackingValue(detail?.tab);
+        if (!project || !action) return;
+        posthog.capture("demo_interacted", {
+          project,
+          action,
+          ...(tab ? { tab } : {}),
+        });
+      });
+
+      // 3. Recruiter brief / page print events
+      window.addEventListener("vraj:brief-print", (event) => {
+        if (!effectiveConsent(readConsent()).analytics) return;
+        const detail = (event as CustomEvent<{ trigger?: string }>).detail;
+        const trigger =
+          normalizeTrackingValue(detail?.trigger) ?? "browser_print";
+        posthog.capture("brief_printed", { page: currentPage, trigger });
+      });
+
+      // 4. Disclosure expansions inside main content
+      document.addEventListener(
+        "toggle",
+        (event) => {
+          if (!effectiveConsent(readConsent()).analytics) return;
+          const target = event.target;
+          if (!(target instanceof HTMLDetailsElement)) return;
+          if (!target.closest("main")) return;
+          posthog.capture("disclosure_toggled", {
+            page: currentPage,
+            state: target.open ? "open" : "closed",
+            ...(caseSlug ? { project: caseSlug } : {}),
+          });
+        },
+        true,
+      );
+
+      // 5. Section visibility & scroll depth milestones (25 / 50 / 75 / 90)
+      const seenSections = new Set<string>();
+      if ("IntersectionObserver" in window) {
+        const sectionObserver = new IntersectionObserver(
+          (entries) => {
+            if (!effectiveConsent(readConsent()).analytics) return;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const name = normalizeTrackingValue(
+                (entry.target as HTMLElement).dataset.trackSection,
+              );
+              if (!name || seenSections.has(name)) continue;
+              seenSections.add(name);
+              sectionObserver.unobserve(entry.target);
+              posthog.capture("section_viewed", {
+                page: currentPage,
+                section: name,
+                ...(caseSlug ? { project: caseSlug } : {}),
+              });
+            }
+          },
+          { threshold: 0.3 },
+        );
+        document
+          .querySelectorAll<HTMLElement>("[data-track-section]")
+          .forEach((el) => sectionObserver.observe(el));
+      }
+
+      const scrollMilestones = [25, 50, 75, 90] as const;
+      const hitMilestones = new Set<number>();
+      let scrollTicking = false;
+      const checkScrollDepth = () => {
+        scrollTicking = false;
+        if (!effectiveConsent(readConsent()).analytics) return;
+        const scrollable =
+          document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollable <= 120) return;
+        const pct = Math.min(
+          100,
+          Math.round((window.scrollY / scrollable) * 100),
+        );
+        for (const milestone of scrollMilestones) {
+          if (pct >= milestone && !hitMilestones.has(milestone)) {
+            hitMilestones.add(milestone);
+            posthog.capture("section_viewed", {
+              page: currentPage,
+              section: `scroll_${milestone}`,
+              depth_pct: milestone,
+              ...(caseSlug ? { project: caseSlug } : {}),
+            });
+          }
+        }
+      };
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(checkScrollDepth);
+          }
+        },
+        { passive: true },
+      );
+
+      // 6. Active visible reading time (flushes once on hide / pagehide)
+      let visibleMs = 0;
+      let visibleSince =
+        document.visibilityState === "visible" ? performance.now() : null;
+      let flushedEngagedTime = false;
+
+      const accumulateVisibleTime = () => {
+        if (visibleSince !== null) {
+          visibleMs += Math.max(0, performance.now() - visibleSince);
+          visibleSince = null;
+        }
+      };
+
+      const flushEngagedTime = () => {
+        if (flushedEngagedTime) return;
+        accumulateVisibleTime();
+        const visibleSeconds = Math.round(visibleMs / 1000);
+        if (visibleSeconds < 5 || !effectiveConsent(readConsent()).analytics) {
+          return;
+        }
+        flushedEngagedTime = true;
+        posthog.capture("engaged_time", {
+          page: currentPage,
+          visible_seconds: visibleSeconds,
+          ...(caseSlug ? { project: caseSlug } : {}),
+        });
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          flushEngagedTime();
+        } else {
+          visibleSince = performance.now();
+        }
+      });
+      window.addEventListener("pagehide", flushEngagedTime);
+
+      // 7. Live consent updates from /privacy/
       window.addEventListener(CONSENT_CHANGE_EVENT, (event) => {
         const consent = (event as CustomEvent<PostHogConsent>).detail;
         if (
@@ -288,6 +433,20 @@ const apiHost = normalizeApiHost(
 
         applyConsent(consent);
       });
-    })();
+    };
+
+    const scheduleBoot = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(() => void bootAnalytics(), { timeout: 1200 });
+      } else {
+        globalThis.setTimeout(() => void bootAnalytics(), 250);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleBoot();
+    } else {
+      window.addEventListener("load", scheduleBoot, { once: true });
+    }
   </script>
 ) : null}

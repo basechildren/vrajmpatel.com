@@ -1,6 +1,7 @@
 import type { CaptureResult, Properties } from "posthog-js";
 
 const publicProjectTokenPattern = /^phc_[A-Za-z0-9_-]{8,128}$/;
+const propertyValuePattern = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 
 const allowedEventNames = new Set([
   "$pageview",
@@ -11,12 +12,22 @@ const allowedEventNames = new Set([
   "$$heatmap",
   "$dead_click",
   "$dead_swipe",
+  "$rageclick",
+  "$exception",
   "$snapshot",
   "outbound_link_clicked",
   "project_opened",
   "recruiter_brief_opened",
   "resume_clicked",
   "social_profile_clicked",
+  "demo_interacted",
+  "section_viewed",
+  "engaged_time",
+  "brief_printed",
+  "proof_clicked",
+  "experience_case_opened",
+  "toc_jumped",
+  "disclosure_toggled",
 ]);
 
 const allowedEventPrefixes = ["$snapshot", "$heatmap", "$$heatmap"] as const;
@@ -58,6 +69,43 @@ export const isAllowedPostHogEvent = (eventName: string) =>
   allowedEventPrefixes.some(
     (prefix) => eventName === prefix || eventName.startsWith(`${prefix}_`),
   );
+
+/** Normalize tracked attribute values to lowercase safe identifiers so mixed-case values (e.g. PatVraj) are never dropped. */
+export const normalizeTrackingValue = (
+  value: string | undefined,
+): string | undefined => {
+  const normalized = value?.trim().toLowerCase();
+  if (!normalized || !propertyValuePattern.test(normalized)) return undefined;
+  return normalized;
+};
+
+export type ReferrerCategory =
+  | "linkedin"
+  | "github"
+  | "search"
+  | "direct"
+  | "other";
+
+export const classifyReferrer = (referrer: string): ReferrerCategory => {
+  if (!referrer) return "direct";
+  try {
+    const host = new URL(referrer).hostname.toLowerCase();
+    if (host.includes("linkedin.com") || host === "lnkd.in") return "linkedin";
+    if (host === "github.com" || host.endsWith(".github.com")) return "github";
+    if (
+      host.includes("google.") ||
+      host.includes("bing.com") ||
+      host.includes("duckduckgo.com") ||
+      host.includes("search.yahoo.com") ||
+      host.includes("perplexity.ai")
+    ) {
+      return "search";
+    }
+    return "other";
+  } catch {
+    return "other";
+  }
+};
 
 const clickIdSuffix = (propertyName: string) => {
   if (clickIdPropertyNames.has(propertyName)) return true;
@@ -107,11 +155,10 @@ const scrubProperties = (properties: Properties | undefined) => {
 /**
  * Final outbound privacy boundary for PostHog events.
  *
- * After analytics is on, this hook keeps pageviews, pageleaves,
- * autocapture, web vitals, heatmaps, dead clicks, replay snapshots, and the
- * site's custom events. Query strings and fragments are stripped from current
- * URLs. Click identifiers are dropped. Referrer and UTM properties are kept.
- * Independent opt-outs are applied at send time.
+ * Keeps pageviews, pageleaves, autocapture, web vitals, heatmaps, dead clicks,
+ * rageclicks, exceptions, replay snapshots, and structured portfolio events.
+ * Query strings and fragments are stripped from current URLs and ad click IDs
+ * are dropped while preserving UTMs and referrer attribution.
  */
 export const sanitizePostHogEvent = (
   event: CaptureResult | null,

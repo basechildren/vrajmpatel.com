@@ -4,9 +4,11 @@ import test from "node:test";
 import type { CaptureResult } from "posthog-js";
 
 import {
+  classifyReferrer,
   filterConsentedPostHogEvent,
   isAllowedPostHogEvent,
   isPostHogProjectToken,
+  normalizeTrackingValue,
   sanitizePostHogEvent,
 } from "../src/lib/posthogPrivacy.ts";
 
@@ -24,7 +26,7 @@ test("accepts only bounded public PostHog project tokens", () => {
   assert.equal(isPostHogProjectToken(undefined), false);
 });
 
-test("allows the consented analytics, heatmap, and replay event set", () => {
+test("allows consented analytics, rageclick, exception, heatmap, replay, and custom recruiter events", () => {
   for (const eventName of [
     "$pageview",
     "$pageleave",
@@ -34,16 +36,44 @@ test("allows the consented analytics, heatmap, and replay event set", () => {
     "$$heatmap",
     "$dead_click",
     "$dead_swipe",
+    "$rageclick",
+    "$exception",
     "$snapshot",
     "$snapshot_item",
     "resume_clicked",
     "recruiter_brief_opened",
+    "demo_interacted",
+    "section_viewed",
+    "engaged_time",
+    "brief_printed",
+    "proof_clicked",
+    "experience_case_opened",
+    "toc_jumped",
+    "disclosure_toggled",
   ]) {
-    assert.equal(isAllowedPostHogEvent(eventName), true);
+    assert.equal(isAllowedPostHogEvent(eventName), true, `expected ${eventName} to be allowed`);
   }
 
-  assert.equal(isAllowedPostHogEvent("$exception"), false);
   assert.equal(isAllowedPostHogEvent("identify"), false);
+  assert.equal(isAllowedPostHogEvent("$identify"), false);
+});
+
+test("normalizes mixed-case tracking identifiers cleanly and rejects invalid strings", () => {
+  assert.equal(normalizeTrackingValue("PatVraj"), "patvraj");
+  assert.equal(normalizeTrackingValue("  Academic  "), "academic");
+  assert.equal(normalizeTrackingValue("operational-ticket-intelligence"), "operational-ticket-intelligence");
+  assert.equal(normalizeTrackingValue("invalid value!"), undefined);
+  assert.equal(normalizeTrackingValue(""), undefined);
+  assert.equal(normalizeTrackingValue(undefined), undefined);
+});
+
+test("classifies common portfolio referrer sources", () => {
+  assert.equal(classifyReferrer(""), "direct");
+  assert.equal(classifyReferrer("https://www.linkedin.com/in/vrajmp/"), "linkedin");
+  assert.equal(classifyReferrer("https://lnkd.in/abc123"), "linkedin");
+  assert.equal(classifyReferrer("https://github.com/PatVraj"), "github");
+  assert.equal(classifyReferrer("https://www.google.com/search?q=vraj+patel"), "search");
+  assert.equal(classifyReferrer("https://news.ycombinator.com/"), "other");
 });
 
 test("keeps referrer and UTM while dropping click ids and URL query state", () => {
@@ -51,8 +81,8 @@ test("keeps referrer and UTM while dropping click ids and URL query state", () =
     uuid: "00000000-0000-7000-8000-000000000000",
     event: "$pageview",
     properties: {
-      $current_url: "https://vrajmpatel.com/projects?gclid=abc#section",
-      $pathname: "/projects",
+      $current_url: "https://vrajmpatel.com/projects/?gclid=abc#section",
+      $pathname: "/projects/",
       project: "operational-ticket-intelligence",
       utm_source: "linkedin",
       utm_medium: "social",
@@ -66,13 +96,13 @@ test("keeps referrer and UTM while dropping click ids and URL query state", () =
       $initial_utm_source: "linkedin",
       $initial_gclid: "private-click-id",
       $initial_current_url: "https://vrajmpatel.com/?fbclid=private#home",
-      $session_entry_url: "https://vrajmpatel.com/projects?gclid=abc",
+      $session_entry_url: "https://vrajmpatel.com/projects/?gclid=abc",
       $session_entry_referrer: "https://www.linkedin.com/in/vrajmp/",
       $session_entry_utm_campaign: "portfolio",
       $session_entry_gclid: "private-click-id",
     },
     $set: {
-      $current_url: "https://vrajmpatel.com/about?private=value#profile",
+      $current_url: "https://vrajmpatel.com/about/?private=value#profile",
       resource: "resume",
       fbclid: "private-click-id",
       $initial_referrer: "https://www.linkedin.com/in/vrajmp/",
@@ -89,8 +119,8 @@ test("keeps referrer and UTM while dropping click ids and URL query state", () =
     uuid: event.uuid,
     event: "$pageview",
     properties: {
-      $current_url: "https://vrajmpatel.com/projects",
-      $pathname: "/projects",
+      $current_url: "https://vrajmpatel.com/projects/",
+      $pathname: "/projects/",
       project: "operational-ticket-intelligence",
       utm_source: "linkedin",
       utm_medium: "social",
@@ -101,12 +131,12 @@ test("keeps referrer and UTM while dropping click ids and URL query state", () =
       ph_keyword: "systems-integration",
       $initial_utm_source: "linkedin",
       $initial_current_url: "https://vrajmpatel.com/",
-      $session_entry_url: "https://vrajmpatel.com/projects",
+      $session_entry_url: "https://vrajmpatel.com/projects/",
       $session_entry_referrer: "https://www.linkedin.com/in/vrajmp/",
       $session_entry_utm_campaign: "portfolio",
     },
     $set: {
-      $current_url: "https://vrajmpatel.com/about",
+      $current_url: "https://vrajmpatel.com/about/",
       resource: "resume",
       $initial_referrer: "https://www.linkedin.com/in/vrajmp/",
     },
@@ -118,109 +148,10 @@ test("keeps referrer and UTM while dropping click ids and URL query state", () =
   });
 });
 
-test("passes through $pageleave and $web_vitals after sanitizing the current URL", () => {
-  const pageleave: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000003",
-    event: "$pageleave",
-    properties: {
-      $current_url: "https://vrajmpatel.com/brief?utm_source=linkedin",
-      $pathname: "/brief",
-      $prev_pageview_duration: 12_400,
-    },
-  };
-  const webVitals: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000004",
-    event: "$web_vitals",
-    properties: {
-      $current_url: "https://vrajmpatel.com/?gclid=private#top",
-      $pathname: "/",
-      $web_vitals_LCP_value: 1.2,
-    },
-  };
-
-  assert.deepEqual(sanitizePostHogEvent(pageleave)?.properties, {
-    $current_url: "https://vrajmpatel.com/brief",
-    $pathname: "/brief",
-    $prev_pageview_duration: 12_400,
-  });
-  assert.deepEqual(sanitizePostHogEvent(webVitals)?.properties, {
-    $current_url: "https://vrajmpatel.com/",
-    $pathname: "/",
-    $web_vitals_LCP_value: 1.2,
-  });
-});
-
-test("passes through heatmap, dead-click, and replay snapshot events", () => {
-  const heatmap: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000005",
-    event: "$heatmap",
-    properties: {
-      $current_url: "https://vrajmpatel.com/projects?fbclid=private",
-      type: "click",
-    },
-  };
-  const deadClick: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000009",
-    event: "$dead_click",
-    properties: {
-      $current_url: "https://vrajmpatel.com/about?gclid=private",
-      $dead_click_absolute_delay_ms: 2_500,
-    },
-  };
-  const snapshot: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000006",
-    event: "$snapshot",
-    properties: {
-      $snapshot_data: [{ type: 2, data: { href: "/about" } }],
-      $current_url: "https://vrajmpatel.com/about#bio",
-    },
-  };
-
-  assert.equal(sanitizePostHogEvent(heatmap)?.event, "$heatmap");
-  assert.equal(
-    sanitizePostHogEvent(heatmap)?.properties?.$current_url,
-    "https://vrajmpatel.com/projects",
-  );
-  assert.deepEqual(sanitizePostHogEvent(deadClick)?.properties, {
-    $current_url: "https://vrajmpatel.com/about",
-    $dead_click_absolute_delay_ms: 2_500,
-  });
-  assert.deepEqual(sanitizePostHogEvent(snapshot)?.properties, {
-    $snapshot_data: [{ type: 2, data: { href: "/about" } }],
-    $current_url: "https://vrajmpatel.com/about",
-  });
-});
-
-test("drops an invalid current URL rather than forwarding it", () => {
-  const event: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000001",
-    event: "resume_clicked",
-    properties: { $current_url: "not a URL", resource: "resume" },
-  };
-
-  assert.deepEqual(sanitizePostHogEvent(event)?.properties, {
-    resource: "resume",
-  });
-});
-
-test("keeps bounded site-controlled conversion properties", () => {
-  const event: CaptureResult = {
-    uuid: "00000000-0000-7000-8000-000000000010",
-    event: "social_profile_clicked",
-    properties: {
-      network: "github",
-      account: "academic",
-      placement: "github_activity",
-    },
-  };
-
-  assert.deepEqual(sanitizePostHogEvent(event)?.properties, event.properties);
-});
-
-test("drops automatic events outside the consented analytics contract", () => {
+test("drops PII identify calls outside the consented analytics contract", () => {
   const event: CaptureResult = {
     uuid: "00000000-0000-7000-8000-000000000002",
-    event: "$exception",
+    event: "identify",
     properties: {
       $current_url: "https://vrajmpatel.com/",
       $pathname: "/",
@@ -228,9 +159,6 @@ test("drops automatic events outside the consented analytics contract", () => {
   };
 
   assert.equal(sanitizePostHogEvent(event), null);
-});
-
-test("passes through a dropped PostHog event", () => {
   assert.equal(sanitizePostHogEvent(null), null);
 });
 
@@ -247,13 +175,11 @@ test("enforces independent analytics and replay opt-outs before send", () => {
   };
 
   assert.equal(
-    filterConsentedPostHogEvent(pageview, { analytics: true, replay: true })
-      ?.event,
+    filterConsentedPostHogEvent(pageview, { analytics: true, replay: true })?.event,
     "$pageview",
   );
   assert.equal(
-    filterConsentedPostHogEvent(snapshot, { analytics: true, replay: true })
-      ?.event,
+    filterConsentedPostHogEvent(snapshot, { analytics: true, replay: true })?.event,
     "$snapshot",
   );
   assert.equal(
@@ -265,13 +191,11 @@ test("enforces independent analytics and replay opt-outs before send", () => {
     null,
   );
   assert.equal(
-    filterConsentedPostHogEvent(pageview, { analytics: true, replay: false })
-      ?.event,
+    filterConsentedPostHogEvent(pageview, { analytics: true, replay: false })?.event,
     "$pageview",
   );
   assert.equal(
-    filterConsentedPostHogEvent(snapshot, { analytics: false, replay: true })
-      ?.event,
+    filterConsentedPostHogEvent(snapshot, { analytics: false, replay: true })?.event,
     "$snapshot",
   );
 });

@@ -1,14 +1,42 @@
 ---
 import type { ProofPoint } from "../data/recruiter";
-interface Props { items: readonly ProofPoint[]; class?: string; columns?: 2 | 3; }
+
+interface Props {
+  items: readonly ProofPoint[];
+  class?: string;
+  columns?: 2 | 3 | 4;
+}
+
 const { items, class: className, columns = 3 } = Astro.props;
+const colClass =
+  columns === 2
+    ? "proof-grid--two"
+    : columns === 4
+      ? "proof-grid--four"
+      : "proof-grid--three";
 ---
-<dl class:list={["proof-grid", columns === 2 ? "proof-grid--two" : "proof-grid--three", className]}>
-  {items.map((item) => (
-    <div data-reveal>
-      <dt data-count>{item.value}</dt>
-      <dd>{item.label}</dd>
-      {item.href && <dd><a class="text-link" href={item.href}>{item.linkLabel ?? "See evidence"}</a></dd>}
-    </div>
-  ))}
+
+<dl class:list={["proof-grid", colClass, className]}>
+  {
+    items.map((item, idx) => (
+      <div data-reveal>
+        <dt>{item.value}</dt>
+        <dd>{item.label}</dd>
+        {item.href && (
+          <dd>
+            <a
+              class="text-link"
+              href={item.href}
+              data-astro-prefetch
+              data-ph-event="proof_clicked"
+              data-ph-placement={`proof_${idx + 1}`}
+            >
+              <span class="link-label">{item.linkLabel ?? "See evidence"}</span>
+              <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+            </a>
+          </dd>
+        )}
+      </div>
+    ))
+  }
 </dl>

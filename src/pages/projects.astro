@@ -2,52 +2,164 @@
 import { getCollection } from "astro:content";
 import ContactBlock from "../components/ContactBlock.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import { isCaseStudy, isPublicProject, sortProjects } from "../lib/projects";
+import {
+  isCaseStudy,
+  isCodeProject,
+  isPublicProject,
+  sortProjects,
+} from "../lib/projects";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const publicProjects = (await getCollection("projects")).filter(isPublicProject);
-const projects = publicProjects.filter(isCaseStudy).sort(sortProjects);
-const notes = publicProjects.filter((entry) => !isCaseStudy(entry)).sort(sortProjects);
+const publicProjects = (await getCollection("projects"))
+  .filter(isPublicProject)
+  .sort(sortProjects);
+const caseStudies = publicProjects.filter(isCaseStudy);
+const codeProjects = publicProjects.filter(isCodeProject);
 ---
 
 <BaseLayout
   title="Projects — Vraj Patel"
-  description="A focused selection of backend, machine-learning, and data-engineering work by Vraj Patel."
+  description="Flagship backend, data-engineering, and applied ML case studies plus inspectable open-source repositories by Vraj Patel."
+  ogImage="/og/projects.png"
+  ogImageAlt="Projects and Open-Source Code by Vraj Patel"
 >
-  <header class="max-w-3xl pb-10 sm:pb-14">
-    <p class="eyebrow" data-scramble>Work · {projects.length} case studies</p>
-    <h1 class="mt-3 text-4xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-5xl">
-      Projects
-    </h1>
-    <p class="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-400">
-      A focused selection of backend systems, applied ML, and data engineering.
-      Explore the workflow, my contribution, and the evidence behind each system.
+  <header class="page-header">
+    <p class="eyebrow">
+      {caseStudies.length} flagship case studies · {codeProjects.length} public repositories
     </p>
+    <h1 class="page-title">Projects &amp; Code</h1>
+    <p class="page-lede">
+      Deep-dive architecture case studies with interactive previews, paired with
+      inspectable open-source infrastructure and ML repositories on GitHub.
+    </p>
+
+    <div
+      class="domain-filters"
+      role="group"
+      aria-label="Filter projects by discipline"
+      data-domain-filters
+    >
+      <button type="button" class="domain-chip" data-domain="all" aria-pressed="true">
+        All ({publicProjects.length})
+      </button>
+      <button type="button" class="domain-chip" data-domain="backend-data" aria-pressed="false">
+        Backend &amp; Data
+      </button>
+      <button type="button" class="domain-chip" data-domain="applied-ml" aria-pressed="false">
+        Applied ML
+      </button>
+      <button type="button" class="domain-chip" data-domain="infrastructure" aria-pressed="false">
+        Infrastructure
+      </button>
+    </div>
   </header>
 
-  <section class="work-grid" aria-label="Project list">
-    {
-      projects.map((entry) => (
-        <ProjectCard entry={entry} headingLevel="h2" showDomain={true} variant="feature" />
-      ))
-    }
+  <section aria-labelledby="flagship-heading" data-filter-section>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">01 / Architecture deep dives</p>
+        <h2 id="flagship-heading" class="section-title">Flagship case studies</h2>
+      </div>
+    </div>
+    <div class="work-stack">
+      {
+        caseStudies.map((entry) => (
+          <ProjectCard
+            entry={entry}
+            headingLevel="h3"
+            variant="feature"
+            placement="projects_index"
+          />
+        ))
+      }
+    </div>
   </section>
 
   {
-    notes.length > 0 && (
-      <section class="mt-12 border-t border-slate-200 pt-9 dark:border-slate-800" aria-labelledby="systems-practice-heading">
-        <p class="font-mono text-xs text-slate-500 dark:text-slate-400">Systems practice</p>
-        <h2 id="systems-practice-heading" class="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
-          Operating what I build
-        </h2>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-400">
-          Hands-on infrastructure work that informs the reliability and operational choices in my software projects.
+    codeProjects.length > 0 && (
+      <section
+        id="open-source"
+        class="page-section"
+        aria-labelledby="code-shelf-heading"
+        data-filter-section
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / Inspectable source</p>
+            <h2 id="code-shelf-heading" class="section-title">
+              Selected open-source &amp; systems code
+            </h2>
+          </div>
+        </div>
+        <p class="muted-copy">
+          My institutional engineering systems live in private repositories. These
+          public repos demonstrate infrastructure-as-code, classical NLP, model
+          tuning, and interpretability directly in source.
         </p>
-        <div class="mt-6">
-          {notes.map((entry) => <ProjectCard entry={entry} headingLevel="h3" showDomain={true} />)}
+        <div class="code-grid">
+          {
+            codeProjects.map((entry) => (
+              <ProjectCard entry={entry} headingLevel="h3" variant="code" />
+            ))
+          }
         </div>
       </section>
     )
   }
+
   <ContactBlock />
 </BaseLayout>
+
+<script>
+  const container = document.querySelector<HTMLElement>("[data-domain-filters]");
+  if (container) {
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>("[data-domain]")];
+    const items = [...document.querySelectorAll<HTMLElement>("[data-filter-group]")];
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-filter-section]")];
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.dataset.domain ?? "all";
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        items.forEach((item) => {
+          item.hidden = chosen !== "all" && item.dataset.filterGroup !== chosen;
+        });
+        sections.forEach((section) => {
+          const visibleCount = section.querySelectorAll<HTMLElement>(
+            "[data-filter-group]:not([hidden])",
+          ).length;
+          section.hidden = visibleCount === 0;
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .domain-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .domain-chip {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--copy);
+    font: 500 0.8125rem/1.2 var(--font-mono);
+    cursor: pointer;
+    transition: border-color 150ms, background-color 150ms, color 150ms;
+  }
+  .domain-chip:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .domain-chip[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: oklch(99% 0.002 95);
+  }
+</style>

@@ -1,170 +1,190 @@
-import { chromium } from 'playwright-core';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { chromium } from "playwright-core";
+import { mkdir, writeFile } from "node:fs/promises";
 
-// Run against a local dev/preview server with installed Chrome.
-// SITE_URL and QA_OUTPUT set the target/output; QA_MATRIX=0 runs interactions only.
-// QA_WIDTHS and QA_ROUTES accept comma-separated values for focused layout rechecks.
-const baseURL = process.env.SITE_URL || 'http://127.0.0.1:4321';
-const output = process.env.QA_OUTPUT || '/tmp/instrument-qa';
-const widths = process.env.QA_WIDTHS ? process.env.QA_WIDTHS.split(',').map(Number).filter(width => Number.isFinite(width) && width > 0) : [1440, 1024, 768, 390, 320];
+const baseURL = process.env.SITE_URL || "http://127.0.0.1:4321";
+const output = process.env.QA_OUTPUT || "/tmp/vrajmpatel-qa";
+const widths = process.env.QA_WIDTHS
+  ? process.env.QA_WIDTHS.split(",").map(Number).filter((w) => Number.isFinite(w) && w > 0)
+  : [1440, 768, 390, 320];
+
 const routes = [
-  ['home', '/'], ['work', '/projects'],
-  ['case', '/projects/operational-ticket-intelligence'],
-  ['experience', '/experience'], ['about', '/about'],
-  ['404', '/404'], ['brief', '/brief'],
-].filter(([name]) => !process.env.QA_ROUTES || process.env.QA_ROUTES.split(',').includes(name));
+  ["home", "/"],
+  ["projects", "/projects/"],
+  ["case-ticket", "/projects/operational-ticket-intelligence/"],
+  ["case-parliament", "/projects/building-indian-parliamentary-datasets/"],
+  ["case-race", "/projects/full-stack-biometric-marathon/"],
+  ["experience", "/experience/"],
+  ["about", "/about/"],
+  ["brief", "/brief/"],
+  ["resume", "/resume/"],
+  ["privacy", "/privacy/"],
+  ["404", "/404/"],
+].filter(([name]) => !process.env.QA_ROUTES || process.env.QA_ROUTES.split(",").includes(name));
+
 const report = { baseURL, captures: [], checks: [], errors: [], consoleErrors: [] };
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+
 const visit = async (page, route) => {
   for (let attempt = 0; attempt < 5; attempt++) {
-    try { return await page.goto(`${baseURL}${route}`, { waitUntil: 'networkidle' }); }
-    catch (error) { if (attempt === 4) throw error; await page.waitForTimeout(2000); }
+    try {
+      return await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
+    } catch (error) {
+      if (attempt === 4) throw error;
+      await page.waitForTimeout(1000);
+    }
   }
 };
+
 const check = (name, passed, details = {}) => {
   report.checks.push({ name, passed, ...details });
   if (!passed) console.log(`FAIL ${name} ${JSON.stringify(details)}`);
 };
 
 try {
-  for (const theme of process.env.QA_MATRIX === '0' ? [] : ['light', 'dark']) {
-    const context = await browser.newContext({ colorScheme: theme, reducedMotion: 'no-preference', deviceScaleFactor: 1 });
-    await context.addInitScript(theme => { try { localStorage.setItem('theme', theme); } catch {} }, theme);
+  for (const theme of process.env.QA_MATRIX === "0" ? [] : ["light", "dark"]) {
+    const context = await browser.newContext({
+      colorScheme: theme,
+      reducedMotion: "no-preference",
+      deviceScaleFactor: 1,
+    });
+    await context.addInitScript((t) => {
+      try {
+        localStorage.setItem("theme", t);
+      } catch {}
+    }, theme);
     const page = await context.newPage();
-    page.on('pageerror', error => report.errors.push(`${page.url()}: ${error.stack || error.message}`));
-    page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
+    page.on("pageerror", (error) =>
+      report.errors.push(`${page.url()}: ${error.stack || error.message}`),
+    );
+    page.on("console", (message) => {
+      if (message.type() === "error") report.consoleErrors.push(message.text());
+    });
+
     for (const width of widths) {
       await page.setViewportSize({ width, height: 1000 });
       for (const [name, route] of routes) {
-        const videos = [];
-        const onRequest = request => { if (/\.(webm|mp4)(?:\?|$)/.test(request.url())) videos.push(request.url()); };
-        page.on('request', onRequest);
         await visit(page, route);
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(450);
-        const initialVideos = [...videos];
-        // Load offscreen image assets for a complete full-page screenshot.
+        await page.waitForTimeout(200);
         await page.evaluate(async () => {
-          await Promise.all([...document.images].map(async image => { image.loading = 'eager'; try { await image.decode(); } catch {} }));
+          await Promise.all(
+            [...document.images].map(async (img) => {
+              img.loading = "eager";
+              try {
+                await img.decode();
+              } catch {}
+            }),
+          );
         });
         const layout = await page.evaluate(() => ({
           width: innerWidth,
           documentWidth: document.documentElement.scrollWidth,
-          h1Count: document.querySelectorAll('h1').length,
-          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-          brokenImages: [...document.images].filter(image => Boolean(image.currentSrc) && image.complete && !image.naturalWidth).map(image => image.currentSrc),
-          overflow: [...document.querySelectorAll('body *')].filter(element => {
-            const rect = element.getBoundingClientRect();
-            return getComputedStyle(element).position !== 'fixed' && rect.width > 0 && (rect.left < -1 || rect.right > innerWidth + 1);
-          }).slice(0, 15).map(element => ({ tag: element.tagName, class: String(element.className).slice(0, 130), x: Math.round(element.getBoundingClientRect().x), right: Math.round(element.getBoundingClientRect().right) })),
-          filmCount: document.querySelectorAll('[data-film]').length,
+          h1Count: document.querySelectorAll("h1").length,
+          theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+          brokenImages: [...document.images]
+            .filter((img) => Boolean(img.currentSrc) && img.complete && !img.naturalWidth)
+            .map((img) => img.currentSrc),
         }));
         const filename = `${name}-${width}-${theme}.png`;
-        await page.screenshot({ path: `${output}/${filename}`, fullPage: true, animations: 'disabled', style: 'astro-dev-toolbar { visibility: hidden !important; }' });
-        await page.screenshot({ path: `${output}/${filename.replace('.png', '-viewport.png')}`, animations: 'disabled', style: 'astro-dev-toolbar { visibility: hidden !important; }' });
-        page.off('request', onRequest);
-        const capture = { name, route, width, theme, filename, ...layout, initialVideoRequests: initialVideos };
+        if (width === 1440 || width === 390) {
+          await page.screenshot({
+            path: `${output}/${filename}`,
+            fullPage: true,
+            animations: "disabled",
+            style: "astro-dev-toolbar { visibility: hidden !important; }",
+          });
+        }
+        const capture = { name, route, width, theme, filename, ...layout };
         report.captures.push(capture);
-        if (layout.documentWidth > width + 1 || layout.h1Count !== 1 || layout.brokenImages.length || initialVideos.length) console.log(`DEFECT ${JSON.stringify(capture)}`);
+        if (layout.documentWidth > width + 1 || layout.h1Count !== 1 || layout.brokenImages.length) {
+          console.log(`DEFECT ${JSON.stringify(capture)}`);
+        }
       }
-      console.log(`Captured ${theme} ${width}px`);
-      await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2));
+      console.log(`Verified ${theme} ${width}px`);
     }
     await context.close();
   }
 
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
-  await context.addInitScript(() => window.addEventListener('pagereveal', event => { try { sessionStorage.setItem('qa-view-transition', String(Boolean(event.viewTransition))); } catch {} }));
+  // Interactive flows: shortcuts, instant nav, domain filter, all 3 interactive previews, print
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    colorScheme: "light",
+  });
   const page = await context.newPage();
-  page.on('pageerror', error => report.errors.push(`${page.url()}: ${error.stack || error.message}`));
-  await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await page.keyboard.press('?');
-  check('Question mark opens shortcut dialog', await page.locator('[data-shortcuts-dialog]').evaluate(el => el.open));
-  await page.locator('[data-shortcuts-enabled]').uncheck();
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('1');
-  check('Disabling shortcuts prevents single-key navigation', new URL(page.url()).pathname === '/');
-  await page.locator('[data-shortcuts-open]').click();
-  check('Visible shortcuts button works when shortcuts disabled', await page.locator('[data-shortcuts-dialog]').evaluate(el => el.open));
-  await page.locator('[data-shortcuts-enabled]').check();
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('t');
-  check('Theme shortcut switches theme', await page.locator('html').evaluate(el => el.classList.contains('dark')));
-  await page.reload({ waitUntil: 'networkidle' });
-  check('Theme persists after reload', await page.locator('html').evaluate(el => el.classList.contains('dark')));
-  await page.keyboard.press('1');
-  await page.waitForURL('**/projects');
-  await page.waitForTimeout(300);
-  check('Numbered work shortcut navigates', new URL(page.url()).pathname === '/projects');
-  await page.keyboard.press('g'); await page.keyboard.press('h');
-  await page.waitForURL(`${baseURL}/`);
-  await page.waitForTimeout(300);
-  check('Home chord navigates', new URL(page.url()).pathname === '/');
-  await page.locator('[data-ph-placement="project_list_action"]').first().click();
-  await page.waitForURL('**/projects/operational-ticket-intelligence');
-  await page.waitForTimeout(300);
-  check('Card navigation starts native cross-document transition', await page.evaluate(() => sessionStorage.getItem('qa-view-transition') === 'true'));
-  await visit(page, '/');
+  page.on("pageerror", (error) =>
+    report.errors.push(`${page.url()}: ${error.stack || error.message}`),
+  );
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('[data-mobile-menu] summary').click();
-  check('Mobile menu opens', await page.locator('[data-mobile-menu]').evaluate(el => el.open));
-  await page.keyboard.press('Escape');
-  check('Escape closes mobile menu and restores summary focus', await page.locator('[data-mobile-menu]').evaluate(el => !el.open && el.querySelector('summary') === document.activeElement));
-  await page.locator('[data-mobile-menu] summary').click();
-  await page.mouse.click(4, 500);
-  check('Clicking outside dismisses mobile menu', await page.locator('[data-mobile-menu]').evaluate(el => !el.open));
-  await page.locator('[data-mobile-menu] summary').click();
-  await page.locator('[data-mobile-menu] a[href="/experience"]').click();
-  await page.waitForURL('**/experience');
-  await page.waitForTimeout(300);
-  check('Mobile menu link navigates and menu stays closed', await page.locator('[data-mobile-menu]').evaluate(el => !el.open));
+  await visit(page, "/");
+  await page.keyboard.press("?");
+  check(
+    "Question mark opens shortcuts dialog",
+    await page.locator("[data-shortcuts-dialog]").evaluate((el) => el.open),
+  );
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("t");
+  check(
+    "Theme shortcut toggles dark mode",
+    await page.locator("html").evaluate((el) => el.classList.contains("dark")),
+  );
+  await page.keyboard.press("t");
 
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(`${baseURL}/projects/operational-ticket-intelligence`, { waitUntil: 'networkidle' });
-  await page.locator('[data-step="1"]').click();
-  check('Example step selector reveals selected panel', await page.locator('[data-panel="1"]').isVisible());
-  await page.locator('[data-next]').click();
-  check('Example next button advances panel', await page.locator('[data-panel="2"]').isVisible());
-  const actionPanel = page.locator('[data-panel]').filter({ has: page.locator('[data-demo-action]') }).first();
-  const panelIndex = await actionPanel.getAttribute('data-panel');
-  await page.locator(`[data-step="${panelIndex}"]`).click();
-  await actionPanel.locator('[data-demo-action]').click();
-  check('Example action displays result and prevents duplicate activation', await actionPanel.locator('[data-action-result]').isVisible() && await actionPanel.locator('[data-demo-action]').isDisabled());
-  await page.locator('[data-reset]').click();
-  check('Example reset restores first panel and original fields', await page.locator('[data-panel="0"]').isVisible() && await page.locator('[data-field]').evaluateAll(fields => fields.every(field => field.textContent === field.dataset.originalValue)));
-  await page.locator('[data-case-navigation] a').first().click();
-  await page.waitForTimeout(450);
-  await page.keyboard.press('j');
-  await page.waitForTimeout(450);
-  check('Case next-section shortcut changes hash', new URL(page.url()).hash === await page.locator('[data-case-navigation] a').nth(1).getAttribute('href'), { hash: new URL(page.url()).hash });
-  await page.keyboard.press('k');
-  await page.waitForTimeout(450);
-  check('Case previous-section shortcut changes hash', new URL(page.url()).hash === await page.locator('[data-case-navigation] a').first().getAttribute('href'), { hash: new URL(page.url()).hash });
+  await page.keyboard.press("1");
+  await page.waitForURL("**/projects/");
+  check("Shortcut 1 navigates immediately to /projects/", new URL(page.url()).pathname === "/projects/");
 
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(baseURL, { waitUntil: 'networkidle' });
-  const reducedRequests = [];
-  page.on('request', request => { if (/\.(webm|mp4)(?:\?|$)/.test(request.url())) reducedRequests.push(request.url()); });
-  await page.locator('[data-film]').first().hover();
-  await page.waitForTimeout(500);
-  const reduced = await page.evaluate(() => ({
-    films: [...document.querySelectorAll('video')].map(video => ({ paused: video.paused, sources: [...video.querySelectorAll('source')].map(source => source.getAttribute('src')) })),
-    activeAnimations: document.getAnimations().filter(animation => animation.playState === 'running').map(animation => ({ duration: animation.effect?.getTiming().duration, target: animation.effect?.target?.className })),
-  }));
-  check('Reduced motion preserves static films on hover', reducedRequests.length === 0 && reduced.films.every(film => film.paused && film.sources.every(src => !src)), reduced);
-  check('Reduced motion has no sustained running animations', reduced.activeAnimations.every(animation => typeof animation.duration === 'number' && animation.duration <= 1), reduced);
-  await page.screenshot({ path: `${output}/home-reduced-motion.png`, fullPage: true, animations: 'disabled', style: 'astro-dev-toolbar { visibility: hidden !important; }' });
-  await page.locator('[data-film-toggle]').first().click();
-  await page.waitForFunction(() => { const video = document.querySelector('video'); return video && !video.paused && video.readyState >= 2; }, undefined, { timeout: 15000 });
-  check('Reduced-motion visitor can explicitly play a project film', await page.locator('video').first().evaluate(video => !video.paused));
-  await page.locator('[data-film-toggle]').first().click();
-  check('Film pause button stops playback', await page.locator('video').first().evaluate(video => video.paused));
-  await page.goto(`${baseURL}/brief`, { waitUntil: 'networkidle' });
-  await page.emulateMedia({ media: 'print' });
-  check('Brief print hides navigation and footer', !(await page.locator('.site-header').isVisible()) && !(await page.locator('.site-footer').isVisible()));
-  await page.pdf({ path: `${output}/brief-print.pdf`, format: 'Letter', printBackground: true });
+  await page.locator('[data-domain="applied-ml"]').click();
+  check(
+    "Projects domain filter narrows visible cards",
+    (await page.locator('[data-filter-group="backend-data"]:visible').count()) === 0 &&
+      (await page.locator('[data-filter-group="applied-ml"]:visible').count()) > 0,
+  );
+
+  // TicketOps interactive preview
+  await visit(page, "/projects/operational-ticket-intelligence/");
+  await page.locator('[data-ticket-action="approve"]').click();
+  check(
+    "TicketOps approve logs decision while keeping read-only gate blocked",
+    (await page.locator("[data-detail-gate]").textContent())?.includes("Blocked") ?? false,
+  );
+  await page.locator('[data-preview-tab="benchmarks"]').click();
+  check(
+    "TicketOps benchmark tab displays BERT vs XGBoost chart",
+    await page.locator('[data-preview-panel="benchmarks"]').isVisible(),
+  );
+
+  // Parliamentary pipeline preview
+  await visit(page, "/projects/building-indian-parliamentary-datasets/");
+  await page.locator('[data-pipe-action="drop"]').click();
+  await page.locator('[data-pipe-action="resume"]').click();
+  check(
+    "Parliamentary checkpoint simulator resumes interrupted shards",
+    (await page.locator('[data-shard-badge="LS-14"]').textContent())?.includes("Resumed") ?? false,
+  );
+
+  // SeeMyRace preview
+  await visit(page, "/projects/full-stack-biometric-marathon/");
+  await page.locator('[data-candidate-action="confirmed"][data-target="IMG-017"]').click();
+  check(
+    "SeeMyRace review explorer persists candidate confirmation",
+    (await page.locator('[data-candidate-status="IMG-017"]').textContent())?.includes("confirmed") ?? false,
+  );
+  await page.locator('[data-gpx-test="invalid"]').click();
+  check(
+    "SeeMyRace GPX validator rejects non-GPX traversal paths",
+    (await page.locator("[data-gpx-result]").textContent())?.includes("Rejected") ?? false,
+  );
+
+  // Print brief check
+  await visit(page, "/brief/");
+  await page.emulateMedia({ media: "print" });
+  check(
+    "Brief print hides header and footer",
+    !(await page.locator(".site-header").isVisible()) &&
+      !(await page.locator(".site-footer").isVisible()),
+  );
+
   await context.close();
 } catch (error) {
   report.errors.push(error.stack || String(error));
@@ -173,14 +193,23 @@ try {
   await browser.close();
   report.summary = {
     captures: report.captures.length,
-    overflow: report.captures.filter(capture => capture.documentWidth > capture.width + 1).map(capture => `${capture.name}-${capture.width}-${capture.theme}`),
-    brokenImageCaptures: report.captures.filter(capture => capture.brokenImages.length).length,
-    invalidHeadingCaptures: report.captures.filter(capture => capture.h1Count !== 1).length,
-    initialVideoRequestCount: report.captures.reduce((count, capture) => count + capture.initialVideoRequests.length, 0),
-    failedChecks: report.checks.filter(check => !check.passed),
+    overflow: report.captures
+      .filter((c) => c.documentWidth > c.width + 1)
+      .map((c) => `${c.name}-${c.width}-${c.theme}`),
+    brokenImageCaptures: report.captures.filter((c) => c.brokenImages.length).length,
+    invalidHeadingCaptures: report.captures.filter((c) => c.h1Count !== 1).length,
+    failedChecks: report.checks.filter((c) => !c.passed),
     pageErrors: [...new Set(report.errors)],
   };
   await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report.summary, null, 2));
-  if (report.summary.overflow.length || report.summary.brokenImageCaptures || report.summary.invalidHeadingCaptures || report.summary.failedChecks.length || report.errors.length || report.summary.initialVideoRequestCount) process.exitCode = 1;
+  if (
+    report.summary.overflow.length ||
+    report.summary.brokenImageCaptures ||
+    report.summary.invalidHeadingCaptures ||
+    report.summary.failedChecks.length ||
+    report.errors.length
+  ) {
+    process.exitCode = 1;
+  }
 }

@@ -7,39 +7,45 @@ export interface ProofPoint {
 
 export const proofPoints: readonly ProofPoint[] = [
   {
-    value: "15 minutes to under 1",
-    label: "Typical Active Directory group cleanup after PowerShell automation.",
-    href: "/experience#cu-boulder-ibs-2025",
-    linkLabel: "Automation work",
+    value: "82.63% acc · +5.36 F1",
+    label: "Fine-tuned BERT routing model over the prior XGBoost baseline on 6,137 labeled support tickets.",
+    href: "/projects/operational-ticket-intelligence/#model-and-data-preparation",
+    linkLabel: "Model evaluation",
   },
   {
-    value: "10.8K tickets",
-    label: "Reconciled in a local database snapshot on August 27, 2026.",
-    href: "/projects/operational-ticket-intelligence#current-operating-data",
-    linkLabel: "Data and evidence",
+    value: "66% gzip cut · 24.2 ms p50",
+    label: "Replaced Plotly with Recharts (361 KB → 123 KB gzip) and persisted snapshots for fast dashboard reads.",
+    href: "/projects/operational-ticket-intelligence/#operational-evidence",
+    linkLabel: "Analytics & latency",
   },
   {
-    value: "40+ GB of audio",
-    label: "Campaign recordings processed for parliamentary-data research.",
-    href: "/projects/building-indian-parliamentary-datasets#princeton-engineering-phase",
-    linkLabel: "Pipeline work",
+    value: "40.1% → 30.1% WER",
+    label: "Custom 110K-word Hindi ASR model across 200+ hours of campaign audio, plus 111K+ legislative records.",
+    href: "/projects/building-indian-parliamentary-datasets/#ibs-production-speech-pipeline-2024",
+    linkLabel: "Pipeline impact",
+  },
+  {
+    value: "Space Force & L3Harris",
+    label: "Presented satellite cyberattack detection to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman & CrowdStrike.",
+    href: "/experience/#data-mine-l3harris",
+    linkLabel: "Research & poster",
   },
 ];
 
 export const selectedEngineering = [
   {
-    title: "Keeping model suggestions separate from approval",
-    description: "Ticket reconciliation, operator review, and the controls around outbound changes.",
-    href: "/projects/operational-ticket-intelligence#reliability-and-control",
+    title: "Separating ML predictions from write authorization",
+    description: "Reconciliation watermarks, provenance tracking, human review, and fail-closed delivery caps.",
+    href: "/projects/operational-ticket-intelligence/#reliability-and-control",
   },
   {
-    title: "Making long data jobs restartable",
-    description: "Collection checkpoints, intermediate artifacts, and normalization that preserves source context.",
-    href: "/projects/building-indian-parliamentary-datasets#engineering-decisions",
+    title: "Making multi-day archive and speech pipelines restartable",
+    description: "SQLite and S3 job checkpoints, byte-aware translation chunking, and auditable normalization stages.",
+    href: "/projects/building-indian-parliamentary-datasets/#engineering-decisions",
   },
   {
-    title: "Turning uncertain matches into reviewable results",
-    description: "My contribution to athlete verification and race creation in SeeMyRace.",
-    href: "/projects/full-stack-biometric-marathon#engineering-highlights",
+    title: "Turning uncertain CV matches into auditable athlete decisions",
+    description: "Authenticated per-user confirm/deny state, GPX-validated race creation, and bib OCR evaluation in SeeMyRace.",
+    href: "/projects/full-stack-biometric-marathon/#engineering-highlights",
   },
 ] as const;

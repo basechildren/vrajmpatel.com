@@ -1,99 +1,316 @@
 ---
-interface Step { title: string; purpose: string; technical: string; }
-interface Props { steps: readonly Step[]; label?: string; heading?: string; description?: string; }
-const { steps, label = "Architecture", heading = "How the parts work together", description = "Select a step for the decision behind it." } = Astro.props;
-const width = steps.length * 148 + 16;
-const titleLines = (title: string) => {
-  const lines = [""];
-  for (const word of title.split(" ")) {
-    if (lines[lines.length - 1].length + word.length > 17) lines.push(word);
-    else lines[lines.length - 1] += `${lines[lines.length - 1] ? " " : ""}${word}`;
-  }
-  return lines;
-};
+interface Step {
+  title: string;
+  purpose: string;
+  technical: string;
+}
+
+interface Props {
+  steps: readonly Step[];
+  topology?: "ticket-ops" | "parliamentary" | "seemyrace" | "linear";
+  label?: string;
+  heading?: string;
+  description?: string;
+}
+
+const {
+  steps,
+  topology = "linear",
+  label = "Architecture",
+  heading = "How the parts work together",
+  description = "Select any node in the topology to jump to its design rationale below.",
+} = Astro.props;
 ---
-<figure id="architecture" class="page-section system-path" aria-labelledby="system-path-heading" data-system-path>
-  <figcaption data-reveal><p class="eyebrow">{label}</p><h2 id="system-path-heading" class="section-title">{heading}</h2><p class="muted-copy">{description}</p></figcaption>
-  <div class="architecture-frame instrument-frame">
-    <div class="architecture-scroll" tabindex="0" role="region" aria-label="Scrollable architecture diagram">
-      <svg class="architecture-diagram" viewBox={`0 0 ${width} 148`} width={width} height="148" aria-labelledby="architecture-diagram-title">
-        <title id="architecture-diagram-title">System responsibilities. Select a step to open its design details.</title>
-        <defs><marker id="architecture-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 8 4 L 0 8" fill="currentColor" /></marker></defs>
-        {steps.slice(0, -1).map((_, i) => <path class="architecture-edge" d={`M ${i * 148 + 140} 74 H ${i * 148 + 158}`} pathLength="1" marker-end="url(#architecture-arrow)" />)}
-        {steps.map((step, i) => <a href={`#architecture-step-${i + 1}`} class="architecture-node" data-architecture-node={i + 1}>
-          <rect x={i * 148 + 16} y="24" width="124" height="100" rx="8" />
-          <text class="node-number" x={i * 148 + 29} y="47">{String(i + 1).padStart(2, "0") + " "}</text>
-          <circle cx={i * 148 + 123} cy="43" r="3" />
-          <text class="node-label" x={i * 148 + 29} y="74">{titleLines(step.title).map((line, lineIndex) => <tspan x={i * 148 + 29} dy={lineIndex === 0 ? 0 : 15}>{line + " "}</tspan>)}</text>
-        </a>)}
-      </svg>
+
+<figure
+  id="architecture"
+  class="page-section system-path"
+  aria-labelledby="system-path-heading"
+  data-system-path
+>
+  <figcaption data-reveal>
+    <p class="eyebrow">{label}</p>
+    <h2 id="system-path-heading" class="section-title">{heading}</h2>
+    <p class="muted-copy">{description}</p>
+  </figcaption>
+
+  <div class="architecture-frame surface-card">
+    <div class="architecture-scroll" role="region" aria-label="System topology diagram">
+      {
+        topology === "ticket-ops" ? (
+          <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
+            <title id="architecture-diagram-title">Operational Ticket Intelligence layered topology: Source reconciliation feeds Durable PostgreSQL state, which branches to Advisory ML and Operator Analytics before converging at Fail-closed delivery controls.</title>
+            <defs>
+              <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <path class="arch-edge" d="M 152 110 H 188" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 332 95 C 362 95, 362 56, 392 56" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 332 125 C 362 125, 362 164, 392 164" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 552 56 C 580 56, 580 95, 602 95" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 552 164 C 580 164, 580 125, 602 125" marker-end="url(#arch-arrow)" />
+
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
+              <rect x="16" y="72" width="136" height="76" rx="10" />
+              <text class="node-num" x="28" y="94">01 INTAKE</text>
+              <text class="node-lbl" x="28" y="116">Source</text>
+              <text class="node-lbl" x="28" y="133">reconciliation</text>
+            </a>
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
+              <rect x="192" y="72" width="140" height="76" rx="10" />
+              <text class="node-num" x="204" y="94">02 STATE</text>
+              <text class="node-lbl" x="204" y="116">Durable</text>
+              <text class="node-lbl" x="204" y="133">PostgreSQL</text>
+            </a>
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
+              <rect x="396" y="18" width="156" height="76" rx="10" />
+              <text class="node-num" x="408" y="40">03 ADVISORY ML</text>
+              <text class="node-lbl" x="408" y="62">BERT routing</text>
+              <text class="node-sub" x="408" y="79">decoupled from writes</text>
+            </a>
+            <a href="#architecture-step-5" class="arch-node" data-architecture-node="5">
+              <rect x="396" y="126" width="156" height="76" rx="10" />
+              <text class="node-num" x="408" y="148">05 SURFACE</text>
+              <text class="node-lbl" x="408" y="170">Recharts ops UI</text>
+              <text class="node-sub" x="408" y="187">123 KB gzip · 24ms p50</text>
+            </a>
+            <a href="#architecture-step-4" class="arch-node arch-node--guard" data-architecture-node="4">
+              <rect x="606" y="66" width="138" height="88" rx="10" />
+              <text class="node-num" x="618" y="88">04 POLICY GATE</text>
+              <text class="node-lbl" x="618" y="110">Fail-closed</text>
+              <text class="node-lbl" x="618" y="127">delivery guard</text>
+              <text class="node-sub" x="618" y="144">approval ≠ write</text>
+            </a>
+          </svg>
+        ) : topology === "parliamentary" ? (
+          <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
+            <title id="architecture-diagram-title">Indian Parliamentary Data dual-track topology: Studio Lab ASR evaluation informs the AWS Speech Pipeline while Princeton Selenium scraping feeds PyMuPDF extraction, converging at Auditable Checkpoint Review.</title>
+            <defs>
+              <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <path class="arch-edge" d="M 196 56 H 264" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 196 164 H 264" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 488 56 C 534 56, 534 98, 566 98" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 488 164 C 534 164, 534 122, 566 122" marker-end="url(#arch-arrow)" />
+
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
+              <rect x="16" y="18" width="180" height="76" rx="10" />
+              <text class="node-num" x="28" y="40">01 STUDIO LAB</text>
+              <text class="node-lbl" x="28" y="62">6-engine Hindi ASR</text>
+              <text class="node-sub" x="28" y="79">WER &amp; translation eval</text>
+            </a>
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
+              <rect x="268" y="18" width="220" height="76" rx="10" />
+              <text class="node-num" x="280" y="40">02 IBS SPEECH PIPELINE</text>
+              <text class="node-lbl" x="280" y="62">S3 + Transcribe CLM + Translate</text>
+              <text class="node-sub" x="280" y="79">200+ hrs · 40.1% → 30.1% WER</text>
+            </a>
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
+              <rect x="16" y="126" width="180" height="76" rx="10" />
+              <text class="node-num" x="28" y="148">03 PRINCETON SCRAPER</text>
+              <text class="node-lbl" x="28" y="170">Resumable Selenium</text>
+              <text class="node-sub" x="28" y="187">SQLite cursors · 1951–2024</text>
+            </a>
+            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4">
+              <rect x="268" y="126" width="220" height="76" rx="10" />
+              <text class="node-num" x="280" y="148">04 STRUCTURING</text>
+              <text class="node-lbl" x="280" y="170">PyMuPDF + Fuzzy Mapping</text>
+              <text class="node-sub" x="280" y="187">Lok Sabha &amp; Rajya Sabha PDFs</text>
+            </a>
+            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5">
+              <rect x="570" y="66" width="174" height="88" rx="10" />
+              <text class="node-num" x="582" y="88">05 OUTPUT LAYER</text>
+              <text class="node-lbl" x="582" y="110">Auditable research</text>
+              <text class="node-lbl" x="582" y="127">datasets</text>
+              <text class="node-sub" x="582" y="144">raw + normalized preserved</text>
+            </a>
+          </svg>
+        ) : topology === "seemyrace" ? (
+          <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
+            <title id="architecture-diagram-title">SeeMyRace multimodal topology: Drive intake and YOLOv8 body detection fan out into parallel Bib OCR and ArcFace pgvector branches, converging at Athlete Verification and GPX race scope.</title>
+            <defs>
+              <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <path class="arch-edge" d="M 152 110 H 188" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 332 95 C 362 95, 362 56, 392 56" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 332 125 C 362 125, 362 164, 392 164" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 556 56 C 584 56, 584 95, 604 95" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 556 164 C 584 164, 584 125, 604 125" marker-end="url(#arch-arrow)" />
+
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
+              <rect x="16" y="72" width="136" height="76" rx="10" />
+              <text class="node-num" x="28" y="94">01 INGEST</text>
+              <text class="node-lbl" x="28" y="116">Google Drive</text>
+              <text class="node-sub" x="28" y="133">idempotent queue</text>
+            </a>
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
+              <rect x="192" y="72" width="140" height="76" rx="10" />
+              <text class="node-num" x="204" y="94">02 DETECTION</text>
+              <text class="node-lbl" x="204" y="116">YOLOv8 crops</text>
+              <text class="node-sub" x="204" y="133">IoU suppression</text>
+            </a>
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
+              <rect x="396" y="18" width="160" height="76" rx="10" />
+              <text class="node-num" x="408" y="40">03 BIB BRANCH</text>
+              <text class="node-lbl" x="408" y="62">PaddleOCR + CLAHE</text>
+              <text class="node-sub" x="408" y="79">≥0.75 conf · alphanum</text>
+            </a>
+            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4">
+              <rect x="396" y="126" width="160" height="76" rx="10" />
+              <text class="node-num" x="408" y="148">04 FACE BRANCH</text>
+              <text class="node-lbl" x="408" y="170">ArcFace 512-d</text>
+              <text class="node-sub" x="408" y="187">PostgreSQL + pgvector</text>
+            </a>
+            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5">
+              <rect x="608" y="66" width="136" height="88" rx="10" />
+              <text class="node-num" x="620" y="88">05 MY OWNERSHIP</text>
+              <text class="node-lbl" x="620" y="110">Athlete review</text>
+              <text class="node-lbl" x="620" y="127">&amp; GPX races</text>
+              <text class="node-sub" x="620" y="144">confirm / deny state</text>
+            </a>
+          </svg>
+        ) : (
+          <svg class="architecture-diagram" viewBox={`0 0 ${steps.length * 150 + 16} 140`} width={steps.length * 150 + 16} height="140" aria-labelledby="architecture-diagram-title">
+            <title id="architecture-diagram-title">System responsibilities diagram.</title>
+            <defs>
+              <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+              </marker>
+            </defs>
+            {steps.slice(0, -1).map((_, i) => (
+              <path class="arch-edge" d={`M ${i * 150 + 142} 70 H ${i * 150 + 162}`} marker-end="url(#arch-arrow)" />
+            ))}
+            {steps.map((step, i) => (
+              <a href={`#architecture-step-${i + 1}`} class="arch-node" data-architecture-node={i + 1}>
+                <rect x={i * 150 + 16} y="24" width="126" height="92" rx="10" />
+                <text class="node-num" x={i * 150 + 28} y="46">{String(i + 1).padStart(2, "0")}</text>
+                <text class="node-lbl" x={i * 150 + 28} y="74">{step.title}</text>
+              </a>
+            ))}
+          </svg>
+        )
+      }
     </div>
   </div>
-  <ol class="system-step-list mt-6 border-t border-slate-200 dark:border-slate-800">
-    {steps.map((step, i) => <li id={`architecture-step-${i + 1}`} class="system-step" data-reveal>
-      <span class="eyebrow" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-      <h3>{step.title}</h3>
-      <div class="step-content"><p>{step.purpose}</p><details><summary>Design details<span class="sr-only"> for {step.title}</span></summary><p>{step.technical}</p></details></div>
-    </li>)}
+
+  <ol class="system-step-list">
+    {
+      steps.map((step, i) => (
+        <li id={`architecture-step-${i + 1}`} class="system-step" data-reveal>
+          <span class="eyebrow" aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <div class="step-body">
+            <h3>{step.title}</h3>
+            <p class="step-purpose">{step.purpose}</p>
+            <p class="step-technical">{step.technical}</p>
+          </div>
+        </li>
+      ))
+    }
   </ol>
 </figure>
-<script>
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const running = new Set<Animation>();
-  const stop = () => { running.forEach(animation => animation.cancel()); running.clear(); };
-  reduced.addEventListener("change", () => { if (reduced.matches) stop(); });
-  window.addEventListener("beforeprint", stop);
-  document.querySelectorAll<HTMLElement>("[data-system-path]").forEach(root => {
-    root.addEventListener("focusin", stop);
-    root.querySelectorAll<SVGAElement>("[data-architecture-node]").forEach(node => {
-      node.addEventListener("click", () => {
-        const target = document.getElementById(`architecture-step-${node.dataset.architectureNode}`);
-        const details = target?.querySelector("details");
-        if (details) {
-          details.open = true;
-          details.querySelector("summary")?.focus({ preventScroll: true });
-        }
-      });
-    });
-    if (CSS.supports("animation-timeline", "view()") || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      if (reduced.matches || root.contains(document.activeElement)) return;
-      root.querySelectorAll<SVGPathElement>(".architecture-edge").forEach((edge, index) => {
-        const animation = edge.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 650, delay: index * 80, easing: "ease-out" });
-        running.add(animation);
-        animation.finished.then(() => running.delete(animation), () => running.delete(animation));
-      });
-    }, { threshold: .2 });
-    observer.observe(root.querySelector(".architecture-frame")!);
-  });
-</script>
+
 <style>
-  .system-path { view-timeline-name: --architecture; view-timeline-axis: block; }
-  .architecture-frame { margin-top: 1.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2, var(--surface)); overflow: hidden; }
-  .architecture-scroll { overflow-x: auto; scrollbar-width: thin; }
-  .architecture-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .architecture-diagram { display: block; width: 100%; min-width: 600px; height: auto; color: var(--accent); }
-  .architecture-edge { fill: none; stroke: var(--accent); stroke-width: 1.25; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .architecture-node rect { fill: var(--paper, #fff); stroke: var(--line); stroke-width: 1; transition: stroke 180ms, fill 180ms; }
-  .architecture-node circle { fill: var(--accent); opacity: .6; }
-  .node-number { fill: var(--accent); font-family: var(--font-mono); font-size: 9px; }
-  .node-label { fill: var(--ink); font-family: var(--font-sans); font-size: 10px; font-weight: 500; }
-  .architecture-node:hover rect, .architecture-node:focus-visible rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft, var(--tint)); }
-  .architecture-node:focus-visible { outline: none; }
-  .system-step { scroll-margin-top: 8rem; }
-  .system-step:target { background: var(--accent-soft, var(--tint)); }
-  .system-step-list { margin-top: 1.5rem; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .architecture-edge { animation: architecture-draw linear both; animation-timeline: --architecture; animation-range: entry 10% entry 85%; }
-      .architecture-node circle { animation: architecture-signal linear both; animation-timeline: --architecture; animation-range: entry 10% entry 85%; }
+  .architecture-frame {
+    margin-top: 1.5rem;
+    padding: 0.75rem;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .architecture-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .architecture-diagram {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+    color: var(--accent);
+  }
+  .arch-edge {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .arch-node rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+    transition: stroke 160ms, fill 160ms;
+  }
+  .arch-node--guard rect {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .arch-node:hover rect,
+  .arch-node:focus-visible rect {
+    stroke: var(--accent);
+    stroke-width: 2;
+    fill: var(--accent-soft);
+  }
+  .node-num {
+    fill: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .node-lbl {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .node-sub {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+  }
+  .system-step-list {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .system-step {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.9rem;
+    padding-block: 1.35rem;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 7.5rem;
+  }
+  .system-step:target {
+    background: var(--accent-soft);
+    padding-inline: 0.75rem;
+    border-radius: 8px;
+  }
+  .step-body h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .step-purpose {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  .step-technical {
+    margin-top: 0.45rem;
+    font-size: 0.9rem;
+    line-height: 1.72;
+    color: var(--copy);
+  }
+  @media print {
+    .architecture-diagram {
+      min-width: 0;
     }
   }
-  @keyframes architecture-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes architecture-signal { from { opacity: .2; } to { opacity: 1; } }
-  .system-path:focus-within .architecture-edge, .system-path:focus-within .architecture-node circle { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .architecture-node rect { transition: none; } }
-  @media print { .architecture-edge, .architecture-node circle { animation: none !important; } .architecture-diagram { min-width: 0; } }
 </style>

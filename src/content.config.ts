@@ -12,6 +12,7 @@ const experience = defineCollection({
     visibility: z.enum(['public', 'archived']),
     location: z.string().optional(),
     context: z.string().optional(),
+    highlight: z.string().optional(),
     poster: z.string().optional(),
     posterLabel: z.string().optional(),
     relatedProject: z.string().optional(),
@@ -26,13 +27,14 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     domain: z.enum([
+      'Data Engineering',
       'Machine Learning',
       'Software Engineering',
       'Systems Infrastructure',
       'Research',
     ]),
     visibility: z.enum(['public', 'archived']),
-    presentation: z.enum(['case-study', 'note']).default('case-study'),
+    presentation: z.enum(['case-study', 'code', 'note']).default('case-study'),
     featured: z.boolean().optional(),
     order: z.number().optional(),
     tech: z.array(z.string()).optional(),
@@ -52,6 +54,7 @@ const projects = defineCollection({
     systemPathLabel: z.string().optional(),
     systemPathHeading: z.string().optional(),
     systemPathDescription: z.string().optional(),
+    topology: z.enum(['ticket-ops', 'parliamentary', 'seemyrace', 'linear']).optional(),
     proof: z
       .array(
         z.object({

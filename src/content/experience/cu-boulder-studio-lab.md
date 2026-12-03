@@ -5,10 +5,11 @@ period: 'January 21 – April 13, 2024'
 order: 5
 visibility: 'public'
 organizationMark: 'cu-boulder'
-context: "Speech and translation evaluation \u00b7 CU Boulder appointment"
+highlight: 'Benchmarked 6 Hindi speech-to-text engines by Word Error Rate (WER) and 3 cloud translation APIs, establishing Amazon Transcribe for the IBS pipeline.'
+context: 'Speech and translation evaluation · CU Boulder appointment'
 relatedProject: "building-indian-parliamentary-datasets"
 ---
 
-- Designed word-error-rate evaluations across Deepgram, Google Speech-to-Text, Amazon Transcribe, and Azure Speech.
-- Compared Google, Amazon, and Azure translation services and researched adaptation for political names and domain vocabulary.
-- Documented tool behavior and tradeoffs for the later parliamentary-data engineering workflow.
+- Benchmarked **six Hindi speech-to-text engines** (Amazon Transcribe, Google Speech-to-Text, Azure Speech, Deepgram Nova-2, NeuralSpace, and Whisper) on political rally audio using Word Error Rate (WER) scoring.
+- Compared Google Cloud Translation, Amazon Translate, and Azure Translator and evaluated vocabulary adaptation strategies for Indian political names and domain terminology.
+- Recommended **Amazon Transcribe** with custom language modeling, which directly powered the subsequent 200+ hour IBS production speech pipeline.

@@ -1,50 +1,228 @@
 ---
 import { getCollection } from "astro:content";
 import { profile } from "../data/profile";
-import { isPublicProject, isCaseStudy, sortProjects } from "../lib/projects";
+import { resolveResumePdfHref, resumeVariants } from "../data/resumes";
+import { isCaseStudy, isPublicProject, sortProjects } from "../lib/projects";
 import BaseLayout from "../layouts/BaseLayout.astro";
-const projects = (await getCollection("projects")).filter(isPublicProject).filter(isCaseStudy).sort(sortProjects);
+
+const projects = (await getCollection("projects"))
+  .filter(isPublicProject)
+  .filter(isCaseStudy)
+  .sort(sortProjects);
 ---
-<BaseLayout title="Recruiter Brief — Vraj Patel" description="Vraj Patel: role fit, selected contributions, education, and professional contact in one concise brief.">
+
+<BaseLayout
+  title="Recruiter Brief — Vraj Patel"
+  description="60-second executive brief for technical recruiters and hiring managers: target roles, technical stack, flagship systems, Space Force/L3Harris research, and tailored resumes."
+  ogImage="/og/brief.png"
+  ogImageAlt="Recruiter Brief — Vraj Patel"
+>
   <article class="recruiter-brief">
     <header>
-      <p class="eyebrow">Recruiter brief</p>
+      <p class="eyebrow">Recruiter brief · 60-second overview</p>
       <h1 class="page-title">{profile.name}</h1>
-      <p class="brief-position">Systems Integration Engineer · CU Boulder</p>
-      <p class="muted-copy">Python, SQL, backend systems, and applied ML. I build internal software and data workflows with clear state, review, and recovery.</p>
+      <p class="brief-position">
+        {profile.role} · {profile.employer.short}
+      </p>
+      <p class="muted-copy">
+        {profile.description}
+      </p>
       <nav class="action-row print:hidden" aria-label="Recruiter resources">
-        <a href="/resume.pdf" class="button-primary" target="_blank" rel="noopener noreferrer" data-ph-event="resume_clicked" data-ph-placement="recruiter_brief">Resume (PDF)</a>
-        <button type="button" class="text-link" data-print-brief hidden>Print / save brief</button>
-        <a href="#contact" class="text-link">Contact</a>
+        <a
+          href={resolveResumePdfHref("software")}
+          class="button-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-ph-event="resume_clicked"
+          data-ph-variant="software"
+          data-ph-placement="recruiter_brief"
+        >
+          Software Resume (PDF)
+          <span class="sr-only"> (opens in a new tab)</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="/resume/" class="button-secondary" data-astro-prefetch>
+          All 4 role resumes
+        </a>
+        <button type="button" class="text-link" data-print-brief hidden>
+          Print / save brief
+        </button>
       </nav>
     </header>
+
     <dl class="brief-facts">
-      <div><dt class="eyebrow">Strongest fit</dt><dd>Backend / Platform · Data Engineering · Systems Integration · Applied ML Infrastructure</dd></div>
-      <div><dt class="eyebrow">Location</dt><dd>{profile.location}</dd></div>
+      <div>
+        <dt class="eyebrow">Target roles</dt>
+        <dd>Backend / Platform · Data Engineering · Systems Integration · Applied ML</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Location &amp; work auth</dt>
+        <dd>{profile.location} · {profile.citizenship}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Graduate timeline</dt>
+        <dd>{profile.education} · {profile.graduation}</dd>
+      </div>
     </dl>
-    <section aria-labelledby="brief-projects">
-      <h2 id="brief-projects" class="section-title">Selected contributions</h2>
+
+    <section aria-labelledby="brief-skills-heading">
+      <h2 id="brief-skills-heading" class="section-title">Technical stack</h2>
+      <dl class="brief-skills">
+        {
+          Object.entries(profile.skills).map(([group, items]) => (
+            <div>
+              <dt>{group}</dt>
+              <dd>{items}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="mt-8" aria-labelledby="brief-projects">
+      <h2 id="brief-projects" class="section-title">Flagship engineering &amp; research impact</h2>
       <ol class="brief-projects">
-        {projects.map((entry, i) => <li>
-          <span class="eyebrow" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-          <div><h3><a class="text-link" href={`/projects/${entry.id}`} data-ph-event="project_opened" data-ph-project={entry.id} data-ph-placement="recruiter_brief">{entry.data.title}</a></h3>
-          <p>{entry.data.contribution}</p><p class="brief-evidence">{entry.data.proof?.[entry.id === "full-stack-biometric-marathon" ? 2 : 0]?.value} — {entry.data.proof?.[entry.id === "full-stack-biometric-marathon" ? 2 : 0]?.label}</p></div>
-        </li>)}
+        {
+          projects.map((entry, i) => (
+            <li>
+              <span class="eyebrow" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3>
+                  <a
+                    class="text-link"
+                    href={`/projects/${entry.id}/`}
+                    data-astro-prefetch
+                    data-ph-event="project_opened"
+                    data-ph-project={entry.id}
+                    data-ph-placement="recruiter_brief"
+                  >
+                    {entry.data.title}
+                  </a>
+                </h3>
+                <p>{entry.data.contribution}</p>
+                {entry.data.proof?.[0] && (
+                  <p class="brief-evidence">
+                    <strong>{entry.data.proof[0].value}</strong> — {entry.data.proof[0].label}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))
+        }
+        <li>
+          <span class="eyebrow" aria-hidden="true">04</span>
+          <div>
+            <h3>
+              <a
+                class="text-link"
+                href="/experience/#data-mine-l3harris"
+                data-astro-prefetch
+              >
+                Satellite Telemetry Cyberattack Detection (Purdue &amp; L3Harris)
+              </a>
+            </h3>
+            <p>
+              Built Isolation Forest &amp; LSTM anomaly models on simulated NASA NOS3 satellite telemetry mapped to SPARTA and MITRE ATT&amp;CK.
+            </p>
+            <p class="brief-evidence">
+              <strong>U.S. Space Force &amp; defense briefing</strong> — Co-presented in Colorado Springs to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman &amp; CrowdStrike.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="eyebrow" aria-hidden="true">05</span>
+          <div>
+            <h3>
+              <a
+                class="text-link"
+                href="/experience/#cu-boulder-ibs-lead"
+                data-astro-prefetch
+              >
+                Lead Technical Research Assistant (CU Boulder IBS)
+              </a>
+            </h3>
+            <p>
+              2+ years leading data pipelines: 111,000+ state legislative bills (40% fewer redundant LegiScan calls), 200+ hrs Hindi AWS speech processing, and PyTorch/ResNet50 vision research.
+            </p>
+          </div>
+        </li>
       </ol>
     </section>
+
+    <section class="brief-resumes print:hidden" aria-labelledby="brief-resumes-heading">
+      <h2 id="brief-resumes-heading" class="section-title">Role-specific resumes</h2>
+      <div class="action-row">
+        {
+          resumeVariants.map((variant) => (
+            <a
+              href={resolveResumePdfHref(variant.id)}
+              class="button-secondary"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-ph-event="resume_clicked"
+              data-ph-variant={variant.id}
+              data-ph-placement="recruiter_brief_list"
+            >
+              {variant.label} ({variant.pages}p PDF)
+              <span class="sr-only"> (opens in a new tab)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
     <section class="brief-education" aria-labelledby="brief-education">
       <h2 id="brief-education" class="section-title">Education</h2>
-      <p>Dual M.S. programs in Computer Science and Engineering Management, in progress at CU Boulder.</p>
-      <p>B.S. in Computer Science, Business minor · CU Boulder.</p>
+      <p>
+        <strong>{profile.education}</strong> — University of Colorado Boulder ({profile.graduation}).
+      </p>
+      <p>
+        <strong>{profile.undergraduate.degree}</strong> — {profile.undergraduate.institution} ({profile.undergraduate.date}) · {profile.undergraduate.honors}.
+      </p>
     </section>
+
     <section id="contact" class="brief-contact" aria-labelledby="contact-heading">
       <h2 id="contact-heading" class="section-title">Contact</h2>
-      <a class="text-link" href="https://www.linkedin.com/in/vrajmp/" target="_blank" rel="noopener noreferrer" data-ph-event="social_profile_clicked" data-ph-network="linkedin" data-ph-placement="recruiter_brief">Message me on LinkedIn</a>
-      <p class="print-address">linkedin.com/in/vrajmp/ · vrajmpatel.com</p>
+      <a
+        class="text-link"
+        href={profile.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-ph-event="social_profile_clicked"
+        data-ph-network="linkedin"
+        data-ph-placement="recruiter_brief"
+      >
+        <span class="link-label">Message me on LinkedIn</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+        <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
+      </a>
+      <p class="print-address">linkedin.com/in/vrajmp/ · www.vrajmpatel.com</p>
     </section>
   </article>
 </BaseLayout>
+
 <script>
   const button = document.querySelector<HTMLButtonElement>("[data-print-brief]");
-  if (button) { button.hidden = false; button.addEventListener("click", () => window.print()); }
+  let printedViaButton = false;
+  if (button) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      printedViaButton = true;
+      window.dispatchEvent(
+        new CustomEvent("vraj:brief-print", { detail: { trigger: "button" } }),
+      );
+      window.print();
+    });
+  }
+  window.addEventListener("beforeprint", () => {
+    if (!printedViaButton) {
+      window.dispatchEvent(
+        new CustomEvent("vraj:brief-print", { detail: { trigger: "browser_print" } }),
+      );
+    }
+    printedViaButton = false;
+  });
 </script>

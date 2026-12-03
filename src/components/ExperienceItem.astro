@@ -18,13 +18,18 @@ const period = formatPeriod(entry.data.period);
 
 {
   variant === "compact" ? (
-    <article id={entry.id} data-reveal data-timeline-entry class="experience-entry experience-entry--compact grid gap-2 border-t border-slate-200 py-5 sm:grid-cols-[11rem_1fr] sm:gap-7 sm:py-6 dark:border-slate-800">
+    <article
+      id={entry.id}
+      data-reveal
+      data-timeline-entry
+      class="experience-entry experience-entry--compact grid gap-2 border-t border-slate-200 py-5 sm:grid-cols-[11rem_1fr] sm:gap-7 sm:py-6 dark:border-slate-800"
+    >
       <div class="flex flex-col items-start gap-2 sm:block">
-        <OrganizationMarks
-          {...mark}
-          size="compact"
-        />
-        <p class="min-w-0 whitespace-nowrap font-mono text-xs leading-5 text-slate-500 sm:mt-3 dark:text-slate-400" data-experience-period>
+        <OrganizationMarks {...mark} size="compact" />
+        <p
+          class="min-w-0 whitespace-nowrap font-mono text-xs leading-5 text-slate-500 sm:mt-3 dark:text-slate-400"
+          data-experience-period
+        >
           {period}
         </p>
       </div>
@@ -32,25 +37,62 @@ const period = formatPeriod(entry.data.period);
         <h3 class="text-base font-semibold text-slate-950 dark:text-white sm:text-lg">
           {entry.data.title}
         </h3>
-        <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+        <p class="mt-1 text-sm font-medium leading-6 text-slate-600 dark:text-slate-400">
           {entry.data.organization}
         </p>
-        {entry.data.context && (
-          <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
-            {entry.data.context}
+        {entry.data.highlight && (
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {entry.data.highlight}
           </p>
         )}
+        <div class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
+          {entry.data.relatedProject && (
+            <a
+              class="text-link text-xs"
+              href={`/projects/${entry.data.relatedProject}/`}
+              data-astro-prefetch
+              data-ph-event="experience_case_opened"
+              data-ph-project={entry.data.relatedProject}
+              data-ph-placement="home_experience"
+            >
+              <span class="link-label">Read case study</span>
+              <span class="sr-only"> for {entry.data.title}</span>
+              <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+            </a>
+          )}
+          {entry.data.poster && (
+            <a
+              class="text-link text-xs"
+              href={entry.data.poster}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-ph-event="outbound_link_clicked"
+              data-ph-resource="poster"
+              data-ph-project={entry.id}
+              data-ph-placement="home_experience"
+            >
+              <span class="link-label">{entry.data.posterLabel ?? "Research poster"}</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+              <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
       </div>
     </article>
   ) : (
-    <article id={entry.id} data-reveal data-timeline-entry class="experience-entry experience-entry--detailed grid gap-3 border-t border-slate-200 py-7 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:py-9 dark:border-slate-800">
+    <article
+      id={entry.id}
+      data-reveal
+      data-timeline-entry
+      class="experience-entry experience-entry--detailed grid gap-3 border-t border-slate-200 py-7 sm:grid-cols-[11.5rem_1fr] sm:gap-8 sm:py-9 dark:border-slate-800"
+    >
       <div class="flex flex-col items-start gap-2 sm:block">
-        <OrganizationMarks
-          {...mark}
-          size="regular"
-        />
+        <OrganizationMarks {...mark} size="regular" />
         <div class="min-w-0">
-          <p class="whitespace-nowrap font-mono text-xs leading-5 text-slate-500 sm:mt-4 dark:text-slate-400" data-experience-period>
+          <p
+            class="whitespace-nowrap font-mono text-xs leading-5 text-slate-500 sm:mt-4 dark:text-slate-400"
+            data-experience-period
+          >
             {period}
           </p>
           {entry.data.location && (
@@ -61,23 +103,34 @@ const period = formatPeriod(entry.data.period);
         </div>
       </div>
       <div class="min-w-0">
-        <h2 class="text-xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-2xl">
-          {entry.data.title}
-        </h2>
+        <h2 class="experience-role-title">{entry.data.title}</h2>
         <p class="mt-1 text-sm font-medium leading-6 text-slate-600 dark:text-slate-400 sm:text-base">
           {entry.data.organization}
         </p>
         {entry.data.context && (
-          <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+          <p class="mt-1.5 font-mono text-xs leading-5 text-slate-500 dark:text-slate-400">
             {entry.data.context}
           </p>
         )}
-        <div class="mt-4 text-[0.95rem] leading-7 text-slate-600 sm:mt-5 [&_a]:underline [&_a]:decoration-slate-300 [&_a]:underline-offset-4 [&_a]:hover:text-blue-700 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-slate-800 [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5 dark:text-slate-400 dark:[&_a]:decoration-slate-700 dark:[&_a]:hover:text-blue-400 dark:[&_strong]:text-slate-200">
+        <div class="experience-prose mt-4 text-[0.95rem] leading-7 sm:mt-5">
           <slot />
         </div>
-        {entry.data.relatedProject && <a class="text-link mt-3" href={`/projects/${entry.data.relatedProject}`}>Explore the related case study</a>}
-        {entry.data.poster && (
-          <div class="mt-6 text-sm font-medium">
+        <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          {entry.data.relatedProject && (
+            <a
+              class="text-link"
+              href={`/projects/${entry.data.relatedProject}/`}
+              data-astro-prefetch
+              data-ph-event="experience_case_opened"
+              data-ph-project={entry.data.relatedProject}
+              data-ph-placement="experience_detail"
+            >
+              <span class="link-label">Read related case study</span>
+              <span class="sr-only"> — {entry.data.title}</span>
+              <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+            </a>
+          )}
+          {entry.data.poster && (
             <a
               href={entry.data.poster}
               target="_blank"
@@ -85,12 +138,15 @@ const period = formatPeriod(entry.data.period);
               data-ph-event="outbound_link_clicked"
               data-ph-resource="poster"
               data-ph-project={entry.id}
-              class="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-blue-700 focus-visible:rounded-sm dark:decoration-slate-700 dark:hover:text-blue-400"
+              data-ph-placement="experience_detail"
+              class="text-link"
             >
-              {entry.data.posterLabel ?? "Research poster"}
+              <span class="link-label">{entry.data.posterLabel ?? "Research poster"}</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+              <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
             </a>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </article>
   )
@@ -100,32 +156,143 @@ const period = formatPeriod(entry.data.period);
   const entries = document.querySelectorAll<HTMLElement>("[data-timeline-entry]");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   if ("IntersectionObserver" in window && !reduced.matches) {
-    const observer = new IntersectionObserver(items => items.forEach(item => {
-      if (item.isIntersecting) {
-        (item.target as HTMLElement).dataset.timelineEntered = "true";
-        observer.unobserve(item.target);
-      }
-    }), { threshold: .15 });
-    entries.forEach(entry => observer.observe(entry));
-  } else entries.forEach(entry => { entry.dataset.timelineEntered = "true"; });
+    const observer = new IntersectionObserver(
+      (items) =>
+        items.forEach((item) => {
+          if (item.isIntersecting) {
+            (item.target as HTMLElement).dataset.timelineEntered = "true";
+            observer.unobserve(item.target);
+          }
+        }),
+      { threshold: 0.15 },
+    );
+    entries.forEach((entry) => observer.observe(entry));
+  } else {
+    entries.forEach((entry) => {
+      entry.dataset.timelineEntered = "true";
+    });
+  }
 </script>
+
 <style>
-  .experience-entry { position: relative; padding-left: 1.75rem; border-top-color: var(--line); }
-  .experience-entry::before { content: ""; position: absolute; top: 0; bottom: 0; left: .28rem; width: 1px; background: var(--line); }
-  .experience-entry::after { content: ""; position: absolute; top: 2.05rem; left: 0; width: .6rem; height: .6rem; border-radius: 50%; border: 1px solid var(--accent); background: var(--paper, #fff); box-shadow: 0 0 0 5px var(--paper, #fff); transition: background 450ms; }
-  .experience-entry--compact::after { top: 1.6rem; }
-  .experience-entry:focus-within::after { transition: none; }
-  .experience-entry[data-timeline-entered="true"]::after { background: var(--accent); }
-  .experience-entry h2, .experience-entry h3 { color: var(--ink); letter-spacing: -.025em; }
-  .experience-entry :global(strong) { color: var(--ink); }
-  .experience-entry h2 { font-family: var(--font-display, Georgia, serif); font-size: 1.9rem; font-weight: 400; }
-  .experience-entry :global(details) { padding-block: .75rem; margin-top: 1.5rem; border-block: 1px solid var(--line); }
-  .experience-entry :global(summary) { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; color: var(--ink); }
-  .experience-entry :global(summary::-webkit-details-marker) { display: none; }
-  .experience-entry :global(summary)::after { content: "↗"; color: var(--accent); font-family: var(--font-mono); transform: rotate(45deg); transition: transform 180ms; }
-  .experience-entry :global(details[open] > summary)::after { transform: rotate(-135deg); }
-  .experience-entry :global(summary:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-  @media (min-width: 640px) { .experience-entry { padding-left: 2.25rem; } .experience-entry--detailed::after { top: 2.6rem; } .experience-entry--compact::after { top: 1.9rem; } }
-  @media (prefers-reduced-motion: reduce) { .experience-entry::after { background: var(--accent); transition: none; } .experience-entry :global(summary)::after { transition: none; } }
-  @media print { .experience-entry::before, .experience-entry::after { display: none; } .experience-entry { padding-left: 0; } }
+  .experience-entry {
+    position: relative;
+    padding-left: 1.75rem;
+    border-top-color: var(--line);
+  }
+  .experience-entry::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.28rem;
+    width: 1px;
+    background: var(--line);
+  }
+  .experience-entry::after {
+    content: "";
+    position: absolute;
+    top: 2.05rem;
+    left: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: var(--paper);
+    box-shadow: 0 0 0 4px var(--paper);
+    transition: background-color 320ms var(--ease-out);
+  }
+  .experience-entry--compact::after {
+    top: 1.6rem;
+  }
+  .experience-entry[data-timeline-entered="true"]::after {
+    background: var(--accent);
+  }
+  .experience-role-title {
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .experience-prose {
+    color: var(--copy);
+  }
+  .experience-prose :global(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .experience-prose :global(li + li) {
+    margin-top: 0.65rem;
+  }
+  .experience-prose :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .experience-prose :global(a) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--line-strong);
+  }
+  .experience-prose :global(a:hover) {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .experience-prose :global(details) {
+    padding: 0.65rem 0.9rem;
+    margin-top: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .experience-prose :global(summary) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .experience-prose :global(summary::-webkit-details-marker) {
+    display: none;
+  }
+  .experience-prose :global(summary)::after {
+    content: "+";
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .experience-prose :global(details[open] > summary)::after {
+    content: "−";
+  }
+  @media (min-width: 640px) {
+    .experience-entry {
+      padding-left: 2.25rem;
+    }
+    .experience-entry--detailed::after {
+      top: 2.5rem;
+    }
+    .experience-entry--compact::after {
+      top: 1.85rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .experience-entry::after {
+      background: var(--accent);
+      transition: none;
+    }
+  }
+  @media print {
+    .experience-entry::before,
+    .experience-entry::after {
+      display: none;
+    }
+    .experience-entry {
+      padding-left: 0;
+    }
+  }
 </style>

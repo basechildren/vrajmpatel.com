@@ -217,6 +217,26 @@ export function resolveResumeRedirect(pathname) {
   return { variant, targetUrl: `${CANONICAL_SITE_ORIGIN}${targetPath}` };
 }
 
+const botUserAgentPattern =
+  /(?:bot|crawler|spider|slurp|curl\/|wget\/|python-requests|go-http-client|httpie|headlesschrome|playwright|puppeteer|lighthouse|facebookexternalhit|linkedinbot|twitterbot|slackbot|discordbot|whatsapp|preview|uptime|monitoring|^mozilla\/5\.0 \(compatible\)$)/i;
+
+export function isLikelyBotUserAgent(userAgent) {
+  const trimmed = (userAgent || "").trim();
+  if (!trimmed) return true;
+  return botUserAgentPattern.test(trimmed);
+}
+
+function sanitizeReferrerDomain(referer) {
+  if (!referer) return undefined;
+  try {
+    const parsed = new URL(referer);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return undefined;
+    return parsed.hostname.toLowerCase();
+  } catch {
+    return undefined;
+  }
+}
+
 async function trackResumeDownload(request, env, url, variant) {
   const apiKey = env?.POSTHOG_PROJECT_KEY?.trim();
   if (!apiKey) return;
@@ -226,9 +246,11 @@ async function trackResumeDownload(request, env, url, variant) {
     url.searchParams.get("analytics_mode") === TESTING_MODE;
   if (isTesting) return;
 
-  const ip = request.headers.get("CF-Connecting-IP") || "";
-  const referer = request.headers.get("Referer") || "";
   const userAgent = request.headers.get("User-Agent") || "";
+  if (isLikelyBotUserAgent(userAgent)) return;
+
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const referringDomain = sanitizeReferrerDomain(request.headers.get("Referer") || "");
   const edgeProps = extractEdgeProperties(request.cf);
   const utmProps = {};
   for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
@@ -244,7 +266,7 @@ async function trackResumeDownload(request, env, url, variant) {
       ...edgeProps,
       ...utmProps,
       variant,
-      $referrer: referer || undefined,
+      $referring_domain: referringDomain,
       $raw_user_agent: userAgent || undefined,
       $ip: ip || undefined,
       source: "cloudflare_edge_redirect",

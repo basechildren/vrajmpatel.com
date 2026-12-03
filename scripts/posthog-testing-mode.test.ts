@@ -4,6 +4,7 @@ import test from "node:test";
 import worker, {
   enrichPostHogPayload,
   extractEdgeProperties,
+  isLikelyBotUserAgent,
   isTestingIngestion,
   resolveResumeRedirect,
 } from "../cloudflare/posthog-proxy/worker.js";
@@ -137,7 +138,14 @@ test("tracks and redirects /r/<variant>.pdf resume requests without requiring an
     const pending: Promise<unknown>[] = [];
     const req = new Request(
       "https://e.vrajmpatel.com/r/ml.pdf?utm_source=linkedin",
-      { method: "GET", headers: { Referer: "https://www.linkedin.com/" } },
+      {
+        method: "GET",
+        headers: {
+          Referer: "https://www.linkedin.com/in/vrajmp/?tracking=secret",
+          "User-Agent":
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        },
+      },
     );
     Object.defineProperty(req, "cf", {
       value: { asn: 13335, asOrganization: "Cloudflare", country: "US", city: "Denver" },
@@ -161,6 +169,25 @@ test("tracks and redirects /r/<variant>.pdf resume requests without requiring an
     assert.equal(sent.properties.variant, "ml");
     assert.equal(sent.properties.utm_source, "linkedin");
     assert.equal(sent.properties.cf_as_org, "Cloudflare");
+    assert.equal(sent.properties.$referring_domain, "www.linkedin.com");
+    assert.equal(sent.properties.$referrer, undefined);
+
+    // Bots and CLI crawlers still receive 302 redirect but emit zero PostHog events
+    for (const botUa of ["Mozilla/5.0 (compatible)", "curl/8.7.1", ""]) {
+      assert.equal(isLikelyBotUserAgent(botUa), true);
+      const botPending: Promise<unknown>[] = [];
+      const botRes = await worker.fetch(
+        new Request("https://e.vrajmpatel.com/r/ml.pdf", {
+          method: "GET",
+          headers: botUa ? { "User-Agent": botUa } : {},
+        }),
+        { POSTHOG_PROJECT_KEY: "phc_test_key_123456" },
+        { waitUntil: (promise: Promise<unknown>) => botPending.push(promise) },
+      );
+      await Promise.all(botPending);
+      assert.equal(botRes.status, 302);
+    }
+    assert.equal(capturedBodies.length, 1, "crawler hits must not emit resume_pdf_fetched");
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -8,19 +8,37 @@
       .forEach((child, index) => reveal(child, 8, Math.min(index * 0.03, 0.24)));
   });
 
-  // Expand closed <details> cleanly when printing, and restore state afterward.
-  const openedForPrint: HTMLDetailsElement[] = [];
-  window.addEventListener("beforeprint", () => {
-    openedForPrint.length = 0;
-    document.querySelectorAll<HTMLDetailsElement>("main details:not([open])").forEach((el) => {
-      el.open = true;
-      openedForPrint.push(el);
+  // Expand closed <details> cleanly when printing, suppress synthetic toggle tracking,
+  // and preserve tracking across repeated beforeprint events until print closes.
+  const openedForPrint = new Set<HTMLDetailsElement>();
+
+  const expandForPrint = () => {
+    document.documentElement.dataset.printing = "true";
+    document
+      .querySelectorAll<HTMLDetailsElement>("main details:not([open])")
+      .forEach((el) => {
+        el.dataset.printAutoOpen = "true";
+        el.open = true;
+        openedForPrint.add(el);
+      });
+  };
+
+  const restoreAfterPrint = () => {
+    openedForPrint.forEach((el) => {
+      el.open = false;
+      delete el.dataset.printAutoOpen;
     });
-  });
-  window.addEventListener("afterprint", () => {
-    while (openedForPrint.length) {
-      const el = openedForPrint.pop();
-      if (el) el.open = false;
-    }
+    openedForPrint.clear();
+    // Defer clearing the printing flag so async native toggle events settle ignored.
+    queueMicrotask(() => {
+      delete document.documentElement.dataset.printing;
+    });
+  };
+
+  window.addEventListener("beforeprint", expandForPrint);
+  window.addEventListener("afterprint", restoreAfterPrint);
+  window.matchMedia("print").addEventListener("change", (event) => {
+    if (event.matches) expandForPrint();
+    else restoreAfterPrint();
   });
 </script>

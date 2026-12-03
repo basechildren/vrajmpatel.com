@@ -137,8 +137,10 @@ const cellStyle = (day: (typeof data.days)[number]) => {
     </p>
     <div
       class="overflow-x-auto rounded-md pb-2"
-      role="img"
-      aria-labelledby="activity-calendar-summary"
+      tabindex="0"
+      role="region"
+      aria-label="Scrollable GitHub contribution calendar"
+      aria-describedby="activity-calendar-summary"
       data-activity-scroll
     >
       <div class="min-w-[50rem]" aria-hidden="true">

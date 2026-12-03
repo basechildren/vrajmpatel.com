@@ -302,13 +302,15 @@ const apiHost = normalizeApiHost(
         posthog.capture("brief_printed", { page: currentPage, trigger });
       });
 
-      // 4. Disclosure expansions inside main content
+      // 4. Disclosure expansions inside main content (ignore programmatic print toggles)
       document.addEventListener(
         "toggle",
         (event) => {
           if (!effectiveConsent(readConsent()).analytics) return;
+          if (document.documentElement.dataset.printing === "true") return;
           const target = event.target;
           if (!(target instanceof HTMLDetailsElement)) return;
+          if (target.dataset.printAutoOpen === "true") return;
           if (!target.closest("main")) return;
           posthog.capture("disclosure_toggled", {
             page: currentPage,

@@ -97,8 +97,8 @@ export function enrichPostHogPayload(payload, edgeProps) {
     return {
       ...entry,
       properties: {
-        ...edgeProps,
         ...existing,
+        ...edgeProps,
       },
     };
   };

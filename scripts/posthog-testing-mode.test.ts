@@ -101,7 +101,7 @@ test("extracts Cloudflare request.cf metadata and enriches PostHog single, array
   });
 
   const single = enrichPostHogPayload(
-    { event: "$pageview", properties: { $pathname: "/" } },
+    { event: "$pageview", properties: { $pathname: "/", cf_as_org: "SpoofedCorp" } },
     edge,
   );
   assert.equal(single.properties.cf_as_org, "Google LLC");

@@ -53,7 +53,7 @@ const tickets = [
           <span>Reconciled queue (synthetic sample)</span>
           <span class="mono-tag">3 tickets</span>
         </div>
-        <div class="ticket-list" role="listbox" aria-label="Synthetic support tickets">
+        <div class="ticket-list" role="group" aria-label="Synthetic support tickets">
           {
             tickets.map((t, idx) => (
               <button
@@ -64,7 +64,7 @@ const tickets = [
                 data-ticket-group={t.group}
                 data-ticket-confidence={String(t.confidence)}
                 data-ticket-excerpt={t.excerpt}
-                aria-selected={idx === 0 ? "true" : "false"}
+                aria-pressed={idx === 0 ? "true" : "false"}
               >
                 <div class="ticket-row-top">
                   <strong>{t.id}</strong>
@@ -248,7 +248,7 @@ const tickets = [
 
       rows.forEach((r) => {
         const id = r.dataset.ticketSelect ?? "";
-        r.setAttribute("aria-selected", String(id === activeId));
+        r.setAttribute("aria-pressed", String(id === activeId));
         const st = r.querySelector<HTMLElement>(`[data-row-state="${id}"]`);
         const d = decisions.get(id) ?? "pending";
         if (st) {
@@ -433,7 +433,7 @@ const tickets = [
   .ticket-row:hover {
     background: var(--accent-soft);
   }
-  .ticket-row[aria-selected="true"] {
+  .ticket-row[aria-pressed="true"] {
     background: var(--surface);
     border-left-color: var(--accent);
   }

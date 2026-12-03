@@ -86,18 +86,25 @@ export type ReferrerCategory =
   | "direct"
   | "other";
 
+const matchesHost = (host: string, domain: string) =>
+  host === domain || host.endsWith(`.${domain}`);
+
+const googleHostPattern = /^(?:[a-z0-9-]+\.)*google\.[a-z]{2,}(?:\.[a-z]{2})?$/;
+
 export const classifyReferrer = (referrer: string): ReferrerCategory => {
   if (!referrer) return "direct";
   try {
     const host = new URL(referrer).hostname.toLowerCase();
-    if (host.includes("linkedin.com") || host === "lnkd.in") return "linkedin";
-    if (host === "github.com" || host.endsWith(".github.com")) return "github";
+    if (matchesHost(host, "linkedin.com") || host === "lnkd.in") {
+      return "linkedin";
+    }
+    if (matchesHost(host, "github.com")) return "github";
     if (
-      host.includes("google.") ||
-      host.includes("bing.com") ||
-      host.includes("duckduckgo.com") ||
-      host.includes("search.yahoo.com") ||
-      host.includes("perplexity.ai")
+      googleHostPattern.test(host) ||
+      matchesHost(host, "bing.com") ||
+      matchesHost(host, "duckduckgo.com") ||
+      matchesHost(host, "search.yahoo.com") ||
+      matchesHost(host, "perplexity.ai")
     ) {
       return "search";
     }

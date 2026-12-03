@@ -73,6 +73,11 @@ test("classifies common portfolio referrer sources", () => {
   assert.equal(classifyReferrer("https://lnkd.in/abc123"), "linkedin");
   assert.equal(classifyReferrer("https://github.com/PatVraj"), "github");
   assert.equal(classifyReferrer("https://www.google.com/search?q=vraj+patel"), "search");
+  assert.equal(classifyReferrer("https://www.google.co.uk/search?q=vraj+patel"), "search");
+  assert.equal(classifyReferrer("https://www.bing.com/search?q=vraj+patel"), "search");
+  assert.equal(classifyReferrer("https://duckduckgo.com/?q=vraj+patel"), "search");
+  assert.equal(classifyReferrer("https://notlinkedin.com.evil.example/"), "other");
+  assert.equal(classifyReferrer("https://evilbing.com/"), "other");
   assert.equal(classifyReferrer("https://news.ycombinator.com/"), "other");
 });
 

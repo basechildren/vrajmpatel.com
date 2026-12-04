@@ -16,12 +16,8 @@ const monoFont = require.resolve(
   "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff",
 );
 
+// The homepage card is rendered separately in ./home.png.ts.
 const staticPages: Record<string, OgEntry> = {
-  home: {
-    title: "Vraj Patel",
-    description:
-      "Systems Integration, Backend, Data & Applied ML Engineer · CU Boulder IBS",
-  },
   projects: {
     title: "Projects & Open-Source Code",
     description:
@@ -78,19 +74,22 @@ export const { getStaticPaths, GET } = await OGImageRoute({
   getImageOptions: async (_path, page: OgEntry) => ({
     title: page.title,
     description: page.description,
-    bgGradient: [[250, 249, 245]],
-    border: {
-      color: [67, 86, 218],
-      width: 12,
-      side: "inline-start",
-    },
+    // Background carries the accent bar, dot grid, and the
+    // "vrajmpatel.com" footer so every card is branded in chat previews.
+    bgImage: { path: "./src/assets/og/background.png", fit: "cover" },
+    logo: { path: "./public/apple-touch-icon.png", size: [84] },
+    padding: 80,
     font: {
       title: {
+        size: 84,
+        lineHeight: 1.05,
         weight: "Normal",
         color: [20, 20, 31],
         families: ["Instrument Serif"],
       },
       description: {
+        size: 32,
+        lineHeight: 1.4,
         weight: "Normal",
         color: [66, 67, 84],
         families: ["IBM Plex Mono"],

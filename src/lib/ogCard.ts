@@ -82,7 +82,8 @@ export async function renderBusinessCard(content: CardContent): Promise<Uint8Arr
   const img = CK.MakeImageFromEncoded(new Uint8Array(photo));
   if (img) {
     const side = Math.min(img.width(), img.height());
-    const src = CK.XYWHRect((img.width() - side) / 2, 0, side, side);
+    // Match the site's `.home-portrait` framing (object-position: center 20%).
+    const src = CK.XYWHRect((img.width() - side) / 2, (img.height() - side) * 0.2, side, side);
     const dst = CK.XYWHRect(830, 145, 220, 220);
     c.save();
     c.clipRRect(CK.RRectXY(dst, 110, 110), CK.ClipOp.Intersect, true);

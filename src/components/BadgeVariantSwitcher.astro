@@ -1,30 +1,37 @@
 ---
-// Demo-only: flip between hero badge variants with ?badges=current|a|b|c
+// Demo-only: ?hero=current|b and ?cards=current|b1|b2|c1|c2
 ---
 <script is:inline>
   (() => {
-    const allowed = ["current", "a", "b", "c"];
-    const q = new URLSearchParams(location.search).get("badges");
-    const v = allowed.includes(q) ? q : sessionStorage.getItem("badges");
-    if (v && allowed.includes(v)) document.documentElement.dataset.badges = v;
+    const opts = { hero: ["current", "b"], cards: ["current", "b1", "b2", "c1", "c2"] };
+    const defaults = { hero: "b", cards: "b1" };
+    const q = new URLSearchParams(location.search);
+    for (const k of Object.keys(opts)) {
+      const v = [q.get(k), sessionStorage.getItem(k), defaults[k]].find((x) => opts[k].includes(x));
+      document.documentElement.dataset[k] = v;
+    }
   })();
 </script>
 <nav class="badge-switcher" aria-label="Badge style demo">
-  <span>Badges</span>
-  <button type="button" data-v="current">Current</button>
-  <button type="button" data-v="a">A · Text</button>
-  <button type="button" data-v="b">B · Marks</button>
-  <button type="button" data-v="c">C · Lockups</button>
+  <span>Hero</span>
+  <button type="button" data-k="hero" data-v="current">Now</button>
+  <button type="button" data-k="hero" data-v="b">B</button>
+  <span>Cards</span>
+  <button type="button" data-k="cards" data-v="current">Now</button>
+  <button type="button" data-k="cards" data-v="b1">B1</button>
+  <button type="button" data-k="cards" data-v="b2">B2</button>
+  <button type="button" data-k="cards" data-v="c1">C1</button>
+  <button type="button" data-k="cards" data-v="c2">C2</button>
 </nav>
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const sync = () => document.querySelectorAll(".badge-switcher button").forEach((b) =>
-      b.setAttribute("aria-pressed", String((root.dataset.badges || "current") === b.dataset.v)));
-    document.querySelectorAll(".badge-switcher button").forEach((b) => b.addEventListener("click", () => {
-      root.dataset.badges = b.dataset.v;
-      sessionStorage.setItem("badges", b.dataset.v);
-      const u = new URL(location.href); u.searchParams.set("badges", b.dataset.v); history.replaceState(null, "", u);
+    const buttons = document.querySelectorAll(".badge-switcher button");
+    const sync = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(root.dataset[b.dataset.k] === b.dataset.v)));
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      root.dataset[b.dataset.k] = b.dataset.v;
+      sessionStorage.setItem(b.dataset.k, b.dataset.v);
+      const u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); history.replaceState(null, "", u);
       sync();
     }));
     sync();
@@ -33,12 +40,11 @@
 <style is:global>
   .badge-switcher {
     position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60;
-    display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem;
+    display: flex; align-items: center; gap: 0.15rem; padding: 0.3rem; max-width: calc(100vw - 1rem);
     border: 1px solid var(--line); border-radius: 999px; background: var(--surface, var(--paper-2));
     box-shadow: 0 8px 24px oklch(0% 0 0 / 0.14); font: 500 0.75rem/1 var(--font-mono); white-space: nowrap;
   }
-  .badge-switcher > span { padding: 0 0.5rem; color: var(--muted); }
-  .badge-switcher button { padding: 0.45rem 0.7rem; border-radius: 999px; color: var(--copy); cursor: pointer; }
+  .badge-switcher > span { padding: 0 0.35rem 0 0.6rem; color: var(--muted); }
+  .badge-switcher button { padding: 0.45rem 0.55rem; border-radius: 999px; color: var(--copy); cursor: pointer; }
   .badge-switcher button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); }
-  @media (max-width: 480px) { .badge-switcher > span { display: none; } .badge-switcher button { padding: 0.45rem 0.5rem; } }
 </style>

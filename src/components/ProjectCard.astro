@@ -35,8 +35,18 @@ const setting = projectSettings[entry.id];
     >
       <div class="project-feature-copy">
         <div class="project-feature-top">
-          <p class="eyebrow">{entry.data.domain}</p>
-          <span class="badge-variant-slot" data-badge-variant="current">
+          <p class="eyebrow" data-card-hide="b2">{entry.data.domain}</p>
+          {setting && (
+            <p class="eyebrow-marks" data-card-variant="b2">
+              <span class="setting-marks-logos">
+                {setting.orgs.map((org) => <BadgeMark org={org} size={16} />)}
+              </span>
+              <span class="eyebrow">{entry.data.domain}</span>
+              <span class="eyebrow-marks-unit" aria-hidden="true">{setting.unit}</span>
+              <span class="sr-only">{setting.full}</span>
+            </p>
+          )}
+          <span class="badge-variant-slot" data-card-variant="current">
             {
               isLive ? (
                 <span class="project-status-badge project-status-badge--live">
@@ -51,15 +61,16 @@ const setting = projectSettings[entry.id];
           </span>
           {setting && (
             <>
-              <span class="setting-quiet" data-badge-variant="a">{setting.plain}</span>
-              <span class="setting-marks" data-badge-variant="b">
-                {setting.orgs.map((org) => <BadgeMark org={org} size={20} />)}
+              <span class="setting-marks" data-card-variant="b1">
+                <span class="setting-marks-logos">
+                  {setting.orgs.map((org) => <BadgeMark org={org} size={18} />)}
+                </span>
                 <span aria-hidden="true">{setting.unit}</span>
                 <span class="sr-only">{setting.full}</span>
               </span>
-              <span class="setting-lockups" data-badge-variant="c">
+              <span class="setting-chips" data-card-variant="c1">
                 {setting.orgs.map((org) => (
-                  <BadgeMark org={org} kind="wordmark" size={org === "princeton" ? 22 : 17} />
+                  <BadgeMark org={org} kind="wordmark" size={org === "princeton" ? 18 : 15} chip />
                 ))}
                 <span class="sr-only">{setting.full}</span>
               </span>
@@ -101,6 +112,14 @@ const setting = projectSettings[entry.id];
           </p>
         )}
         <div class="project-action">
+          {setting && (
+            <span class="action-lockups" data-card-variant="c2">
+              {setting.orgs.map((org) => (
+                <BadgeMark org={org} kind="wordmark" size={org === "princeton" ? 22 : 15} />
+              ))}
+              <span class="sr-only">{setting.full}</span>
+            </span>
+          )}
           <a
             href={`/projects/${entry.id}/`}
             class="text-link"

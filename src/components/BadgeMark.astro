@@ -9,9 +9,11 @@ interface Props {
   org: "cu-boulder" | "princeton";
   kind?: "mark" | "wordmark";
   size?: number;
+  /** Put the logo on an equal-height chip (bordered, or orange for Princeton). */
+  chip?: boolean;
 }
 
-const { org, kind = "mark", size = 20 } = Astro.props;
+const { org, kind = "mark", size = 20, chip = false } = Astro.props;
 
 // Fraction of the lockup's width taken by the symbol, from the SVG viewBox.
 const lockups = {
@@ -34,11 +36,11 @@ const lockups = {
 const lockup = lockups[org];
 const imgWidth = Math.round(size * lockup.ratio);
 const boxWidth = kind === "mark" ? Math.round(size * lockup.markRatio) : imgWidth;
-const pad = lockup.tile ? Math.round(size * 0.18) : 0;
+const pad = lockup.tile && !chip ? Math.round(size * 0.18) : 0;
 ---
 
 <span
-  class:list={["badge-mark", lockup.tile && "badge-mark--tile", `badge-mark--${org}`]}
+  class:list={["badge-mark", lockup.tile && !chip && "badge-mark--tile", chip && "badge-mark--chip", `badge-mark--${org}`]}
   style={`--bm-h:${size}px;--bm-w:${boxWidth}px;--bm-pad:${pad}px`}
   aria-hidden="true"
 >

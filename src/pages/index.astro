@@ -6,6 +6,8 @@ import ExperienceItem from "../components/ExperienceItem.astro";
 import ProofGrid from "../components/ProofGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ContactBlock from "../components/ContactBlock.astro";
+import HeroCredentials from "../components/HeroCredentials.astro";
+import BadgeVariantSwitcher from "../components/BadgeVariantSwitcher.astro";
 import { profile } from "../data/profile";
 import { proofPoints } from "../data/recruiter";
 import {
@@ -34,6 +36,7 @@ const allExperience = (await getCollection("experience"))
   ogImageAlt="Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer"
   schemaType="Person"
 >
+  <BadgeVariantSwitcher />
   <section class="home-hero" aria-labelledby="intro-heading">
     <div>
       <div class="home-identity">
@@ -68,11 +71,7 @@ const allExperience = (await getCollection("experience"))
         human-reviewed ML workflows.
       </p>
 
-      <div class="credential-strip" aria-label="Key credentials">
-        <span class="credential-pill"><strong>{profile.education}</strong> ({profile.graduation})</span>
-        <span class="credential-pill"><strong>3.84</strong> Technical GPA · B.S. CS</span>
-        <span class="credential-pill"><strong>{profile.citizenship}</strong></span>
-      </div>
+      <HeroCredentials />
 
       <nav class="action-row" aria-label="Explore portfolio">
         <a href="#selected-work" class="button-primary">

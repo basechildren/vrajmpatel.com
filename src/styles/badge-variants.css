@@ -1,0 +1,95 @@
+/* ---- Demo-only variant switching (hero badges) ---- */
+[data-badge-variant] { display: none !important; }
+html:not([data-badges]) [data-badge-variant~="current"],
+html[data-badges="current"] [data-badge-variant~="current"],
+html[data-badges="a"] [data-badge-variant~="a"],
+html[data-badges="b"] [data-badge-variant~="b"],
+html[data-badges="c"] [data-badge-variant~="c"] { display: revert !important; }
+html:not([data-badges]) .credential-strip, html[data-badges="current"] .credential-strip { display: flex !important; }
+html[data-badges="a"] .cred-quiet,
+html[data-badges="b"] .cred-marks,
+html[data-badges="b"] .setting-marks,
+html[data-badges="c"] .setting-lockups,
+html[data-badges="a"] .preview-live, html[data-badges="b"] .preview-live, html[data-badges="c"] .preview-live { display: inline-flex !important; }
+html[data-badges="a"] .cred-quiet, html[data-badges="b"] .cred-marks, html[data-badges="c"] .cred-lockup { display: grid !important; }
+
+/* ---- Shared pieces ---- */
+.badge-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: content-box;
+  width: var(--bm-w);
+  height: var(--bm-h);
+  overflow: hidden;
+  line-height: 0;
+}
+.badge-mark img { height: var(--bm-h); width: auto; max-width: none; object-fit: contain; object-position: left center; }
+.badge-mark--tile { padding: var(--bm-pad); border-radius: 4px; background: #e77500; }
+.badge-mark-dark { display: none; }
+.dark .badge-mark-light { display: none; }
+.dark .badge-mark-dark { display: block; }
+.badge-icon { flex-shrink: 0; color: var(--muted); }
+.badge-icon--flag { border-radius: 2px; }
+.badge-live-dot {
+  width: 0.45rem; height: 0.45rem; border-radius: 999px;
+  background: var(--signal-ok);
+  box-shadow: 0 0 0 3px var(--signal-ok-soft);
+}
+
+/* ---- A: quiet text ---- */
+.cred-quiet {
+  margin-top: 1.5rem;
+  gap: 0.65rem 1.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cred-quiet > div { min-width: 0; }
+.cred-quiet dt { font: 500 0.6875rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cred-quiet dd { margin: 0.2rem 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.cred-quiet dd span { color: var(--muted); }
+@media (min-width: 720px) {
+  .cred-quiet { grid-template-columns: minmax(0, max-content) auto auto; justify-content: start; }
+  .cred-quiet { column-gap: 1.5rem; }
+  .cred-quiet > div + div { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+}
+.setting-quiet { font: 400 0.8125rem/1.3 var(--font-mono); color: var(--muted); }
+
+/* ---- B: marks ---- */
+.cred-marks {
+  margin: 1.5rem 0 0; padding: 0; list-style: none;
+  grid-template-columns: minmax(0, max-content) auto auto;
+  justify-content: start;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+.cred-marks li { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.cred-marks li + li { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.cred-marks strong { color: var(--ink); font-weight: 600; font-size: 0.9375rem; line-height: 1.3; display: block; text-wrap: pretty; }
+.cred-marks small { display: block; font: 400 0.75rem/1.35 var(--font-mono); color: var(--muted); }
+.cred-marks .cred-marks-num { font-size: 1.5rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cred-marks .cred-marks-strong { color: var(--ink); font-weight: 500; }
+@media (max-width: 719px) {
+  .cred-marks { grid-template-columns: auto auto; justify-content: start; }
+  .cred-marks-degree { grid-column: 1 / -1; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
+  .cred-marks li + li { padding-left: 0; border-left: 0; }
+  .cred-marks li:last-child { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+}
+.setting-marks { align-items: center; gap: 0.4rem; font: 500 0.8125rem/1.3 var(--font-mono); color: var(--copy); }
+.setting-marks > span[aria-hidden]:not(.badge-mark) { margin-left: 0.2rem; }
+
+/* ---- C: lockup + icon chips ---- */
+.cred-lockup { margin-top: 1.5rem; gap: 0.85rem; }
+.cred-lockup-school { display: grid; gap: 0.45rem; }
+.cred-lockup-school .badge-mark { width: auto; max-width: 100%; }
+.cred-lockup-school p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--ink); font-weight: 500; text-wrap: pretty; }
+.cred-lockup-chips { display: flex; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.cred-lockup-chips li { display: inline-flex; align-items: center; gap: 0.45rem; font: 500 0.8125rem/1.35 var(--font-mono); color: var(--copy); }
+.setting-lockups { align-items: center; gap: 0.6rem; }
+
+/* ---- Live indicator (deduped) ---- */
+.preview-live { align-items: center; gap: 0.45rem; font: 500 0.75rem/1 var(--font-mono); color: var(--signal-ok); }
+
+/* ---- Mobile fix for the current degree pill ---- */
+@media (max-width: 719px) {
+  .credential-strip .credential-pill { display: block; border-radius: 0.75rem; text-wrap: pretty; }
+}
+.cred-marks li:not(.cred-marks-degree) small { white-space: nowrap; }

@@ -92,8 +92,7 @@ const { slug } = Astro.props;
     <figure class="preview-card preview-card--product">
       <div class="preview-chrome">
         <span class="preview-chrome-title">seemyrace.ecolocate.org</span>
-        <span class="preview-pill preview-pill--ok" data-card-variant="current">Live production</span>
-        <span class="preview-live" data-card-variant="b1 b2 c1 c2"><span class="badge-live-dot" aria-hidden="true"></span>Live</span>
+        <span class="preview-live"><span class="preview-live-dot" aria-hidden="true"></span>Live</span>
       </div>
       <a
         href="https://seemyrace.ecolocate.org/"
@@ -149,6 +148,23 @@ const { slug } = Astro.props;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .preview-live {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.45rem;
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--signal-ok);
+  }
+
+  .preview-live-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--signal-ok);
+    box-shadow: 0 0 0 3px var(--signal-ok-soft);
+  }
+
   .preview-pill {
     flex-shrink: 0;
     padding: 0.18rem 0.55rem;

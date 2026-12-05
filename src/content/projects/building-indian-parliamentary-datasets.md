@@ -10,6 +10,8 @@ tech: ['Python', 'Selenium', 'SQLite', 'Amazon Transcribe', 'Amazon Translate', 
 summary: "Restartable speech and archival pipelines transforming 200+ hours of Hindi campaign audio and 1951–2024 parliamentary PDFs into auditable research datasets."
 contribution: "Led 6-engine ASR benchmarking at CU Studio Lab, built the AWS speech pipeline at CU IBS, and engineered Princeton’s fault-tolerant parliamentary scraper and normalization stack."
 setting: "CU Boulder Studio Lab & IBS · Princeton University"
+settingLabel: 'Studio Lab, IBS & Princeton'
+orgs: ['cu-boulder', 'princeton']
 status: "Completed research pipeline · May 2026"
 proof:
   - value: "40.1% → 30.1% WER"

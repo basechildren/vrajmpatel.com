@@ -3,7 +3,6 @@ import type { CollectionEntry } from "astro:content";
 import ProjectPreviewCard from "./ProjectPreviewCard.astro";
 import { domainFilterGroup } from "../lib/projects";
 import BadgeMark from "./BadgeMark.astro";
-import { projectSettings } from "../data/projectSettings";
 
 interface Props {
   entry: CollectionEntry<"projects">;
@@ -23,7 +22,7 @@ const technologies = entry.data.tech?.slice(0, 5) ?? [];
 const primaryProof = entry.data.proof?.[0];
 const isLive = Boolean(entry.data.link);
 const filterGroup = domainFilterGroup(entry.data.domain);
-const setting = projectSettings[entry.id];
+const orgs = entry.data.orgs ?? [];
 ---
 
 {
@@ -35,47 +34,22 @@ const setting = projectSettings[entry.id];
     >
       <div class="project-feature-copy">
         <div class="project-feature-top">
-          <p class="eyebrow" data-card-hide="b2">{entry.data.domain}</p>
-          {setting && (
-            <p class="eyebrow-marks" data-card-variant="b2">
-              <span class="setting-marks-logos">
-                {setting.orgs.map((org) => <BadgeMark org={org} size={16} />)}
-              </span>
-              <span class="eyebrow">{entry.data.domain}</span>
-              <span class="eyebrow-marks-unit" aria-hidden="true">{setting.unit}</span>
-              <span class="sr-only">{setting.full}</span>
-            </p>
-          )}
-          <span class="badge-variant-slot" data-card-variant="current">
-            {
-              isLive ? (
-                <span class="project-status-badge project-status-badge--live">
-                  Live production
+          <p class="eyebrow">{entry.data.domain}</p>
+          {
+            orgs.length > 0 && entry.data.settingLabel ? (
+              <span class="project-setting">
+                <span class="project-setting-marks">
+                  {orgs.map((org) => <BadgeMark org={org} size={18} />)}
                 </span>
-              ) : (
-                entry.data.setting && (
-                  <span class="project-status-badge">{entry.data.setting}</span>
-                )
-              )
-            }
-          </span>
-          {setting && (
-            <>
-              <span class="setting-marks" data-card-variant="b1">
-                <span class="setting-marks-logos">
-                  {setting.orgs.map((org) => <BadgeMark org={org} size={18} />)}
-                </span>
-                <span aria-hidden="true">{setting.unit}</span>
-                <span class="sr-only">{setting.full}</span>
+                <span aria-hidden="true">{entry.data.settingLabel}</span>
+                <span class="sr-only">{entry.data.setting}</span>
               </span>
-              <span class="setting-chips" data-card-variant="c1">
-                {setting.orgs.map((org) => (
-                  <BadgeMark org={org} kind="wordmark" size={org === "princeton" ? 18 : 15} chip />
-                ))}
-                <span class="sr-only">{setting.full}</span>
-              </span>
-            </>
-          )}
+            ) : isLive ? (
+              <span class="project-status-badge project-status-badge--live">Live production</span>
+            ) : (
+              entry.data.setting && <span class="project-status-badge">{entry.data.setting}</span>
+            )
+          }
         </div>
         <div class="project-feature-title">
           <Heading style={`view-transition-name: title-${entry.id}`}>
@@ -112,14 +86,6 @@ const setting = projectSettings[entry.id];
           </p>
         )}
         <div class="project-action">
-          {setting && (
-            <span class="action-lockups" data-card-variant="c2">
-              {setting.orgs.map((org) => (
-                <BadgeMark org={org} kind="wordmark" size={org === "princeton" ? 22 : 15} />
-              ))}
-              <span class="sr-only">{setting.full}</span>
-            </span>
-          )}
           <a
             href={`/projects/${entry.id}/`}
             class="text-link"

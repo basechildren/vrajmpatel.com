@@ -6,8 +6,8 @@ import ExperienceItem from "../components/ExperienceItem.astro";
 import ProofGrid from "../components/ProofGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ContactBlock from "../components/ContactBlock.astro";
-import HeroCredentials from "../components/HeroCredentials.astro";
-import BadgeVariantSwitcher from "../components/BadgeVariantSwitcher.astro";
+import BadgeMark from "../components/BadgeMark.astro";
+import FlagIcon from "../components/FlagIcon.astro";
 import { profile } from "../data/profile";
 import { proofPoints } from "../data/recruiter";
 import {
@@ -36,7 +36,6 @@ const allExperience = (await getCollection("experience"))
   ogImageAlt="Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer"
   schemaType="Person"
 >
-  <BadgeVariantSwitcher />
   <section class="home-hero" aria-labelledby="intro-heading">
     <div>
       <div class="home-identity">
@@ -71,7 +70,25 @@ const allExperience = (await getCollection("experience"))
         human-reviewed ML workflows.
       </p>
 
-      <HeroCredentials />
+      <ul class="credential-list" aria-label="Key credentials">
+        <li class="credential-degree">
+          <BadgeMark org="cu-boulder" size={30} />
+          <span>
+            <strong>{profile.education}</strong>
+            <small>
+              <span class="credential-school-long">{profile.employer.parent}</span><span class="credential-school-short">CU Boulder</span>{" · "}{profile.graduation}
+            </small>
+          </span>
+        </li>
+        <li class="credential-gpa">
+          <strong>3.84</strong>
+          <small>Technical GPA<br />B.S. CS</small>
+        </li>
+        <li class="credential-citizen">
+          <FlagIcon />
+          <span>{profile.citizenship}</span>
+        </li>
+      </ul>
 
       <nav class="action-row" aria-label="Explore portfolio">
         <a href="#selected-work" class="button-primary">

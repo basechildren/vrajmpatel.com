@@ -1,0 +1,22 @@
+---
+/**
+ * Generic flag icon: simplified stripes and canton, no stars. Deliberately not
+ * the Great Seal or the U.S. passport emblem, which have legal limits on use.
+ */
+interface Props {
+  size?: number;
+}
+
+const { size = 14 } = Astro.props;
+---
+
+<svg class="badge-flag" width={Math.round(size * 1.5)} height={size} viewBox="0 0 24 16" aria-hidden="true">
+  <rect width="24" height="16" rx="2" fill="#b22234" />
+  <g fill="#fff">
+    <rect y="2.3" width="24" height="2.3" />
+    <rect y="6.85" width="24" height="2.3" />
+    <rect y="11.4" width="24" height="2.3" />
+  </g>
+  <rect width="10.5" height="9.15" rx="1" fill="#3c3b6e" />
+  <rect width="24" height="16" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.18" />
+</svg>

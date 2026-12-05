@@ -12,6 +12,8 @@ link: 'https://seemyrace.ecolocate.org/'
 summary: "Multimodal marathon photo search matching athletes by bib number or selfie, backed by authenticated match verification and GPX course creation."
 contribution: "Owned authenticated athlete confirm/deny review, GPX-validated race creation, admin & upload/search workflows (32 commits · 7 merged PRs across 24 paths), and bib OCR/SWT evaluation."
 setting: "CU Boulder capstone · now a live commercial service"
+settingLabel: 'Capstone → Commercial Service'
+orgs: ['cu-boulder']
 status: 'Live production service · Private repository'
 systemPathLabel: 'Multimodal retrieval architecture'
 systemPathHeading: 'Parallel bib OCR and face-vector search converging in athlete review'

@@ -11,6 +11,8 @@ tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'SQLAlchemy', 'Recharts',
 summary: "A support-operations platform combining source reconciliation, advisory BERT ticket routing, and low-payload workload analytics behind human-in-the-loop controls."
 contribution: "Sole architect across FastAPI ingestion, PostgreSQL state modeling, BERT/XGBoost model evaluation, React/Recharts analytics, and fail-closed write controls."
 setting: 'Internal engineering · CU Boulder IBS'
+settingLabel: 'Institute of Behavioral Science'
+orgs: ['cu-boulder']
 status: "Active internal development · read-only Freshdesk integration"
 proof:
   - value: "82.63% acc · +5.36 F1"

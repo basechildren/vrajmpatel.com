@@ -12,6 +12,14 @@ reversed variants.
 | Purdue University | `official/purdue-light.svg`, `official/purdue-dark.svg` | [Purdue homepage theme assets](https://www.purdue.edu/home/) |
 | L3Harris | `official/l3harris-light.svg`, `official/l3harris-dark.svg` | [L3Harris logo package](https://www.l3harris.com/resources/l3harris-logo-package?rid=15607) |
 
+Standalone marks used at small sizes (hero credentials, project cards) are
+the same official artwork with the SVG `viewBox` narrowed to the symbol:
+
+| Mark | Local file | Derived from |
+| --- | --- | --- |
+| CU interlock | `official/cu-mark-black.svg`, `official/cu-mark-white.svg` | `cu-boulder-black.svg`, `cu-boulder-white.svg` |
+| Princeton shield | `official/princeton-shield-white.svg` (shown on Princeton orange `#e77500`) | `princeton-white.svg` |
+
 Direct source files:
 
 - CU Boulder: `https://cdn.colorado.edu/static/brand-assets/live/images/cu-boulder-logo-text-black.svg`

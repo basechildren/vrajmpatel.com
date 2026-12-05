@@ -1,67 +1,44 @@
 ---
 /**
- * Small organization mark for inline badges.
- *
- * "mark" crops the symbol out of the official lockup we already vendor
- * (the CU interlock or the Princeton shield). "wordmark" shows the full lockup.
+ * Small inline organization mark (CU interlock or Princeton shield).
+ * Files are cropped from the vendored official lockups; see public/logos/SOURCES.md.
  */
 interface Props {
   org: "cu-boulder" | "princeton";
-  kind?: "mark" | "wordmark";
   size?: number;
-  /** Put the logo on an equal-height chip (bordered, or orange for Princeton). */
-  chip?: boolean;
 }
 
-const { org, kind = "mark", size = 20, chip = false } = Astro.props;
+const { org, size = 18 } = Astro.props;
 
-// Fraction of the lockup's width taken by the symbol, from the SVG viewBox.
-const lockups = {
+const marks = {
   "cu-boulder": {
-    light: "/logos/official/cu-boulder-black.svg",
-    dark: "/logos/official/cu-boulder-white.svg",
-    ratio: 868.22 / 79.63,
-    markRatio: 82.5 / 79.63,
-    tile: false,
+    light: "/logos/official/cu-mark-black.svg",
+    dark: "/logos/official/cu-mark-white.svg",
+    ratio: 82.5 / 79.63,
   },
   princeton: {
-    light: "/logos/official/princeton-white.svg",
+    light: "/logos/official/princeton-shield-white.svg",
     dark: undefined,
-    ratio: 1852.11 / 500,
-    markRatio: 410 / 500,
-    tile: true,
+    ratio: 410 / 500,
   },
 } as const;
 
-const lockup = lockups[org];
-const imgWidth = Math.round(size * lockup.ratio);
-const boxWidth = kind === "mark" ? Math.round(size * lockup.markRatio) : imgWidth;
-const pad = lockup.tile && !chip ? Math.round(size * 0.18) : 0;
+const mark = marks[org];
+const width = Math.round(size * mark.ratio);
 ---
 
-<span
-  class:list={["badge-mark", lockup.tile && !chip && "badge-mark--tile", chip && "badge-mark--chip", `badge-mark--${org}`]}
-  style={`--bm-h:${size}px;--bm-w:${boxWidth}px;--bm-pad:${pad}px`}
-  aria-hidden="true"
->
+<span class:list={["badge-mark", `badge-mark--${org}`]} aria-hidden="true">
   <img
-    src={lockup.light}
+    src={mark.light}
     alt=""
-    width={imgWidth}
+    width={width}
     height={size}
     decoding="async"
-    class:list={[lockup.dark && "badge-mark-light"]}
+    class:list={[mark.dark && "badge-mark-light"]}
   />
   {
-    lockup.dark && (
-      <img
-        src={lockup.dark}
-        alt=""
-        width={imgWidth}
-        height={size}
-        decoding="async"
-        class="badge-mark-dark"
-      />
+    mark.dark && (
+      <img src={mark.dark} alt="" width={width} height={size} decoding="async" class="badge-mark-dark" />
     )
   }
 </span>

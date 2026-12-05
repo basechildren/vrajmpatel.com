@@ -3,7 +3,6 @@
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 @import "./tokens.css";
-@import "./badge-variants.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -348,28 +347,140 @@
   color: var(--copy);
 }
 
-.credential-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.35rem;
-}
-
-.credential-pill {
-  display: inline-flex;
+/* Hero credentials: school mark, GPA figure, citizenship flag */
+.credential-list {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto auto;
+  justify-content: start;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper-2);
-  font: 500 0.75rem/1.35 var(--font-mono);
-  color: var(--copy);
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.credential-pill strong {
+.credential-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.credential-list li + li {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.credential-list strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
-  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.credential-list small {
+  display: block;
+  margin-top: 0.15rem;
+  font: 400 0.75rem/1.35 var(--font-mono);
+  color: var(--muted);
+}
+
+.credential-gpa strong {
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.credential-gpa small {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.credential-citizen span {
+  font: 500 0.75rem/1.35 var(--font-mono);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.credential-school-short {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .credential-list {
+    grid-template-columns: auto auto;
+    gap: 0;
+  }
+
+  .credential-list li + li {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .credential-list .credential-degree {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .credential-degree .badge-mark {
+    margin-top: 0.1rem;
+  }
+
+  .credential-list .credential-citizen {
+    align-self: stretch;
+    margin-left: 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .credential-school-long {
+    display: none;
+  }
+
+  .credential-school-short {
+    display: inline;
+  }
+}
+
+/* Small inline organization marks */
+.badge-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.badge-mark img {
+  height: auto;
+}
+
+.badge-mark--princeton {
+  padding: 0.2rem;
+  border-radius: 4px;
+  background: #e77500;
+}
+
+.badge-mark-dark {
+  display: none;
+}
+
+.dark .badge-mark-light {
+  display: none;
+}
+
+.dark .badge-mark-dark {
+  display: block;
+}
+
+.badge-flag {
+  flex-shrink: 0;
+  border-radius: 2px;
+  color: var(--muted);
 }
 
 /* Flagship project showcase grid (ALL 3 cards show full value at every width) */
@@ -411,7 +522,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.4rem 0.5rem;
+  min-height: 1.75rem;
 }
 
 .project-status-badge {
@@ -430,6 +542,23 @@
   border-color: color-mix(in oklch, var(--signal-ok) 35%, transparent);
   background: var(--signal-ok-soft);
   color: var(--signal-ok);
+}
+
+.project-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--copy);
+}
+
+.project-setting-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .project-feature-title {

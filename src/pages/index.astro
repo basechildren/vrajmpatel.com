@@ -89,25 +89,6 @@ const allExperience = (await getCollection("experience"))
           <span>{profile.citizenship}</span>
         </li>
       </ul>
-
-      <nav class="action-row" aria-label="Explore portfolio">
-        <a href="#selected-work" class="button-primary">
-          Explore flagship systems <span aria-hidden="true">↓</span>
-        </a>
-        <a href="/resume/" class="button-secondary" data-astro-prefetch>
-          Choose a resume
-        </a>
-        <a
-          href="/brief/"
-          class="text-link"
-          data-astro-prefetch
-          data-ph-event="recruiter_brief_opened"
-          data-ph-placement="hero"
-        >
-          <span class="link-label">60-second recruiter brief</span>
-          <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
-        </a>
-      </nav>
     </div>
   </section>
 

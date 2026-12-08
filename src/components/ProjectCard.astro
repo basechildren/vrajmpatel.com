@@ -19,7 +19,6 @@ const {
 } = Astro.props;
 const Heading = headingLevel;
 const technologies = entry.data.tech?.slice(0, 5) ?? [];
-const primaryProof = entry.data.proof?.[0];
 const isLive = Boolean(entry.data.link);
 const filterGroup = domainFilterGroup(entry.data.domain);
 const orgs = entry.data.orgs ?? [];
@@ -63,7 +62,6 @@ const orgs = entry.data.orgs ?? [];
               {entry.data.title}
             </a>
           </Heading>
-          <span class="project-arrow" aria-hidden="true">↗</span>
         </div>
         {entry.data.summary && (
           <p class="project-feature-summary">{entry.data.summary}</p>
@@ -78,12 +76,6 @@ const orgs = entry.data.orgs ?? [];
           <ul class="project-feature-stack" aria-label="Technologies">
             {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
           </ul>
-        )}
-        {primaryProof && (
-          <p class="project-feature-proof">
-            <strong>{primaryProof.value}</strong>
-            <span>{primaryProof.label}</span>
-          </p>
         )}
         <div class="project-action">
           <a

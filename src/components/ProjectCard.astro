@@ -32,25 +32,25 @@ const orgs = entry.data.orgs ?? [];
       data-reveal
       data-filter-group={filterGroup}
     >
-      <div class="project-feature-copy">
-        <div class="project-feature-top">
-          <p class="eyebrow">{entry.data.domain}</p>
-          {
-            orgs.length > 0 && entry.data.settingLabel ? (
-              <span class="project-setting">
-                <span class="project-setting-marks">
-                  {orgs.map((org) => <BadgeMark org={org} size={18} />)}
-                </span>
-                <span aria-hidden="true">{entry.data.settingLabel}</span>
-                <span class="sr-only">{entry.data.setting}</span>
+      <div class="project-feature-top">
+        <p class="eyebrow">{entry.data.domain}</p>
+        {
+          orgs.length > 0 && entry.data.settingLabel ? (
+            <span class="project-setting">
+              <span class="project-setting-marks">
+                {orgs.map((org) => <BadgeMark org={org} size={18} />)}
               </span>
-            ) : isLive ? (
-              <span class="project-status-badge project-status-badge--live">Live production</span>
-            ) : (
-              entry.data.setting && <span class="project-status-badge">{entry.data.setting}</span>
-            )
-          }
-        </div>
+              <span aria-hidden="true">{entry.data.settingLabel}</span>
+              <span class="sr-only">{entry.data.setting}</span>
+            </span>
+          ) : isLive ? (
+            <span class="project-status-badge project-status-badge--live">Live production</span>
+          ) : (
+            entry.data.setting && <span class="project-status-badge">{entry.data.setting}</span>
+          )
+        }
+      </div>
+      <div class="project-feature-copy">
         <div class="project-feature-title">
           <Heading style={`view-transition-name: title-${entry.id}`}>
             <a

@@ -91,22 +91,6 @@ const orgs = entry.data.orgs ?? [];
             <span class="sr-only"> — {entry.data.title}</span>
             <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
           </a>
-          {entry.data.link && (
-            <a
-              href={entry.data.link}
-              class="text-link"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-ph-event="outbound_link_clicked"
-              data-ph-resource="project_site"
-              data-ph-project={entry.id}
-              data-ph-placement={placement}
-            >
-              <span class="link-label">Visit live product</span>
-              <span class="sr-only"> — {entry.data.title} (opens in a new tab)</span>
-              <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
-            </a>
-          )}
         </div>
       </div>
 

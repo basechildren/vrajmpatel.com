@@ -63,6 +63,7 @@ const orgs = entry.data.orgs ?? [];
             </a>
           </Heading>
         </div>
+        {entry.data.award && <p class="project-feature-award">{entry.data.award}</p>}
         {entry.data.summary && (
           <p class="project-feature-summary">{entry.data.summary}</p>
         )}

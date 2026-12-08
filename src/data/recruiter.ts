@@ -25,7 +25,7 @@ export const proofPoints: readonly ProofPoint[] = [
     linkLabel: "Pipeline impact",
   },
   {
-    value: "Space Force & L3Harris",
+    value: "L3Harris & Purdue Data Mine",
     label: "Presented satellite cyberattack detection to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman & CrowdStrike.",
     href: "/experience/#data-mine-l3harris",
     linkLabel: "Research & poster",

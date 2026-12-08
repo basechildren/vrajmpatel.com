@@ -585,6 +585,15 @@
   color: var(--accent);
 }
 
+.project-feature-award {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
 .project-feature-summary {
   margin-top: 0.75rem;
   font-size: 0.9375rem;

@@ -51,6 +51,7 @@ const projects = defineCollection({
     setting: z.string().optional(),
     /** Short label shown beside organization marks on project cards. */
     settingLabel: z.string().optional(),
+    award: z.string().optional(),
     orgs: z.array(z.enum(['cu-boulder', 'princeton'])).optional(),
     status: z.string().optional(),
     overview: z.object({ problem: z.string(), built: z.string() }).optional(),

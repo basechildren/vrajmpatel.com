@@ -92,7 +92,6 @@ const { slug } = Astro.props;
     <figure class="preview-card preview-card--product">
       <div class="preview-chrome">
         <span class="preview-chrome-title">seemyrace.ecolocate.org</span>
-        <span class="preview-live"><span class="preview-live-dot" aria-hidden="true"></span>Live</span>
       </div>
       <a
         href="https://seemyrace.ecolocate.org/"
@@ -108,11 +107,11 @@ const { slug } = Astro.props;
         <Image
           src={seeMyRacePoster}
           alt="SeeMyRace live production web application homepage"
-          width={2880}
-          height={1800}
-          widths={[560, 1120, 1680]}
+          width={2560}
+          height={1600}
+          widths={[600, 1200, 1800]}
           quality={90}
-          sizes="(min-width: 960px) 560px, calc(100vw - 48px)"
+          sizes="(min-width: 960px) 600px, calc(100vw - 48px)"
           format="webp"
           loading="lazy"
           decoding="async"
@@ -149,22 +148,7 @@ const { slug } = Astro.props;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .preview-live {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.45rem;
-    font: 500 0.75rem/1 var(--font-mono);
-    color: var(--signal-ok);
-  }
 
-  .preview-live-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 999px;
-    background: var(--signal-ok);
-    box-shadow: 0 0 0 3px var(--signal-ok-soft);
-  }
 
   .preview-pill {
     flex-shrink: 0;
@@ -308,7 +292,7 @@ const { slug } = Astro.props;
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 19 / 10;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
   }

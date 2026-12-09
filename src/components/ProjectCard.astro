@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import ProjectPreviewCard from "./ProjectPreviewCard.astro";
 import { domainFilterGroup } from "../lib/projects";
 import BadgeMark from "./BadgeMark.astro";
+import { techIconPaths } from "../data/techIcons";
 
 interface Props {
   entry: CollectionEntry<"projects">;
@@ -22,6 +23,8 @@ const technologies = entry.data.tech?.slice(0, 5) ?? [];
 const isLive = Boolean(entry.data.link);
 const filterGroup = domainFilterGroup(entry.data.domain);
 const orgs = entry.data.orgs ?? [];
+// Demo: tech marks on the first flagship card only, for side-by-side review.
+const showTechIcons = entry.id === "operational-ticket-intelligence";
 ---
 
 {
@@ -75,7 +78,16 @@ const orgs = entry.data.orgs ?? [];
         )}
         {technologies.length > 0 && (
           <ul class="project-feature-stack" aria-label="Technologies">
-            {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
+            {technologies.map((tech) => (
+              <li class:list={["stack-chip", showTechIcons && techIconPaths[tech] && "stack-chip--icon"]}>
+                {showTechIcons && techIconPaths[tech] && (
+                  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="currentColor">
+                    <path d={techIconPaths[tech]} />
+                  </svg>
+                )}
+                {tech}
+              </li>
+            ))}
           </ul>
         )}
         <div class="project-action">

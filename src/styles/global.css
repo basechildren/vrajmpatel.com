@@ -632,6 +632,17 @@
   color: var(--copy);
 }
 
+.stack-chip--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stack-chip--icon svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
 .project-action {
   display: flex;
   flex-wrap: wrap;

@@ -11,6 +11,8 @@ interface Props {
   label?: string;
   heading?: string;
   description?: string;
+  /** True when the page passes a real diagram in the "diagram" slot. */
+  customDiagram?: boolean;
 }
 
 const {
@@ -20,7 +22,7 @@ const {
   heading = "How the parts work together",
   description = "Select any node in the topology to jump to its design rationale below.",
 } = Astro.props;
-const hasDiagram = Astro.slots.has("diagram");
+const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagram");
 ---
 
 <figure

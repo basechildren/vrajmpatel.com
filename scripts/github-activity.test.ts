@@ -109,8 +109,7 @@ test("refresh time keeps a deterministic UTC fallback before local enhancement",
 test("activity UI distinguishes a checked-in baseline from an account fallback", async () => {
   const component = await readFile("src/components/GitHubActivity.astro", "utf8");
 
-  assert.match(component, /Snapshot verified/);
-  assert.match(component, /data-activity-refresh-time/);
+  assert.doesNotMatch(component, /Snapshot verified/);
   assert.match(component, /data-activity-fallback/);
   assert.match(component, /data-activity-account-verified-time/);
   assert.doesNotMatch(component, /data-activity-sync-time/);

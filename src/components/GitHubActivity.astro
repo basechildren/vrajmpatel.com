@@ -20,7 +20,6 @@ const academic = accountFor(data, "academic");
 const fallbackAccount = data.accounts.find(
   ({ source }) => source === "verified-snapshot-fallback",
 );
-const usesCheckedInBaseline = data.source === "checked-in-baseline";
 const markers = monthMarkers(data.days);
 const weekCount = Math.ceil(data.days.length / 7);
 const calendarDateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -50,15 +49,6 @@ const cellStyle = (day: (typeof data.days)[number]) => {
   <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <p class="text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
       <span data-activity-total>{data.totalContributions}</span> public contributions across two accounts
-    </p>
-    <p
-      class="font-mono text-xs leading-5 text-slate-500 dark:text-slate-400"
-      data-activity-status
-    >
-      {usesCheckedInBaseline ? "Snapshot verified" : "Last refreshed"}{" "}
-      <time datetime={data.refreshedAt} data-activity-refresh-time>
-        {formattedRefreshTime(data.refreshedAt)}
-      </time>
     </p>
   </div>
   {

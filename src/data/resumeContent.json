@@ -135,11 +135,11 @@
       }
     },
     {
-      "id": "grpc",
-      "title": "REST and gRPC Benchmark",
-      "tech": "Python, Protobuf, GCP",
+      "id": "leadpulse",
+      "title": "LeadPulse: Event-Driven Inquiry Processing",
+      "tech": "Python, FastAPI, GCP (Cloud Run, Pub/Sub, Firestore), Terraform",
       "bullets": {
-        "benchmark": "Built and benchmarked REST and gRPC services on GCP VMs, comparing cross-region raw-image calls and persistent-connection reuse."
+        "system": "Built a Terraform-provisioned Cloud Run and Pub/Sub pipeline with a transactional outbox and lease-fenced workers; failure-injection tests confirmed exactly-once email, and 1 to 8 workers cut median latency 4.3×."
       }
     },
     {
@@ -249,9 +249,9 @@
           ]
         },
         {
-          "id": "grpc",
+          "id": "leadpulse",
           "bullets": [
-            "benchmark"
+            "system"
           ]
         }
       ],
@@ -399,9 +399,9 @@
           ]
         },
         {
-          "id": "grpc",
+          "id": "leadpulse",
           "bullets": [
-            "benchmark"
+            "system"
           ]
         },
         {

@@ -347,28 +347,142 @@
   color: var(--copy);
 }
 
-.credential-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.35rem;
-}
-
-.credential-pill {
-  display: inline-flex;
+/* Hero credentials: school mark, GPA figure, citizenship flag */
+.credential-list {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto auto;
+  justify-content: start;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper-2);
-  font: 500 0.75rem/1.35 var(--font-mono);
-  color: var(--copy);
+  gap: 0.75rem 1.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.credential-pill strong {
+.credential-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.credential-list li + li {
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--line);
+}
+
+.credential-list strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
-  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.credential-list small {
+  display: block;
+  margin-top: 0.2rem;
+  font: 400 0.8125rem/1.35 var(--font-mono);
+  color: var(--muted);
+}
+
+.credential-gpa strong {
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.credential-gpa small {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.credential-citizen span {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.credential-school-short {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .credential-list {
+    grid-template-columns: auto auto;
+    gap: 0;
+  }
+
+  .credential-list li + li {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .credential-list .credential-degree {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .credential-degree .badge-mark {
+    margin-top: 0.1rem;
+  }
+
+  .credential-list .credential-citizen {
+    align-self: stretch;
+    margin-left: 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .credential-school-long {
+    display: none;
+  }
+
+  .credential-school-short {
+    display: inline;
+  }
+}
+
+/* Small inline organization marks */
+.badge-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.badge-mark img {
+  height: auto;
+}
+
+.badge-mark--princeton {
+  padding: 0.2rem;
+  border-radius: 4px;
+  background: #e77500;
+}
+
+.badge-mark-dark {
+  display: none;
+}
+
+.dark .badge-mark-light {
+  display: none;
+}
+
+.dark .badge-mark-dark {
+  display: block;
+}
+
+.badge-flag {
+  flex-shrink: 0;
+  border-radius: 2px;
+  color: var(--muted);
 }
 
 /* Flagship project showcase grid (ALL 3 cards show full value at every width) */
@@ -406,11 +520,14 @@
 }
 
 .project-feature-top {
+  grid-column: 1 / -1;
+  margin-bottom: -0.65rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.4rem 0.5rem;
+  min-height: 1.75rem;
 }
 
 .project-status-badge {
@@ -431,12 +548,28 @@
   color: var(--signal-ok);
 }
 
+.project-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--copy);
+}
+
+.project-setting-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 .project-feature-title {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.55rem;
 }
 
 .project-feature-title a {
@@ -452,16 +585,13 @@
   color: var(--accent);
 }
 
-.project-arrow {
-  color: var(--muted);
-  font-size: 1.25rem;
-  line-height: 1.2;
-  transition: transform 180ms var(--ease-out), color 180ms var(--ease-out);
-}
-
-.project-feature:hover .project-arrow {
-  transform: translate(2px, -2px);
-  color: var(--accent);
+.project-feature-award {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
 }
 
 .project-feature-summary {
@@ -502,26 +632,19 @@
   color: var(--copy);
 }
 
-.project-feature-proof {
-  margin-top: 1rem;
-  padding: 0.65rem 0.85rem;
-  border-left: 2px solid var(--accent);
-  background: var(--paper-2);
-  border-radius: 0 6px 6px 0;
+.stack-chip--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
-.project-feature-proof strong {
-  display: block;
-  font: 500 0.875rem/1.4 var(--font-mono);
-  color: var(--ink);
+.stack-chip--icon svg {
+  flex-shrink: 0;
+  color: var(--brand, currentColor);
 }
 
-.project-feature-proof span {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: var(--copy);
+.dark .stack-chip--icon svg {
+  color: var(--brand-dark, var(--brand, currentColor));
 }
 
 .project-action {
@@ -822,7 +945,9 @@
   color: var(--ink);
 }
 
-.case-body p + p {
+.case-body p + p,
+.case-body ul + p,
+.case-body table + p {
   margin-top: 1rem;
 }
 
@@ -870,6 +995,36 @@
   align-items: center;
   color: var(--ink);
   font-weight: 500;
+}
+
+.case-body table {
+  width: 100%;
+  max-width: 40rem;
+  margin-block: 1.25rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-body th,
+.case-body td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.case-body th:first-child,
+.case-body td:first-child {
+  text-align: left;
+}
+
+.case-body th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* GitHub activity calendar */
@@ -993,9 +1148,9 @@
 @media (min-width: 960px) {
   .project-feature {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-    gap: 1.75rem;
+    gap: 1.25rem 1.75rem;
     padding: 1.5rem;
-    align-items: center;
+    align-items: stretch;
   }
   .proof-grid--four {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1016,8 +1171,7 @@
     transition-duration: 0.01ms !important;
   }
 
-  .button-primary:hover,
-  .project-feature:hover .project-arrow {
+  .button-primary:hover {
     transform: none;
   }
 }

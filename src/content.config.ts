@@ -24,13 +24,14 @@ const experience = defineCollection({
 
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     domain: z.enum([
       'Data Engineering',
       'Machine Learning',
       'Software Engineering',
       'Systems Infrastructure',
+      'Distributed Systems',
       'Research',
     ]),
     visibility: z.enum(['public', 'archived']),
@@ -49,12 +50,25 @@ const projects = defineCollection({
     summary: z.string().optional(),
     contribution: z.string().optional(),
     setting: z.string().optional(),
+    /** Short label shown beside organization marks on project cards. */
+    settingLabel: z.string().optional(),
+    award: z.string().optional(),
+    /** Code projects with a written breakdown get their own detail page. */
+    breakdown: z.boolean().optional(),
+    orgs: z.array(z.enum(['cu-boulder', 'princeton'])).optional(),
     status: z.string().optional(),
     overview: z.object({ problem: z.string(), built: z.string() }).optional(),
     systemPathLabel: z.string().optional(),
     systemPathHeading: z.string().optional(),
     systemPathDescription: z.string().optional(),
     topology: z.enum(['ticket-ops', 'parliamentary', 'seemyrace', 'linear']).optional(),
+    /** A real system diagram, shown in place of the generated topology. */
+    architectureImage: image().optional(),
+    architectureAlt: z.string().optional(),
+    /** One product screenshot with a short caption. */
+    screenshot: z
+      .object({ src: image(), alt: z.string(), caption: z.string().optional() })
+      .optional(),
     proof: z
       .array(
         z.object({

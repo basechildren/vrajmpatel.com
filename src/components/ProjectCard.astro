@@ -2,6 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import ProjectPreviewCard from "./ProjectPreviewCard.astro";
 import { domainFilterGroup } from "../lib/projects";
+import BadgeMark from "./BadgeMark.astro";
+import TechChip from "./TechChip.astro";
 
 interface Props {
   entry: CollectionEntry<"projects">;
@@ -18,9 +20,9 @@ const {
 } = Astro.props;
 const Heading = headingLevel;
 const technologies = entry.data.tech?.slice(0, 5) ?? [];
-const primaryProof = entry.data.proof?.[0];
 const isLive = Boolean(entry.data.link);
 const filterGroup = domainFilterGroup(entry.data.domain);
+const orgs = entry.data.orgs ?? [];
 ---
 
 {
@@ -30,21 +32,25 @@ const filterGroup = domainFilterGroup(entry.data.domain);
       data-reveal
       data-filter-group={filterGroup}
     >
-      <div class="project-feature-copy">
-        <div class="project-feature-top">
-          <p class="eyebrow">{entry.data.domain}</p>
-          {
-            isLive ? (
-              <span class="project-status-badge project-status-badge--live">
-                Live production
+      <div class="project-feature-top">
+        <p class="eyebrow">{entry.data.domain}</p>
+        {
+          orgs.length > 0 && entry.data.settingLabel ? (
+            <span class="project-setting">
+              <span class="project-setting-marks">
+                {orgs.map((org) => <BadgeMark org={org} size={18} />)}
               </span>
-            ) : (
-              entry.data.setting && (
-                <span class="project-status-badge">{entry.data.setting}</span>
-              )
-            )
-          }
-        </div>
+              <span aria-hidden="true">{entry.data.settingLabel}</span>
+              <span class="sr-only">{entry.data.setting}</span>
+            </span>
+          ) : isLive ? (
+            <span class="project-status-badge project-status-badge--live">Live production</span>
+          ) : (
+            entry.data.setting && <span class="project-status-badge">{entry.data.setting}</span>
+          )
+        }
+      </div>
+      <div class="project-feature-copy">
         <div class="project-feature-title">
           <Heading style={`view-transition-name: title-${entry.id}`}>
             <a
@@ -57,8 +63,8 @@ const filterGroup = domainFilterGroup(entry.data.domain);
               {entry.data.title}
             </a>
           </Heading>
-          <span class="project-arrow" aria-hidden="true">↗</span>
         </div>
+        {entry.data.award && <p class="project-feature-award">{entry.data.award}</p>}
         {entry.data.summary && (
           <p class="project-feature-summary">{entry.data.summary}</p>
         )}
@@ -70,14 +76,8 @@ const filterGroup = domainFilterGroup(entry.data.domain);
         )}
         {technologies.length > 0 && (
           <ul class="project-feature-stack" aria-label="Technologies">
-            {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
+            {technologies.map((tech) => <TechChip tech={tech} />)}
           </ul>
-        )}
-        {primaryProof && (
-          <p class="project-feature-proof">
-            <strong>{primaryProof.value}</strong>
-            <span>{primaryProof.label}</span>
-          </p>
         )}
         <div class="project-action">
           <a
@@ -92,22 +92,6 @@ const filterGroup = domainFilterGroup(entry.data.domain);
             <span class="sr-only"> — {entry.data.title}</span>
             <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
           </a>
-          {entry.data.link && (
-            <a
-              href={entry.data.link}
-              class="text-link"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-ph-event="outbound_link_clicked"
-              data-ph-resource="project_site"
-              data-ph-project={entry.id}
-              data-ph-placement={placement}
-            >
-              <span class="link-label">Visit live product</span>
-              <span class="sr-only"> — {entry.data.title} (opens in a new tab)</span>
-              <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
-            </a>
-          )}
         </div>
       </div>
 
@@ -122,10 +106,24 @@ const filterGroup = domainFilterGroup(entry.data.domain);
       {entry.data.summary && <p class="code-card-summary">{entry.data.summary}</p>}
       {technologies.length > 0 && (
         <ul class="project-feature-stack" aria-label="Technologies">
-          {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
+          {technologies.map((tech) => <TechChip tech={tech} />)}
         </ul>
       )}
       <div class="code-card-footer">
+        {entry.data.breakdown && (
+          <a
+            href={`/projects/${entry.id}/`}
+            class="text-link"
+            data-astro-prefetch
+            data-ph-event="project_opened"
+            data-ph-project={entry.id}
+            data-ph-placement="code_shelf"
+          >
+            <span class="link-label">Read breakdown</span>
+            <span class="sr-only"> — {entry.data.title}</span>
+            <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+          </a>
+        )}
         {entry.data.github && (
           <a
             href={entry.data.github}

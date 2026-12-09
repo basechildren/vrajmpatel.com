@@ -11,7 +11,10 @@ privateRepo: true
 link: 'https://seemyrace.ecolocate.org/'
 summary: "Multimodal marathon photo search matching athletes by bib number or selfie, backed by authenticated match verification and GPX course creation."
 contribution: "Owned authenticated athlete confirm/deny review, GPX-validated race creation, admin & upload/search workflows (32 commits · 7 merged PRs across 24 paths), and bib OCR/SWT evaluation."
-setting: "CU Boulder capstone · now a live commercial service"
+setting: "CU Boulder CS Senior Capstone · now a live commercial service"
+settingLabel: 'CS Senior Capstone → Commercial Service'
+orgs: ['cu-boulder']
+award: '1st of 32 teams at the 2025 CU Boulder CS Capstone Expo, ahead of NASA/JPL, Northrop Grumman & Boeing-sponsored teams'
 status: 'Live production service · Private repository'
 systemPathLabel: 'Multimodal retrieval architecture'
 systemPathHeading: 'Parallel bib OCR and face-vector search converging in athlete review'
@@ -60,5 +63,7 @@ overview:
 - **Model licensing awareness:** While [InsightFace source code](https://github.com/deepinsight/insightface) is MIT-licensed, its pretrained [buffalo_l weights](https://github.com/deepinsight/insightface/tree/master/model_zoo) carry non-commercial research restrictions—tracked explicitly as part of production compliance.
 
 ## Scope and measurement
+
+SeeMyRace (team CS24) took **1st place out of 32 undergraduate teams** at the CU Boulder Engineering Projects Expo 2025 Computer Science capstone competition, ahead of teams sponsored by NASA/JPL, Northrop Grumman, and Boeing ([mentor's announcement](https://www.linkedin.com/pulse/griffmonsters-see-my-race-ecolocate-take-1st-3rd-cu-griff-ph-d--zzu8c/), [Expo 2025 program](https://www.colorado.edu/engineering/media/15105)).
 
 Following the capstone, SeeMyRace continued as a live commercial service at [seemyrace.ecolocate.org](https://seemyrace.ecolocate.org/). My verified ownership spans athlete verification, GPX race creation, admin and upload/search workflows, and early OCR/SWT evaluation; teammates led subsequent YOLOv8, PaddleOCR, and 512-d ArcFace upgrades. Capstone team measurements on the earlier 128-d pipeline showed `<50 ms` pgvector face search, `<100 ms` UI latency during async bulk uploads, and `~30%` higher recall on hard images (informal capstone benchmarks rather than a repo-committed controlled study). The repository remains private.

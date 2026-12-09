@@ -145,13 +145,8 @@ try {
   await visit(page, "/projects/operational-ticket-intelligence/");
   await page.locator('[data-ticket-action="approve"]').click();
   check(
-    "TicketOps approve logs decision while keeping read-only gate blocked",
-    (await page.locator("[data-detail-gate]").textContent())?.includes("Blocked") ?? false,
-  );
-  await page.locator('[data-preview-tab="benchmarks"]').click();
-  check(
-    "TicketOps benchmark tab displays BERT vs XGBoost chart",
-    await page.locator('[data-preview-panel="benchmarks"]').isVisible(),
+    "TicketOps approve records the decision while the write stays held by read-only mode",
+    (await page.locator("[data-detail-gate]").textContent())?.includes("read-only") ?? false,
   );
 
   // Parliamentary pipeline preview

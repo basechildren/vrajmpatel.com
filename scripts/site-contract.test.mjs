@@ -55,7 +55,7 @@ test("projects page separates flagship case studies from inspectable open-source
   assert.match(projects, /https:\/\/seemyrace\.ecolocate\.org\//);
 });
 
-test("about leads with professional narrative before public GitHub activity", async () => {
+test("about opens with public GitHub activity, then the professional background", async () => {
   const about = await readPage("about");
   const main = about.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main, "About page content was not generated");
@@ -65,8 +65,8 @@ test("about leads with professional narrative before public GitHub activity", as
   assert.ok(backgroundIndex > -1, "Background heading was not generated");
   assert.ok(githubIndex > -1, "GitHub activity heading was not generated");
   assert.ok(
-    backgroundIndex < githubIndex,
-    "Professional background should precede the public GitHub activity graph",
+    githubIndex < backgroundIndex,
+    "Public GitHub activity should sit at the top of About, before the professional background",
   );
   assert.match(about, /public contributions across two accounts/);
   assert.match(about, /data-account-total="personal">[1-9][0-9]*/);

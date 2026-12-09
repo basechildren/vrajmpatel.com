@@ -1,20 +1,22 @@
 ---
 import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
 import ContactBlock from "../../components/ContactBlock.astro";
 import CaseNavigation from "../../components/CaseNavigation.astro";
 import ProofGrid from "../../components/ProofGrid.astro";
 import SystemPath from "../../components/SystemPath.astro";
+import TechChip from "../../components/TechChip.astro";
 import TicketOpsPreview from "../../components/TicketOpsPreview.astro";
 import PipelineWorkbenchPreview from "../../components/PipelineWorkbenchPreview.astro";
 import SeeMyRacePreview from "../../components/SeeMyRacePreview.astro";
 import { selectedEngineering } from "../../data/recruiter";
-import { isCaseStudy, isPublicProject, sortProjects } from "../../lib/projects";
+import { hasDetailPage, isCaseStudy, isPublicProject, sortProjects } from "../../lib/projects";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
   const projects = (await getCollection("projects"))
     .filter(isPublicProject)
-    .filter(isCaseStudy);
+    .filter(hasDetailPage);
   return projects.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
@@ -44,6 +46,7 @@ const sections = [
   ...(entry.data.overview ? [{ id: "overview", label: "Problem" }] : []),
   ...(hasInteractivePreview ? [{ id: "walkthrough", label: "Interactive preview" }] : []),
   ...(entry.data.proof?.length ? [{ id: "results", label: "Results" }] : []),
+  ...(entry.data.screenshot ? [{ id: "product", label: "Product" }] : []),
   ...(entry.data.systemPath?.length ? [{ id: "architecture", label: "Architecture" }] : []),
   { id: "evidence", label: "Details & scope" },
 ];
@@ -138,12 +141,13 @@ const hasHeaderResources = Boolean(
       <div class="case-context">
         {entry.data.status && <p class="case-status">{entry.data.status}</p>}
         {entry.data.setting && <p>{entry.data.setting}</p>}
+        {entry.data.award && <p>{entry.data.award}</p>}
       </div>
 
       <dl class="case-specification surface-card" aria-label="Engineering summary">
         {
           entry.data.contribution && (
-            <div>
+            <div class:list={[!engineering && "case-spec-wide"]}>
               <dt>My ownership</dt>
               <dd>{entry.data.contribution}</dd>
             </div>
@@ -174,7 +178,7 @@ const hasHeaderResources = Boolean(
               <dd>
                 <ul class="project-feature-stack">
                   {entry.data.tech.map((item) => (
-                    <li class="stack-chip">{item}</li>
+                    <TechChip tech={item} />
                   ))}
                 </ul>
               </dd>
@@ -226,6 +230,37 @@ const hasHeaderResources = Boolean(
         }
 
         {
+          entry.data.screenshot && (
+            <section
+              id="product"
+              class="page-section"
+              aria-labelledby="product-heading"
+              data-track-section="case_product"
+            >
+              <p class="eyebrow">Product</p>
+              <h2 id="product-heading" class="section-title">
+                What the property manager sees
+              </h2>
+              <figure class="case-shot">
+                <div class="case-shot-frame surface-card">
+                  <Image
+                    src={entry.data.screenshot.src}
+                    alt={entry.data.screenshot.alt}
+                    widths={[800, 1600, 2400]}
+                    sizes="(min-width: 1024px) 832px, calc(100vw - 48px)"
+                    quality={85}
+                    loading="lazy"
+                  />
+                </div>
+                {entry.data.screenshot.caption && (
+                  <figcaption class="muted-copy">{entry.data.screenshot.caption}</figcaption>
+                )}
+              </figure>
+            </section>
+          )
+        }
+
+        {
           entry.data.systemPath && entry.data.systemPath.length > 0 && (
             <SystemPath
               steps={entry.data.systemPath}
@@ -233,7 +268,28 @@ const hasHeaderResources = Boolean(
               label={entry.data.systemPathLabel}
               heading={entry.data.systemPathHeading}
               description={entry.data.systemPathDescription}
-            />
+              customDiagram={Boolean(entry.data.architectureImage)}
+            >
+              {entry.data.architectureImage && (
+                <a
+                  slot="diagram"
+                  href={entry.data.architectureImage.src}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Open the full-size system diagram (opens in a new tab)"
+                >
+                  {/* Served as-is (lossless, full resolution): re-encoding blurs the small diagram text. */}
+                  <img
+                    src={entry.data.architectureImage.src}
+                    width={entry.data.architectureImage.width}
+                    height={entry.data.architectureImage.height}
+                    alt={entry.data.architectureAlt ?? `${entry.data.title} system diagram`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
+            </SystemPath>
           )
         }
 
@@ -335,6 +391,9 @@ const hasHeaderResources = Boolean(
     font-size: 0.9rem;
     line-height: 1.65;
   }
+  .case-specification > .case-spec-wide {
+    grid-column: 1 / -1;
+  }
   .case-specification > .case-stack {
     grid-column: 1 / -1;
     border-left: 0;
@@ -354,6 +413,22 @@ const hasHeaderResources = Boolean(
   }
   .case-content :global(.case-overview) {
     padding-top: 2rem;
+  }
+  .case-shot {
+    margin-top: 1.5rem;
+  }
+  .case-shot-frame {
+    overflow: hidden;
+    padding: 0;
+  }
+  .case-shot-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .case-shot figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
   }
   .next-case {
     margin-top: 2.5rem;

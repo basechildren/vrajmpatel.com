@@ -11,6 +11,8 @@ interface Props {
   label?: string;
   heading?: string;
   description?: string;
+  /** True when the page passes a real diagram in the "diagram" slot. */
+  customDiagram?: boolean;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   heading = "How the parts work together",
   description = "Select any node in the topology to jump to its design rationale below.",
 } = Astro.props;
+const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagram");
 ---
 
 <figure
@@ -34,10 +37,12 @@ const {
     <p class="muted-copy">{description}</p>
   </figcaption>
 
-  <div class="architecture-frame surface-card">
+  <div class:list={["architecture-frame surface-card", hasDiagram && "architecture-frame--image"]}>
     <div class="architecture-scroll" role="region" aria-label="System topology diagram">
       {
-        topology === "ticket-ops" ? (
+        hasDiagram ? (
+          <slot name="diagram" />
+        ) : topology === "ticket-ops" ? (
           <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
             <title id="architecture-diagram-title">Operational Ticket Intelligence layered topology: Source reconciliation feeds Durable PostgreSQL state, which branches to Advisory ML and Operator Analytics before converging at Fail-closed delivery controls.</title>
             <defs>
@@ -222,6 +227,16 @@ const {
     padding: 0.75rem;
     background: var(--paper-2);
     overflow: hidden;
+  }
+  .architecture-frame--image {
+    padding: 0;
+    background: #fff;
+  }
+  .architecture-frame--image :global(img) {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
   }
   .architecture-scroll {
     overflow-x: auto;

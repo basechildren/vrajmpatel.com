@@ -10,6 +10,6 @@ context: 'Speech and translation evaluation · CU Boulder appointment'
 relatedProject: "building-indian-parliamentary-datasets"
 ---
 
-- Benchmarked **six Hindi speech-to-text engines** (Amazon Transcribe, Google Speech-to-Text, Azure Speech, Deepgram Nova-2, NeuralSpace, and Whisper) on political rally audio using Word Error Rate (WER) scoring.
-- Compared Google Cloud Translation, Amazon Translate, and Azure Translator and evaluated vocabulary adaptation strategies for Indian political names and domain terminology.
-- Recommended **Amazon Transcribe** with custom language modeling, which directly powered the subsequent 200+ hour IBS production speech pipeline.
+- Benchmarked **six Hindi speech-to-text engines** (Amazon Transcribe, Google, Azure, Deepgram Nova-2, NeuralSpace, Whisper) on political rally audio by Word Error Rate.
+- Compared Google, Amazon, and Azure translation and tested vocabulary adaptation for Indian political names.
+- Recommended **Amazon Transcribe** with a custom language model, which became the 200+ hour IBS production pipeline.

@@ -1,0 +1,44 @@
+---
+/**
+ * Small inline organization mark (CU interlock or Princeton shield).
+ * Files are cropped from the vendored official lockups; see public/logos/SOURCES.md.
+ */
+interface Props {
+  org: "cu-boulder" | "princeton";
+  size?: number;
+}
+
+const { org, size = 18 } = Astro.props;
+
+const marks = {
+  "cu-boulder": {
+    light: "/logos/official/cu-mark-black.svg",
+    dark: "/logos/official/cu-mark-white.svg",
+    ratio: 82.5 / 79.63,
+  },
+  princeton: {
+    light: "/logos/official/princeton-shield-white.svg",
+    dark: undefined,
+    ratio: 410 / 500,
+  },
+} as const;
+
+const mark = marks[org];
+const width = Math.round(size * mark.ratio);
+---
+
+<span class:list={["badge-mark", `badge-mark--${org}`]} aria-hidden="true">
+  <img
+    src={mark.light}
+    alt=""
+    width={width}
+    height={size}
+    decoding="async"
+    class:list={[mark.dark && "badge-mark-light"]}
+  />
+  {
+    mark.dark && (
+      <img src={mark.dark} alt="" width={width} height={size} decoding="async" class="badge-mark-dark" />
+    )
+  }
+</span>

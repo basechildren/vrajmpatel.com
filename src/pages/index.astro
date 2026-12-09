@@ -6,6 +6,8 @@ import ExperienceItem from "../components/ExperienceItem.astro";
 import ProofGrid from "../components/ProofGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ContactBlock from "../components/ContactBlock.astro";
+import BadgeMark from "../components/BadgeMark.astro";
+import FlagIcon from "../components/FlagIcon.astro";
 import { profile } from "../data/profile";
 import { proofPoints } from "../data/recruiter";
 import {
@@ -58,40 +60,33 @@ const allExperience = (await getCollection("experience"))
       </div>
 
       <h1 id="intro-heading" class="home-headline">
-        I engineer production <em class="display-accent">data pipelines,</em> backend
-        services, and applied ML systems.
+        Software engineer making complex <em class="display-accent">AI and data systems</em>{" "}
+        simple, reliable, and human-reviewed.
       </h1>
 
       <p class="home-lede">
-        Connecting Python, TypeScript, SQL, and cloud infrastructure to build
-        reliable internal platforms, restartable research pipelines, and
-        human-reviewed ML workflows.
+        Python, TypeScript, PostgreSQL, PyTorch, AWS, and OpenShift.
       </p>
 
-      <div class="credential-strip" aria-label="Key credentials">
-        <span class="credential-pill"><strong>{profile.education}</strong> ({profile.graduation})</span>
-        <span class="credential-pill"><strong>3.84</strong> Technical GPA · B.S. CS</span>
-        <span class="credential-pill"><strong>{profile.citizenship}</strong></span>
-      </div>
-
-      <nav class="action-row" aria-label="Explore portfolio">
-        <a href="#selected-work" class="button-primary">
-          Explore flagship systems <span aria-hidden="true">↓</span>
-        </a>
-        <a href="/resume/" class="button-secondary" data-astro-prefetch>
-          Choose a resume
-        </a>
-        <a
-          href="/brief/"
-          class="text-link"
-          data-astro-prefetch
-          data-ph-event="recruiter_brief_opened"
-          data-ph-placement="hero"
-        >
-          <span class="link-label">60-second recruiter brief</span>
-          <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
-        </a>
-      </nav>
+      <ul class="credential-list" aria-label="Key credentials">
+        <li class="credential-degree">
+          <BadgeMark org="cu-boulder" size={40} />
+          <span>
+            <strong>{profile.education}</strong>
+            <small>
+              <span class="credential-school-long">{profile.employer.parent}</span><span class="credential-school-short">CU Boulder</span>{" · "}{profile.graduation}
+            </small>
+          </span>
+        </li>
+        <li class="credential-gpa">
+          <strong>3.84</strong>
+          <small>Technical GPA<br />B.S. CS</small>
+        </li>
+        <li class="credential-citizen">
+          <FlagIcon size={22} />
+          <span>{profile.citizenship}</span>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -136,7 +131,7 @@ const allExperience = (await getCollection("experience"))
     <div data-reveal>
       <p class="eyebrow">02 / Engineering impact</p>
       <h2 id="proof-heading" class="section-title">
-        Measured outcomes across ML, systems, and aerospace
+        Measured outcomes in machine learning, systems, cloud, and security
       </h2>
     </div>
     <ProofGrid items={proofPoints} columns={4} class="mt-6" />

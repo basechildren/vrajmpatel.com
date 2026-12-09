@@ -1,14 +1,13 @@
 /*
  * "Fully in view" trigger shared by the figure engine and the preview cards.
  *
- * An element counts as in view when it is (almost) entirely visible below any sticky or
- * fixed header, or, if it is taller than the screen, when it fills the screen. The
- * callback fires once the element has stayed in view for a short settle time, so a fast
- * scroll past, a page load with the element half visible, or a jump to an anchor that is
- * still smooth-scrolling never starts an animation early.
+ * An element counts as in view when about 80% of it is visible below any
+ * sticky or fixed header, or, if it is taller than the screen, when it covers about 80%
+ * of the screen. The callback fires after a brief settle, so a fast scroll past
+ * or a page that loads with the element barely showing does not start an animation.
  */
-const SETTLE_MS = 260;
-const COVER = 0.94;
+const SETTLE_MS = 90;
+const COVER = 0.8;
 
 let insetCandidates: HTMLElement[] | null = null;
 

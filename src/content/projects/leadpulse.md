@@ -24,7 +24,7 @@ screenshot:
   caption: 'One email, four questions. Three are answered from the lease with page and section citations. The rent question is held for the manager, who can answer it and save the answer to the property details.'
 systemPathLabel: 'System design'
 systemPathHeading: 'Two failure boundaries between a renter and their reply'
-systemPathDescription: 'Pub/Sub can redeliver and any instance can stop mid-request, so intake and sending are each guarded. Select the diagram to open it full size.'
+systemPathDescription: 'Pub/Sub can redeliver and any instance can stop mid-request, so intake and sending are each guarded.'
 proof:
   - value: 'Exactly-once email'
     label: '19 failure-injection tests (dropped publish, worker crash mid-send, Redis outage). Ten duplicate submits still send one email.'

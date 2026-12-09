@@ -277,13 +277,14 @@ const hasHeaderResources = Boolean(
                   rel="noopener"
                   aria-label="Open the full-size system diagram (opens in a new tab)"
                 >
-                  <Image
-                    src={entry.data.architectureImage}
+                  {/* Served as-is (lossless, full resolution): re-encoding blurs the small diagram text. */}
+                  <img
+                    src={entry.data.architectureImage.src}
+                    width={entry.data.architectureImage.width}
+                    height={entry.data.architectureImage.height}
                     alt={entry.data.architectureAlt ?? `${entry.data.title} system diagram`}
-                    widths={[832, 1664, 2160]}
-                    sizes="(min-width: 1024px) 832px, 640px"
-                    quality={92}
                     loading="lazy"
+                    decoding="async"
                   />
                 </a>
               )}

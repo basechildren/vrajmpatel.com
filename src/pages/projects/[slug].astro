@@ -4,6 +4,7 @@ import ContactBlock from "../../components/ContactBlock.astro";
 import CaseNavigation from "../../components/CaseNavigation.astro";
 import ProofGrid from "../../components/ProofGrid.astro";
 import SystemPath from "../../components/SystemPath.astro";
+import TechChip from "../../components/TechChip.astro";
 import TicketOpsPreview from "../../components/TicketOpsPreview.astro";
 import PipelineWorkbenchPreview from "../../components/PipelineWorkbenchPreview.astro";
 import SeeMyRacePreview from "../../components/SeeMyRacePreview.astro";
@@ -175,7 +176,7 @@ const hasHeaderResources = Boolean(
               <dd>
                 <ul class="project-feature-stack">
                   {entry.data.tech.map((item) => (
-                    <li class="stack-chip">{item}</li>
+                    <TechChip tech={item} />
                   ))}
                 </ul>
               </dd>

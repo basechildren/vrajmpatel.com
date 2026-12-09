@@ -1,0 +1,31 @@
+---
+import { techIcons } from "../data/techIcons";
+
+interface Props {
+  tech: string;
+}
+
+const { tech } = Astro.props;
+const icon = techIcons[tech];
+const ICON_SIZE = 16;
+const [, , w, h] = icon ? icon.viewBox.split(" ").map(Number) : [0, 0, 1, 1];
+---
+
+<li class:list={["stack-chip", icon && "stack-chip--icon"]}>
+  {
+    icon && (
+      <svg
+        viewBox={icon.viewBox}
+        width={Math.round((ICON_SIZE * w) / h)}
+        height={ICON_SIZE}
+        aria-hidden="true"
+        style={`--brand:${icon.light};--brand-dark:${icon.dark}`}
+      >
+        {icon.paths.map((path) => (
+          <path d={path.d} fill={path.fill ?? "currentColor"} />
+        ))}
+      </svg>
+    )
+  }
+  {tech}
+</li>

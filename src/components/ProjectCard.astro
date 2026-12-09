@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import ProjectPreviewCard from "./ProjectPreviewCard.astro";
 import { domainFilterGroup } from "../lib/projects";
 import BadgeMark from "./BadgeMark.astro";
-import { techIcons } from "../data/techIcons";
+import TechChip from "./TechChip.astro";
 
 interface Props {
   entry: CollectionEntry<"projects">;
@@ -23,9 +23,6 @@ const technologies = entry.data.tech?.slice(0, 5) ?? [];
 const isLive = Boolean(entry.data.link);
 const filterGroup = domainFilterGroup(entry.data.domain);
 const orgs = entry.data.orgs ?? [];
-// Brand marks on the flagship cards' stack chips.
-const showTechIcons = variant === "feature";
-const ICON_SIZE = 16;
 ---
 
 {
@@ -79,28 +76,7 @@ const ICON_SIZE = 16;
         )}
         {technologies.length > 0 && (
           <ul class="project-feature-stack" aria-label="Technologies">
-            {technologies.map((tech) => (
-              <li class:list={["stack-chip", showTechIcons && techIcons[tech] && "stack-chip--icon"]}>
-                {showTechIcons && techIcons[tech] && (() => {
-                  const icon = techIcons[tech];
-                  const [, , w, h] = icon.viewBox.split(" ").map(Number);
-                  return (
-                    <svg
-                      viewBox={icon.viewBox}
-                      width={Math.round((ICON_SIZE * w) / h)}
-                      height={ICON_SIZE}
-                      aria-hidden="true"
-                      style={`--brand:${icon.light};--brand-dark:${icon.dark}`}
-                    >
-                      {icon.paths.map((path) => (
-                        <path d={path.d} fill={path.fill ?? "currentColor"} />
-                      ))}
-                    </svg>
-                  );
-                })()}
-                {tech}
-              </li>
-            ))}
+            {technologies.map((tech) => <TechChip tech={tech} />)}
           </ul>
         )}
         <div class="project-action">
@@ -130,7 +106,7 @@ const ICON_SIZE = 16;
       {entry.data.summary && <p class="code-card-summary">{entry.data.summary}</p>}
       {technologies.length > 0 && (
         <ul class="project-feature-stack" aria-label="Technologies">
-          {technologies.map((tech) => <li class="stack-chip">{tech}</li>)}
+          {technologies.map((tech) => <TechChip tech={tech} />)}
         </ul>
       )}
       <div class="code-card-footer">

@@ -1,3 +1,5 @@
+import { whenFullyInView } from "./in-view";
+
 /*
  * Play-once entrance for the project preview cards.
  *
@@ -31,27 +33,25 @@ function play(card: HTMLElement) {
 const cards = [...document.querySelectorAll<HTMLElement>("[data-preview-motion]")];
 
 if (!reducedMotion.matches && "IntersectionObserver" in window && cards.length) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-          observer.unobserve(entry.target);
-          play(entry.target as HTMLElement);
-        }
-      });
-    },
-    { threshold: [0, 0.6] },
-  );
+  const stops = new Map<HTMLElement, () => void>();
+  const stop = (card: HTMLElement) => {
+    stops.get(card)?.();
+    stops.delete(card);
+  };
 
   cards.forEach((card) => {
-    // A card already on screen at load plays from the start state rather than jumping to it.
     card.dataset.previewMotion = "pending";
-    observer.observe(card);
+    // Play only once the whole card is on screen and scrolling has settled.
+    const cancel = whenFullyInView(card, () => {
+      stop(card);
+      play(card);
+    });
+    if (cancel) stops.set(card, cancel);
   });
 
   const finishAll = () =>
     cards.forEach((card) => {
-      observer.unobserve(card);
+      stop(card);
       settle(card);
     });
   reducedMotion.addEventListener("change", () => reducedMotion.matches && finishAll());
@@ -59,10 +59,8 @@ if (!reducedMotion.matches && "IntersectionObserver" in window && cards.length) 
   document.addEventListener("focusin", (event) => {
     const card = (event.target as Element | null)?.closest?.<HTMLElement>("[data-preview-motion]");
     if (card) {
-      observer.unobserve(card);
+      stop(card);
       settle(card);
     }
   });
 }
-
-export {};

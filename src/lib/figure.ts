@@ -1,3 +1,5 @@
+import { whenFullyInView } from "./in-view";
+
 /*
  * Architecture figure engine.
  *
@@ -462,22 +464,17 @@ function mount(root: HTMLElement) {
   caption(0);
   sync();
 
-  new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        // 30% of the figure, or half the screen for figures taller than the viewport.
-        const enough =
-          entry.intersectionRatio >= 0.3 || entry.intersectionRect.height >= window.innerHeight * 0.5;
-        if (entry.isIntersecting && enough) {
-          if (state === "idle") play(0);
-          else if (state === "paused" && !userPaused) play();
-        } else if (!entry.isIntersecting && state === "playing") {
-          pause();
-        }
-      });
-    },
-    { threshold: [0, 0.1, 0.2, 0.3, 0.5] },
-  ).observe(root);
+  // Start only once the whole card is on screen (below the sticky header) and settled.
+  whenFullyInView(root, () => {
+    if (state === "idle") play(0);
+    else if (state === "paused" && !userPaused) play();
+  });
+  // Pause as soon as it leaves the screen entirely; it resumes when fully back in view.
+  new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting && state === "playing") pause();
+    });
+  }).observe(root);
 }
 
 /** Hovering or focusing a step highlights its node in every stage. */
@@ -500,4 +497,3 @@ document.querySelectorAll<HTMLElement>("[data-figure]").forEach((root) => {
   linkSteps(root);
 });
 
-export {};

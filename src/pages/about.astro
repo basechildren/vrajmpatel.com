@@ -44,6 +44,25 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </figure>
   </header>
 
+  <section
+    class="page-section"
+    aria-labelledby="github-activity-heading"
+    data-track-section="github_activity"
+  >
+    <div class="max-w-3xl">
+      <p class="eyebrow">Public repositories</p>
+      <h2 id="github-activity-heading" class="section-title">
+        Public GitHub activity
+      </h2>
+      <p class="muted-copy">
+        Most of my day-to-day engineering work lives in private institutional
+        repositories (CU Boulder IBS and Princeton). This calendar tracks public
+        personal and academic contributions synced four times daily.
+      </p>
+    </div>
+    <GitHubActivity />
+  </section>
+
   <div class="about-grid">
     <aside class="about-sidebar">
       <dl class="about-facts">
@@ -156,24 +175,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
   </div>
 
-  <section
-    class="page-section"
-    aria-labelledby="github-activity-heading"
-    data-track-section="github_activity"
-  >
-    <div class="max-w-3xl">
-      <p class="eyebrow">Public repositories</p>
-      <h2 id="github-activity-heading" class="section-title">
-        Public GitHub activity
-      </h2>
-      <p class="muted-copy">
-        Most of my day-to-day engineering work lives in private institutional
-        repositories (CU Boulder IBS and Princeton). This calendar tracks public
-        personal and academic contributions synced four times daily.
-      </p>
-    </div>
-    <GitHubActivity />
-  </section>
 
   <ContactBlock />
 </BaseLayout>

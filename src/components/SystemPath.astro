@@ -1,4 +1,6 @@
 ---
+import { portraitGeometry, portraitLayout, wrap, type Topology } from "../lib/topologies";
+
 interface Step {
   title: string;
   purpose: string;
@@ -7,7 +9,7 @@ interface Step {
 
 interface Props {
   steps: readonly Step[];
-  topology?: "ticket-ops" | "parliamentary" | "seemyrace" | "linear";
+  topology?: Topology;
   label?: string;
   heading?: string;
   description?: string;
@@ -23,28 +25,50 @@ const {
   description = "Select any node in the topology to jump to its design rationale below.",
 } = Astro.props;
 const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagram");
+const pad = (n: number | string) => String(n).padStart(2, "0");
+
+// Phone layout: the same nodes and links, stacked vertically.
+const layout = portraitLayout(topology, steps.length);
+const titleLines = (id: string, width: number) => {
+  const step = steps[Number(id) - 1];
+  return step ? (width < 200 ? wrap(step.title, 15, 3) : wrap(step.title, 34)) : [];
+};
+const portrait = portraitGeometry(layout, (id, width) => titleLines(id, width).length);
+const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lines: titleLines(node.id, node.w) }));
 ---
 
-<figure
+<section
   id="architecture"
   class="page-section system-path"
   aria-labelledby="system-path-heading"
   data-system-path
 >
-  <figcaption data-reveal>
-    <p class="eyebrow">{label}</p>
-    <h2 id="system-path-heading" class="section-title">{heading}</h2>
-    <p class="muted-copy">{description}</p>
-  </figcaption>
+  <figure
+    class:list={["architecture-frame surface-card", hasDiagram && "architecture-frame--image"]}
+    data-figure={hasDiagram ? undefined : ""}
+    data-reveal
+  >
+    <figcaption class="figure-head">
+      <p class="eyebrow">{label}</p>
+      <h2 id="system-path-heading" class="section-title">{heading}</h2>
+      {
+        !hasDiagram && (
+          <button class="figure-control" type="button" data-figure-control data-state="replay" aria-label="Replay the animation" hidden>
+            <svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.6" y="1" width="2.5" height="8" rx="0.8" fill="currentColor" /><rect x="5.9" y="1" width="2.5" height="8" rx="0.8" fill="currentColor" /></svg>
+            <svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 1.2v7.6L8.8 5z" fill="currentColor" /></svg>
+            <svg class="i-replay" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5a4.5 4.5 0 1 1-4.24 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><path d="M1.2 1.6v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        )
+      }
+    </figcaption>
 
-  <div class:list={["architecture-frame surface-card", hasDiagram && "architecture-frame--image"]}>
     <div class="architecture-scroll" role="region" aria-label="System topology diagram">
       {
         hasDiagram ? (
           <slot name="diagram" />
         ) : topology === "ticket-ops" ? (
-          <svg class="architecture-diagram architecture-diagram--wide" viewBox="0 0 960 356" width="960" height="356" aria-labelledby="architecture-diagram-title">
-            <title id="architecture-diagram-title">Operational Ticket Intelligence topology: three Freshdesk paths (account export, leased poll, webhook re-fetch) feed source reconciliation, which writes durable PostgreSQL state and a hash-chained event ledger. Advisory routing (rules, then a checked model release) produces suggestions for the operator console. Approved decisions pass a fail-closed policy gate before any Freshdesk write, which production keeps read-only. Human labels flow back to the ledger, and offline training snapshots must clear a promotion gate before a new model release reaches routing.</title>
+<svg data-figure-stage class="fig-wide architecture-diagram architecture-diagram--wide" viewBox="0 0 960 356" width="960" height="356" aria-labelledby="architecture-diagram-title-wide">
+            <title id="architecture-diagram-title-wide">Operational Ticket Intelligence topology: three Freshdesk paths (account export, leased poll, webhook re-fetch) feed source reconciliation, which writes durable PostgreSQL state and a hash-chained event ledger. Advisory routing (rules, then a checked model release) produces suggestions for the operator console. Approved decisions pass a fail-closed policy gate before any Freshdesk write, which production keeps read-only. Human labels flow back to the ledger, and offline training snapshots must clear a promotion gate before a new model release reaches routing.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
@@ -52,78 +76,78 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
             </defs>
 
             <text class="lane-lbl" x="16" y="106">FRESHDESK</text>
-            <g class="arch-chip">
+            <g class="arch-chip" data-fig="export">
               <rect x="16" y="116" width="148" height="30" rx="7" />
               <text x="28" y="135">Account export .zip</text>
             </g>
-            <g class="arch-chip">
+            <g class="arch-chip" data-fig="poll">
               <rect x="16" y="151" width="148" height="30" rx="7" />
               <text x="28" y="170">Leased poll · watermark</text>
             </g>
-            <g class="arch-chip">
+            <g class="arch-chip" data-fig="webhook">
               <rect x="16" y="186" width="148" height="30" rx="7" />
               <text x="28" y="205">Webhook → re-fetch</text>
             </g>
-            <g class="arch-chip arch-chip--external">
+            <g class="arch-chip arch-chip--external" data-fig="write">
               <rect x="796" y="34" width="148" height="30" rx="7" />
               <text x="808" y="53">Freshdesk write</text>
             </g>
 
-            <path class="arch-edge" d="M 164 131 C 180 131, 180 155, 196 155" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 164 166 H 196" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 164 201 C 180 201, 180 177, 196 177" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 336 165 H 376" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 526 165 H 566" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 651 209 V 250" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 736 294 C 800 294, 865 270, 865 209" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge arch-edge--async" d="M 500 121 C 500 64, 530 52, 566 52" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge arch-edge--async" d="M 651 88 V 121" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge arch-edge--async" d="M 566 294 C 500 294, 451 270, 451 209" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge arch-edge--async" d="M 865 121 V 64" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="export" data-to="1" d="M 164 131 C 180 131, 180 155, 196 155" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="poll" data-to="1" d="M 164 166 H 196" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="webhook" data-to="1" d="M 164 201 C 180 201, 180 177, 196 177" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="1" data-to="2" d="M 336 165 H 376" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="2" data-to="3" d="M 526 165 H 566" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="3" data-to="4" d="M 651 209 V 250" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="4" data-to="5" d="M 736 294 C 800 294, 865 270, 865 209" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="2" data-to="6" data-loop="2" d="M 500 121 C 500 64, 530 52, 566 52" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="6" data-to="3" data-loop="3" d="M 651 88 V 121" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="4" data-to="2" data-loop="1" d="M 566 294 C 500 294, 451 270, 451 209" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="5" data-to="write" d="M 865 121 V 64" marker-end="url(#arch-arrow)" />
 
-            <text class="edge-lbl" x="492" y="80" text-anchor="end">snapshot</text>
-            <text class="edge-lbl" x="659" y="109">promoted release</text>
-            <text class="edge-lbl" x="659" y="234">suggestions</text>
-            <text class="edge-lbl" x="812" y="300">approved decision</text>
-            <text class="edge-lbl" x="508" y="312" text-anchor="middle">human labels</text>
-            <text class="edge-lbl" x="857" y="84" text-anchor="end">read-only · cap 0</text>
+            <text class="edge-lbl" data-edge-label="2>6" x="492" y="80" text-anchor="end">snapshot</text>
+            <text class="edge-lbl" data-edge-label="6>3" x="659" y="109">promoted release</text>
+            <text class="edge-lbl" data-edge-label="3>4" x="659" y="234">suggestions</text>
+            <text class="edge-lbl" data-edge-label="4>5" x="812" y="300">approved decision</text>
+            <text class="edge-lbl" data-edge-label="4>2" x="508" y="312" text-anchor="middle">human labels</text>
+            <text class="edge-lbl" data-edge-label="5>write" x="857" y="84" text-anchor="end">read-only · cap 0</text>
 
-            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1" data-fig="1">
               <rect x="196" y="121" width="140" height="88" rx="10" />
               <text class="node-num" x="208" y="143">01 INTAKE</text>
               <text class="node-lbl" x="208" y="165">Source</text>
               <text class="node-lbl" x="208" y="182">reconciliation</text>
               <text class="node-sub" x="208" y="199">idempotent upsert</text>
             </a>
-            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2" data-fig="2">
               <rect x="376" y="121" width="150" height="88" rx="10" />
               <text class="node-num" x="388" y="143">02 STATE</text>
               <text class="node-lbl" x="388" y="165">PostgreSQL</text>
               <text class="node-lbl" x="388" y="182">+ event ledger</text>
               <text class="node-sub" x="388" y="199">hash-chained</text>
             </a>
-            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3" data-fig="3">
               <rect x="566" y="121" width="170" height="88" rx="10" />
               <text class="node-num" x="578" y="143">03 ADVISORY ROUTING</text>
               <text class="node-lbl" x="578" y="165">Rules, then</text>
               <text class="node-lbl" x="578" y="182">checked model</text>
               <text class="node-sub" x="578" y="199">no guess → no_prediction</text>
             </a>
-            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4">
+            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4" data-fig="4">
               <rect x="566" y="250" width="170" height="88" rx="10" />
               <text class="node-num" x="578" y="272">04 OPERATOR CONSOLE</text>
               <text class="node-lbl" x="578" y="294">Review, label</text>
               <text class="node-lbl" x="578" y="311">&amp; analytics</text>
               <text class="node-sub" x="578" y="328">123 KB gzip · 24ms p50</text>
             </a>
-            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5">
+            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5" data-fig="5">
               <rect x="786" y="121" width="158" height="88" rx="10" />
               <text class="node-num" x="798" y="143">05 POLICY GATE</text>
               <text class="node-lbl" x="798" y="165">Fail-closed</text>
               <text class="node-lbl" x="798" y="182">delivery guard</text>
               <text class="node-sub" x="798" y="199">approval ≠ write</text>
             </a>
-            <a href="#architecture-step-6" class="arch-node" data-architecture-node="6">
+            <a href="#architecture-step-6" class="arch-node" data-architecture-node="6" data-fig="6">
               <rect x="566" y="16" width="170" height="72" rx="10" />
               <text class="node-num" x="578" y="36">06 MODEL RELEASE</text>
               <text class="node-lbl" x="578" y="57">Promotion gate</text>
@@ -137,110 +161,207 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
               <text x="52" y="329.5">Offline, feedback or gated</text>
             </g>
           </svg>
-        ) : topology === "parliamentary" ? (
-          <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
-            <title id="architecture-diagram-title">Indian Parliamentary Data dual-track topology: Studio Lab ASR evaluation informs the AWS Speech Pipeline while Princeton Selenium scraping feeds PyMuPDF extraction, converging at Auditable Checkpoint Review.</title>
+        ) : topology === "leadpulse" ? (
+<svg data-figure-stage class="fig-wide architecture-diagram architecture-diagram--wide" viewBox="0 0 960 356" width="960" height="356" aria-labelledby="architecture-diagram-title-wide">
+            <title id="architecture-diagram-title-wide">LeadPulse topology on Google Cloud: console and Gmail inquiries enter the API service, which writes each inquiry and an outbox record in one Firestore transaction and publishes once to Pub/Sub. The inquiry worker claims it with a lease and generation counter, answers from the lease packet with BM25S retrieval and Gemini citations, and marks the delivery in progress before the Gmail API sends the renter one reply. Questions that need a person, and uncertain sends, go to manager review. Messages that fail ten pushes land in a dead-letter topic, and a Cloud Scheduler sweep republishes stuck inquiries to the worker.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
               </marker>
             </defs>
-            <path class="arch-edge" d="M 196 56 H 264" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 196 164 H 264" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 488 56 C 534 56, 534 98, 566 98" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 488 164 C 534 164, 534 122, 566 122" marker-end="url(#arch-arrow)" />
 
-            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
+            <text class="lane-lbl" x="16" y="124">INPUTS</text>
+            <g class="arch-chip" data-fig="console">
+              <rect x="16" y="134" width="148" height="30" rx="7" />
+              <text x="28" y="153">Console · Locust</text>
+            </g>
+            <g class="arch-chip" data-fig="gmail-in">
+              <rect x="16" y="169" width="148" height="30" rx="7" />
+              <text x="28" y="188">Gmail push → sync</text>
+            </g>
+            <g class="arch-chip" data-fig="packet">
+              <rect x="586" y="34" width="150" height="30" rx="7" />
+              <text x="598" y="53">Lease packet · GCS</text>
+            </g>
+            <g class="arch-chip arch-chip--external" data-fig="reply">
+              <rect x="786" y="34" width="158" height="30" rx="7" />
+              <text x="798" y="53">Renter reply · Gmail</text>
+            </g>
+            <g class="arch-chip arch-chip--external" data-fig="review">
+              <rect x="586" y="262" width="150" height="30" rx="7" />
+              <text x="598" y="281">Manager review</text>
+            </g>
+            <g class="arch-chip arch-chip--external" data-fig="dlq">
+              <rect x="196" y="262" width="150" height="30" rx="7" />
+              <text x="208" y="281">Dead-letter topic</text>
+            </g>
+
+            <path class="arch-edge" data-from="console" data-to="1" d="M 164 149 C 180 149, 180 155, 196 155" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="gmail-in" data-to="1" d="M 164 184 C 180 184, 180 177, 196 177" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="1" data-to="2" d="M 336 165 H 386" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="2" data-to="3" d="M 536 165 H 586" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="packet" data-to="3" d="M 661 64 V 121" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="3" data-to="4" d="M 736 165 H 786" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="4" data-to="reply" d="M 865 121 V 64" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="3" data-to="review" d="M 661 209 V 262" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="4" data-to="review" d="M 865 209 C 865 250, 800 277, 736 277" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="2" data-to="dlq" data-loop="1" d="M 406 209 C 406 250, 380 277, 346 277" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" data-from="5" data-to="2" data-loop="2" d="M 506 250 V 209" marker-end="url(#arch-arrow)" />
+
+            <text class="edge-lbl" data-edge-label="1>2" x="361" y="155" text-anchor="middle">Pub/Sub</text>
+            <text class="edge-lbl" data-edge-label="packet>3" x="669" y="98">BM25S</text>
+            <text class="edge-lbl" data-edge-label="4>reply" x="857" y="84" text-anchor="end">sent once</text>
+            <text class="edge-lbl" data-edge-label="3>review" x="669" y="240">needs a person</text>
+            <text class="edge-lbl" data-edge-label="4>review" x="873" y="246">uncertain send</text>
+            <text class="edge-lbl" data-edge-label="2>dlq" x="271" y="252" text-anchor="middle">10 failed pushes</text>
+            <text class="edge-lbl" data-edge-label="5>2" x="514" y="234">republish</text>
+
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1" data-fig="1">
+              <rect x="196" y="121" width="140" height="88" rx="10" />
+              <text class="node-num" x="208" y="143">01 INTAKE</text>
+              <text class="node-lbl" x="208" y="165">API service</text>
+              <text class="node-lbl" x="208" y="182">txn + outbox</text>
+              <text class="node-sub" x="208" y="199">202 · one publish</text>
+            </a>
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2" data-fig="2">
+              <rect x="386" y="121" width="150" height="88" rx="10" />
+              <text class="node-num" x="398" y="143">02 CLAIM</text>
+              <text class="node-lbl" x="398" y="165">Inquiry worker</text>
+              <text class="node-lbl" x="398" y="182">lease + generation</text>
+              <text class="node-sub" x="398" y="199">120 s lease · 503</text>
+            </a>
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3" data-fig="3">
+              <rect x="586" y="121" width="150" height="88" rx="10" />
+              <text class="node-num" x="598" y="143">03 ANSWER</text>
+              <text class="node-lbl" x="598" y="165">Cited answers</text>
+              <text class="node-lbl" x="598" y="182">from the lease</text>
+              <text class="node-sub" x="598" y="199">chunk IDs only</text>
+            </a>
+            <a href="#architecture-step-4" class="arch-node arch-node--guard" data-architecture-node="4" data-fig="4">
+              <rect x="786" y="121" width="158" height="88" rx="10" />
+              <text class="node-num" x="798" y="143">04 SEND GUARD</text>
+              <text class="node-lbl" x="798" y="165">IN_PROGRESS</text>
+              <text class="node-lbl" x="798" y="182">before SENT</text>
+              <text class="node-sub" x="798" y="199">never twice</text>
+            </a>
+            <a href="#architecture-step-5" class="arch-node" data-architecture-node="5" data-fig="5">
+              <rect x="426" y="250" width="150" height="72" rx="10" />
+              <text class="node-num" x="438" y="270">05 RECOVER</text>
+              <text class="node-lbl" x="438" y="291">Scheduler sweep</text>
+              <text class="node-sub" x="438" y="309">every 5 min</text>
+            </a>
+
+            <g class="arch-legend" aria-hidden="true">
+              <line class="arch-edge" x1="16" y1="316" x2="44" y2="316" />
+              <text x="52" y="319.5">Request path</text>
+              <line class="arch-edge arch-edge--async" x1="16" y1="336" x2="44" y2="336" />
+              <text x="52" y="339.5">Recovery or review</text>
+            </g>
+          </svg>
+        ) : topology === "parliamentary" ? (
+<svg data-figure-stage class="fig-wide architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title-wide">
+            <title id="architecture-diagram-title-wide">Indian Parliamentary Data dual-track topology: Studio Lab ASR evaluation informs the AWS Speech Pipeline while Princeton Selenium scraping feeds PyMuPDF extraction, converging at Auditable Checkpoint Review.</title>
+            <defs>
+              <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+              </marker>
+            </defs>
+            <path class="arch-edge" data-from="1" data-to="2" d="M 196 56 H 264" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="3" data-to="4" d="M 196 164 H 264" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="2" data-to="5" d="M 488 56 C 534 56, 534 98, 566 98" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="4" data-to="5" d="M 488 164 C 534 164, 534 122, 566 122" marker-end="url(#arch-arrow)" />
+
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1" data-fig="1">
               <rect x="16" y="18" width="180" height="76" rx="10" />
               <text class="node-num" x="28" y="40">01 STUDIO LAB</text>
               <text class="node-lbl" x="28" y="62">6-engine Hindi ASR</text>
               <text class="node-sub" x="28" y="79">WER &amp; translation eval</text>
             </a>
-            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2" data-fig="2">
               <rect x="268" y="18" width="220" height="76" rx="10" />
               <text class="node-num" x="280" y="40">02 IBS SPEECH PIPELINE</text>
               <text class="node-lbl" x="280" y="62">S3 + Transcribe CLM + Translate</text>
               <text class="node-sub" x="280" y="79">200+ hrs · 40.1% → 30.1% WER</text>
             </a>
-            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3" data-fig="3">
               <rect x="16" y="126" width="180" height="76" rx="10" />
               <text class="node-num" x="28" y="148">03 PRINCETON SCRAPER</text>
               <text class="node-lbl" x="28" y="170">Resumable Selenium</text>
               <text class="node-sub" x="28" y="187">SQLite cursors · 1951–2024</text>
             </a>
-            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4">
+            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4" data-fig="4">
               <rect x="268" y="126" width="220" height="76" rx="10" />
               <text class="node-num" x="280" y="148">04 STRUCTURING</text>
               <text class="node-lbl" x="280" y="170">PyMuPDF + Fuzzy Mapping</text>
               <text class="node-sub" x="280" y="187">Lok Sabha &amp; Rajya Sabha PDFs</text>
             </a>
-            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5">
+            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5" data-fig="5">
               <rect x="570" y="66" width="174" height="88" rx="10" />
               <text class="node-num" x="582" y="88">05 OUTPUT LAYER</text>
               <text class="node-lbl" x="582" y="110">Auditable research</text>
               <text class="node-lbl" x="582" y="127">datasets</text>
-              <text class="node-sub" x="582" y="144">raw + normalized preserved</text>
+              <text class="node-sub" x="582" y="144">raw + normalized kept</text>
             </a>
           </svg>
         ) : topology === "seemyrace" ? (
-          <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
-            <title id="architecture-diagram-title">SeeMyRace multimodal topology: Drive intake and YOLOv8 body detection fan out into parallel Bib OCR and ArcFace pgvector branches, converging at Athlete Verification and GPX race scope.</title>
+<svg data-figure-stage class="fig-wide architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title-wide">
+            <title id="architecture-diagram-title-wide">SeeMyRace multimodal topology: Drive intake and YOLOv8 body detection fan out into parallel Bib OCR and ArcFace pgvector branches, converging at Athlete Verification and GPX race scope.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
               </marker>
             </defs>
-            <path class="arch-edge" d="M 152 110 H 188" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 332 95 C 362 95, 362 56, 392 56" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 332 125 C 362 125, 362 164, 392 164" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 556 56 C 584 56, 584 95, 604 95" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 556 164 C 584 164, 584 125, 604 125" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="1" data-to="2" d="M 152 110 H 188" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="2" data-to="3" d="M 332 95 C 362 95, 362 56, 392 56" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="2" data-to="4" d="M 332 125 C 362 125, 362 164, 392 164" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="3" data-to="5" d="M 556 56 C 584 56, 584 95, 604 95" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" data-from="4" data-to="5" d="M 556 164 C 584 164, 584 125, 604 125" marker-end="url(#arch-arrow)" />
 
-            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
+            <a href="#architecture-step-1" class="arch-node" data-architecture-node="1" data-fig="1">
               <rect x="16" y="72" width="136" height="76" rx="10" />
               <text class="node-num" x="28" y="94">01 INGEST</text>
               <text class="node-lbl" x="28" y="116">Google Drive</text>
               <text class="node-sub" x="28" y="133">idempotent queue</text>
             </a>
-            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
+            <a href="#architecture-step-2" class="arch-node" data-architecture-node="2" data-fig="2">
               <rect x="192" y="72" width="140" height="76" rx="10" />
               <text class="node-num" x="204" y="94">02 DETECTION</text>
               <text class="node-lbl" x="204" y="116">YOLOv8 crops</text>
               <text class="node-sub" x="204" y="133">IoU suppression</text>
             </a>
-            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
+            <a href="#architecture-step-3" class="arch-node" data-architecture-node="3" data-fig="3">
               <rect x="396" y="18" width="160" height="76" rx="10" />
               <text class="node-num" x="408" y="40">03 BIB BRANCH</text>
               <text class="node-lbl" x="408" y="62">PaddleOCR + CLAHE</text>
               <text class="node-sub" x="408" y="79">≥0.75 conf · alphanum</text>
             </a>
-            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4">
+            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4" data-fig="4">
               <rect x="396" y="126" width="160" height="76" rx="10" />
               <text class="node-num" x="408" y="148">04 FACE BRANCH</text>
               <text class="node-lbl" x="408" y="170">ArcFace 512-d</text>
               <text class="node-sub" x="408" y="187">PostgreSQL + pgvector</text>
             </a>
-            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5">
+            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5" data-fig="5">
               <rect x="608" y="66" width="136" height="88" rx="10" />
               <text class="node-num" x="620" y="88">05 MY OWNERSHIP</text>
               <text class="node-lbl" x="620" y="110">Athlete review</text>
               <text class="node-lbl" x="620" y="127">&amp; GPX races</text>
-              <text class="node-sub" x="620" y="144">confirm / deny state</text>
+              <text class="node-sub" x="620" y="144">confirm / deny</text>
             </a>
           </svg>
         ) : (
-          <svg class="architecture-diagram" viewBox={`0 0 ${steps.length * 150 + 16} 140`} width={steps.length * 150 + 16} height="140" aria-labelledby="architecture-diagram-title">
-            <title id="architecture-diagram-title">System responsibilities diagram.</title>
+<svg data-figure-stage class="fig-wide architecture-diagram" viewBox={`0 0 ${steps.length * 150 + 16} 140`} width={steps.length * 150 + 16} height="140" aria-labelledby="architecture-diagram-title-wide">
+            <title id="architecture-diagram-title-wide">System responsibilities diagram.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
               </marker>
             </defs>
             {steps.slice(0, -1).map((_, i) => (
-              <path class="arch-edge" d={`M ${i * 150 + 142} 70 H ${i * 150 + 162}`} marker-end="url(#arch-arrow)" />
+              <path class="arch-edge" data-from={String(i + 1)} data-to={String(i + 2)} d={`M ${i * 150 + 142} 70 H ${i * 150 + 162}`} marker-end="url(#arch-arrow)" />
             ))}
             {steps.map((step, i) => (
-              <a href={`#architecture-step-${i + 1}`} class="arch-node" data-architecture-node={i + 1}>
+              <a href={`#architecture-step-${i + 1}`} class="arch-node" data-architecture-node={i + 1} data-fig={String(i + 1)}>
                 <rect x={i * 150 + 16} y="24" width="126" height="92" rx="10" />
                 <text class="node-num" x={i * 150 + 28} y="46">{String(i + 1).padStart(2, "0")}</text>
                 <text class="node-lbl" x={i * 150 + 28} y="74">{step.title}</text>
@@ -249,15 +370,71 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
           </svg>
         )
       }
+      {
+        !hasDiagram && (
+          <svg
+            data-figure-stage
+            class="fig-portrait architecture-diagram--portrait"
+            viewBox={`-2 -2 ${portrait.width + 4} ${portrait.height + 4}`}
+            width={portrait.width + 4}
+            height={portrait.height + 4}
+            aria-labelledby="architecture-diagram-title-portrait"
+          >
+            <title id="architecture-diagram-title-portrait">{`${heading}: ${steps.map((s, i) => `${pad(i + 1)} ${s.title}`).join(", ")}.`}</title>
+            <defs>
+              <marker id="arch-arrow-portrait" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+              </marker>
+            </defs>
+            {portrait.edges.map((edge) => (
+              <path
+                class:list={["arch-edge", edge.loop && "arch-edge--async"]}
+                data-from={edge.from}
+                data-to={edge.to}
+                data-loop={edge.loop ? String(edge.loop) : undefined}
+                d={edge.d}
+                marker-end="url(#arch-arrow-portrait)"
+              />
+            ))}
+            {portrait.edges.filter((edge) => edge.label).map((edge) => (
+              <text class="edge-lbl" data-edge-label={`${edge.from}>${edge.to}`} x={edge.lx} y={edge.ly} text-anchor={edge.anchor}>{edge.label}</text>
+            ))}
+            {portraitNodes.map((node) => (
+              <a href={`#architecture-step-${node.id}`} class="arch-node" data-architecture-node={node.id} data-fig={node.id}>
+                <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="10" />
+                <text class="node-num" x={node.x + 12} y={node.y + 25.5}>{pad(node.id)}</text>
+                {node.lines.map((line, i) => (
+                  <text class="node-lbl" x={node.x + 36} y={node.y + 26 + i * 15}>{line}</text>
+                ))}
+              </a>
+            ))}
+          </svg>
+        )
+      }
     </div>
-  </div>
+
+    {
+      hasDiagram ? (
+        <p class="figure-foot muted-copy">{description}</p>
+      ) : (
+        <div class="figure-foot" data-figure-caption>
+          {steps.map((step, i) => (
+            <p data-at={String(i + 1)} aria-hidden="true">
+              <span class="caption-num">{pad(i + 1)}</span> {step.purpose}
+            </p>
+          ))}
+          <p data-at="end" class="is-current">{description}</p>
+        </div>
+      )
+    }
+  </figure>
 
   <ol class="system-step-list">
     {
       steps.map((step, i) => (
-        <li id={`architecture-step-${i + 1}`} class="system-step" data-reveal>
+        <li id={`architecture-step-${i + 1}`} class="system-step" data-step={i + 1} data-reveal>
           <span class="eyebrow" aria-hidden="true">
-            {String(i + 1).padStart(2, "0")}
+            {pad(i + 1)}
           </span>
           <div class="step-body">
             <h3>{step.title}</h3>
@@ -268,28 +445,107 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
       ))
     }
   </ol>
-</figure>
+</section>
+
+<script>
+  import "../lib/figure";
+</script>
 
 <style>
   .architecture-frame {
-    margin-top: 1.5rem;
-    padding: 0.75rem;
+    container: figure / inline-size;
+    margin: 0;
     background: var(--paper-2);
     overflow: hidden;
   }
-  .architecture-frame--image {
-    padding: 0;
-    background: #fff;
+  .figure-head {
+    position: relative;
+    padding: 1.15rem 1.25rem 0.25rem;
+  }
+  .figure-head .section-title {
+    padding-right: 2.75rem;
+    font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.85rem);
+    line-height: 1.2;
+  }
+  .figure-control {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--copy);
+    cursor: pointer;
+    transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+  .figure-control:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  .figure-control:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .figure-control[hidden] {
+    display: none;
+  }
+  .figure-control svg {
+    width: 0.7rem;
+    height: 0.7rem;
+    display: none;
+  }
+  .figure-control[data-state="pause"] .i-pause,
+  .figure-control[data-state="play"] .i-play,
+  .figure-control[data-state="replay"] .i-replay {
+    display: block;
+  }
+  .architecture-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+  .figure-foot {
+    display: grid;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0.8rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .figure-foot > p {
+    grid-area: 1 / 1;
+    max-width: 72ch;
+  }
+  [data-figure-caption] > p {
+    opacity: 0;
+  }
+  [data-figure-caption] > p.is-current {
+    opacity: 1;
+    transition: opacity 280ms var(--ease-out);
+  }
+  .caption-num {
+    margin-right: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+  .architecture-frame--image .architecture-scroll {
+    padding: 0.5rem 0.75rem 0.75rem;
   }
   .architecture-frame--image :global(img) {
     display: block;
     width: 100%;
     min-width: 640px;
     height: auto;
-  }
-  .architecture-scroll {
-    overflow-x: auto;
-    scrollbar-width: thin;
+    border-radius: 8px;
   }
   .architecture-diagram {
     display: block;
@@ -298,12 +554,41 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
     height: auto;
     color: var(--accent);
   }
+  .architecture-diagram--portrait {
+    display: none;
+    width: 100%;
+    max-width: 26rem;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+    color: var(--accent);
+  }
+  @container figure (max-width: 599px) {
+    .fig-wide {
+      display: none;
+    }
+    .architecture-diagram--portrait {
+      display: block;
+    }
+    .architecture-scroll {
+      overflow-x: visible;
+    }
+  }
+  :global(.fig-packet) {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
   .architecture-diagram--wide {
     min-width: 760px;
   }
   .arch-edge.arch-edge--async {
     stroke-dasharray: 5 4;
     stroke-width: 1.4;
+  }
+  .arch-chip {
+    transition: opacity 160ms;
   }
   .arch-chip rect {
     fill: var(--surface);
@@ -338,9 +623,12 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
     stroke: var(--accent);
     stroke-width: 1.6;
   }
+  .arch-node {
+    outline: none;
+  }
   .arch-node rect {
     fill: var(--surface);
-    stroke: var(--line-strong);
+    stroke: color-mix(in oklch, var(--line-strong), var(--ink) 38%);
     stroke-width: 1.2;
     transition: stroke 160ms, fill 160ms;
   }
@@ -349,15 +637,22 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
     stroke-width: 1.6;
   }
   .arch-node:hover rect,
-  .arch-node:focus-visible rect {
+  .arch-node:global(.is-linked) rect,
+  .arch-node:global(.is-active) rect {
     stroke: var(--accent);
     stroke-width: 2;
-    fill: var(--accent-soft);
+    fill: color-mix(in oklch, var(--surface), var(--accent) 9%);
+  }
+  .arch-node:focus-visible rect {
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+    fill: color-mix(in oklch, var(--surface), var(--accent) 9%);
   }
   .node-num {
     fill: var(--accent);
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 500;
     letter-spacing: 0.04em;
   }
@@ -370,7 +665,7 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
   .node-sub {
     fill: var(--muted);
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 10px;
   }
   .system-step-list {
     margin-top: 1.5rem;
@@ -408,6 +703,10 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
     color: var(--copy);
   }
   @media print {
+    .figure-control,
+    :global(.fig-packet) {
+      display: none !important;
+    }
     .architecture-diagram,
     .architecture-diagram--wide {
       min-width: 0;

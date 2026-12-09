@@ -16,8 +16,7 @@ paperLabel: 'Project report'
 overview:
   problem: 'Property managers answer the same renter questions all day, and the answers are buried in lease PDFs. Automating that is easy to get wrong on a cloud queue: Pub/Sub delivers at least once and Cloud Run instances can stop mid-request, so a naive pipeline either loses an inquiry or emails a renter twice. A model answering from a lease also has to cite its source and know when a person should decide.'
   built: 'A two-tier Cloud Run system with a transactional outbox, lease-fenced workers and an IN_PROGRESS send guard, plus cited lease retrieval, a manager console and a live voice agent.'
-architectureImage: '../../assets/leadpulse/system-map.webp'
-architectureAlt: 'LeadPulse system map on Google Cloud. Test clients and a Gmail inbox feed the API service on Cloud Run, which writes to Firestore and publishes to Pub/Sub. The inquiry worker on Cloud Run reads lease packets from Cloud Storage, calls the Gemini API and sends through the Gmail API. Failed deliveries go to a dead-letter topic, Cloud Scheduler runs a recovery sweep, and Talk to an agent uses Gemini Live.'
+topology: 'leadpulse'
 screenshot:
   src: '../../assets/leadpulse/console-inbox.webp'
   alt: 'LeadPulse console inbox. An inquiry from a prospect asks about a cat, the security deposit, parking and a lower rent. Three questions are answered automatically with lease citations, and the rent question waits under Needs your answer for the manager.'

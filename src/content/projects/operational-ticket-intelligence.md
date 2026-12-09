@@ -7,7 +7,7 @@ visibility: 'public'
 presentation: 'case-study'
 topology: 'ticket-ops'
 privateRepo: true
-tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'SQLAlchemy', 'Recharts', 'PyTorch / BERT', 'Docker']
+tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'OpenShift (AWS ROSA)', 'SQLAlchemy', 'Recharts', 'PyTorch / BERT', 'Docker']
 summary: "A support-operations platform combining source reconciliation, advisory BERT ticket routing, and low-payload workload analytics behind human-in-the-loop controls."
 contribution: "Sole architect across FastAPI ingestion, PostgreSQL state modeling, BERT/XGBoost model evaluation, React/Recharts analytics, and fail-closed write controls."
 setting: 'Internal engineering · CU Boulder IBS'
@@ -67,7 +67,7 @@ In the August 27, 2026 local PostgreSQL snapshot (covering October 4, 2022 throu
 ## Reliability and control
 
 - **Durable progress watermarks:** Cursor checkpoints advance only after per-record transactions commit, preventing silent gaps after transient API or network errors.
-- **Fail-closed readiness:** Startup and target-environment health checks block traffic if required database schemas, migrations, or model contracts fail verification.
+- **Fail-closed readiness:** Startup and target-environment health checks on the hosted OpenShift deployment (Red Hat OpenShift Service on AWS, ROSA) block traffic if required database schemas, migrations, or model contracts fail verification.
 - **Provenance-first governance:** Human-assigned labels and automation-derived routing retain distinct provenance so unreviewed suggestions cannot leak back into retraining corpora.
 - **Policy-bounded outbound path:** The checked-in hosted policy enforces read-only mode, disables automatic delivery, and caps daily external writes at zero until operators deliberately promote an approved rule.
 

@@ -43,50 +43,99 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
         hasDiagram ? (
           <slot name="diagram" />
         ) : topology === "ticket-ops" ? (
-          <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
-            <title id="architecture-diagram-title">Operational Ticket Intelligence layered topology: Source reconciliation feeds Durable PostgreSQL state, which branches to Advisory ML and Operator Analytics before converging at Fail-closed delivery controls.</title>
+          <svg class="architecture-diagram architecture-diagram--wide" viewBox="0 0 960 356" width="960" height="356" aria-labelledby="architecture-diagram-title">
+            <title id="architecture-diagram-title">Operational Ticket Intelligence topology: three Freshdesk paths (account export, leased poll, webhook re-fetch) feed source reconciliation, which writes durable PostgreSQL state and a hash-chained event ledger. Advisory routing (rules, then a checked model release) produces suggestions for the operator console. Approved decisions pass a fail-closed policy gate before any Freshdesk write, which production keeps read-only. Human labels flow back to the ledger, and offline training snapshots must clear a promotion gate before a new model release reaches routing.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
               </marker>
             </defs>
-            <path class="arch-edge" d="M 152 110 H 188" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 332 95 C 362 95, 362 56, 392 56" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 332 125 C 362 125, 362 164, 392 164" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 552 56 C 580 56, 580 95, 602 95" marker-end="url(#arch-arrow)" />
-            <path class="arch-edge" d="M 552 164 C 580 164, 580 125, 602 125" marker-end="url(#arch-arrow)" />
+
+            <text class="lane-lbl" x="16" y="106">FRESHDESK</text>
+            <g class="arch-chip">
+              <rect x="16" y="116" width="148" height="30" rx="7" />
+              <text x="28" y="135">Account export .zip</text>
+            </g>
+            <g class="arch-chip">
+              <rect x="16" y="151" width="148" height="30" rx="7" />
+              <text x="28" y="170">Leased poll · watermark</text>
+            </g>
+            <g class="arch-chip">
+              <rect x="16" y="186" width="148" height="30" rx="7" />
+              <text x="28" y="205">Webhook → re-fetch</text>
+            </g>
+            <g class="arch-chip arch-chip--external">
+              <rect x="796" y="34" width="148" height="30" rx="7" />
+              <text x="808" y="53">Freshdesk write</text>
+            </g>
+
+            <path class="arch-edge" d="M 164 131 C 180 131, 180 155, 196 155" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 164 166 H 196" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 164 201 C 180 201, 180 177, 196 177" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 336 165 H 376" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 526 165 H 566" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 651 209 V 250" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge" d="M 736 294 C 800 294, 865 270, 865 209" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" d="M 500 121 C 500 64, 530 52, 566 52" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" d="M 651 88 V 121" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" d="M 566 294 C 500 294, 451 270, 451 209" marker-end="url(#arch-arrow)" />
+            <path class="arch-edge arch-edge--async" d="M 865 121 V 64" marker-end="url(#arch-arrow)" />
+
+            <text class="edge-lbl" x="492" y="80" text-anchor="end">snapshot</text>
+            <text class="edge-lbl" x="659" y="109">promoted release</text>
+            <text class="edge-lbl" x="659" y="234">suggestions</text>
+            <text class="edge-lbl" x="812" y="300">approved decision</text>
+            <text class="edge-lbl" x="508" y="312" text-anchor="middle">human labels</text>
+            <text class="edge-lbl" x="857" y="84" text-anchor="end">read-only · cap 0</text>
 
             <a href="#architecture-step-1" class="arch-node" data-architecture-node="1">
-              <rect x="16" y="72" width="136" height="76" rx="10" />
-              <text class="node-num" x="28" y="94">01 INTAKE</text>
-              <text class="node-lbl" x="28" y="116">Source</text>
-              <text class="node-lbl" x="28" y="133">reconciliation</text>
+              <rect x="196" y="121" width="140" height="88" rx="10" />
+              <text class="node-num" x="208" y="143">01 INTAKE</text>
+              <text class="node-lbl" x="208" y="165">Source</text>
+              <text class="node-lbl" x="208" y="182">reconciliation</text>
+              <text class="node-sub" x="208" y="199">idempotent upsert</text>
             </a>
             <a href="#architecture-step-2" class="arch-node" data-architecture-node="2">
-              <rect x="192" y="72" width="140" height="76" rx="10" />
-              <text class="node-num" x="204" y="94">02 STATE</text>
-              <text class="node-lbl" x="204" y="116">Durable</text>
-              <text class="node-lbl" x="204" y="133">PostgreSQL</text>
+              <rect x="376" y="121" width="150" height="88" rx="10" />
+              <text class="node-num" x="388" y="143">02 STATE</text>
+              <text class="node-lbl" x="388" y="165">PostgreSQL</text>
+              <text class="node-lbl" x="388" y="182">+ event ledger</text>
+              <text class="node-sub" x="388" y="199">hash-chained</text>
             </a>
             <a href="#architecture-step-3" class="arch-node" data-architecture-node="3">
-              <rect x="396" y="18" width="156" height="76" rx="10" />
-              <text class="node-num" x="408" y="40">03 ADVISORY ML</text>
-              <text class="node-lbl" x="408" y="62">BERT routing</text>
-              <text class="node-sub" x="408" y="79">decoupled from writes</text>
+              <rect x="566" y="121" width="170" height="88" rx="10" />
+              <text class="node-num" x="578" y="143">03 ADVISORY ROUTING</text>
+              <text class="node-lbl" x="578" y="165">Rules, then</text>
+              <text class="node-lbl" x="578" y="182">checked model</text>
+              <text class="node-sub" x="578" y="199">no guess → no_prediction</text>
             </a>
-            <a href="#architecture-step-5" class="arch-node" data-architecture-node="5">
-              <rect x="396" y="126" width="156" height="76" rx="10" />
-              <text class="node-num" x="408" y="148">05 SURFACE</text>
-              <text class="node-lbl" x="408" y="170">Recharts ops UI</text>
-              <text class="node-sub" x="408" y="187">123 KB gzip · 24ms p50</text>
+            <a href="#architecture-step-4" class="arch-node" data-architecture-node="4">
+              <rect x="566" y="250" width="170" height="88" rx="10" />
+              <text class="node-num" x="578" y="272">04 OPERATOR CONSOLE</text>
+              <text class="node-lbl" x="578" y="294">Review, label</text>
+              <text class="node-lbl" x="578" y="311">&amp; analytics</text>
+              <text class="node-sub" x="578" y="328">123 KB gzip · 24ms p50</text>
             </a>
-            <a href="#architecture-step-4" class="arch-node arch-node--guard" data-architecture-node="4">
-              <rect x="606" y="66" width="138" height="88" rx="10" />
-              <text class="node-num" x="618" y="88">04 POLICY GATE</text>
-              <text class="node-lbl" x="618" y="110">Fail-closed</text>
-              <text class="node-lbl" x="618" y="127">delivery guard</text>
-              <text class="node-sub" x="618" y="144">approval ≠ write</text>
+            <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5">
+              <rect x="786" y="121" width="158" height="88" rx="10" />
+              <text class="node-num" x="798" y="143">05 POLICY GATE</text>
+              <text class="node-lbl" x="798" y="165">Fail-closed</text>
+              <text class="node-lbl" x="798" y="182">delivery guard</text>
+              <text class="node-sub" x="798" y="199">approval ≠ write</text>
             </a>
+            <a href="#architecture-step-6" class="arch-node" data-architecture-node="6">
+              <rect x="566" y="16" width="170" height="72" rx="10" />
+              <text class="node-num" x="578" y="36">06 MODEL RELEASE</text>
+              <text class="node-lbl" x="578" y="57">Promotion gate</text>
+              <text class="node-sub" x="578" y="75">offline · checksummed</text>
+            </a>
+
+            <g class="arch-legend" aria-hidden="true">
+              <line class="arch-edge" x1="16" y1="306" x2="44" y2="306" />
+              <text x="52" y="309.5">Request path</text>
+              <line class="arch-edge arch-edge--async" x1="16" y1="326" x2="44" y2="326" />
+              <text x="52" y="329.5">Offline, feedback or gated</text>
+            </g>
           </svg>
         ) : topology === "parliamentary" ? (
           <svg class="architecture-diagram" viewBox="0 0 760 220" width="760" height="220" aria-labelledby="architecture-diagram-title">
@@ -249,6 +298,41 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
     height: auto;
     color: var(--accent);
   }
+  .architecture-diagram--wide {
+    min-width: 760px;
+  }
+  .arch-edge.arch-edge--async {
+    stroke-dasharray: 5 4;
+    stroke-width: 1.4;
+  }
+  .arch-chip rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .arch-chip--external rect {
+    stroke-dasharray: 4 3;
+  }
+  .arch-chip text,
+  .arch-legend text {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .lane-lbl,
+  .edge-lbl {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+  .edge-lbl {
+    paint-order: stroke;
+    stroke: var(--paper-2);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
   .arch-edge {
     fill: none;
     stroke: var(--accent);
@@ -324,7 +408,8 @@ const hasDiagram = Boolean(Astro.props.customDiagram) && Astro.slots.has("diagra
     color: var(--copy);
   }
   @media print {
-    .architecture-diagram {
+    .architecture-diagram,
+    .architecture-diagram--wide {
       min-width: 0;
     }
   }

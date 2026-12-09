@@ -640,7 +640,11 @@
 
 .stack-chip--icon svg {
   flex-shrink: 0;
-  opacity: 0.85;
+  color: var(--brand, currentColor);
+}
+
+.dark .stack-chip--icon svg {
+  color: var(--brand-dark, var(--brand, currentColor));
 }
 
 .project-action {

@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import ProjectPreviewCard from "./ProjectPreviewCard.astro";
 import { domainFilterGroup } from "../lib/projects";
 import BadgeMark from "./BadgeMark.astro";
-import { techIconPaths } from "../data/techIcons";
+import { techIcons } from "../data/techIcons";
 
 interface Props {
   entry: CollectionEntry<"projects">;
@@ -23,8 +23,9 @@ const technologies = entry.data.tech?.slice(0, 5) ?? [];
 const isLive = Boolean(entry.data.link);
 const filterGroup = domainFilterGroup(entry.data.domain);
 const orgs = entry.data.orgs ?? [];
-// Demo: tech marks on the first flagship card only, for side-by-side review.
-const showTechIcons = entry.id === "operational-ticket-intelligence";
+// Brand marks on the flagship cards' stack chips.
+const showTechIcons = variant === "feature";
+const ICON_SIZE = 16;
 ---
 
 {
@@ -79,12 +80,24 @@ const showTechIcons = entry.id === "operational-ticket-intelligence";
         {technologies.length > 0 && (
           <ul class="project-feature-stack" aria-label="Technologies">
             {technologies.map((tech) => (
-              <li class:list={["stack-chip", showTechIcons && techIconPaths[tech] && "stack-chip--icon"]}>
-                {showTechIcons && techIconPaths[tech] && (
-                  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="currentColor">
-                    <path d={techIconPaths[tech]} />
-                  </svg>
-                )}
+              <li class:list={["stack-chip", showTechIcons && techIcons[tech] && "stack-chip--icon"]}>
+                {showTechIcons && techIcons[tech] && (() => {
+                  const icon = techIcons[tech];
+                  const [, , w, h] = icon.viewBox.split(" ").map(Number);
+                  return (
+                    <svg
+                      viewBox={icon.viewBox}
+                      width={Math.round((ICON_SIZE * w) / h)}
+                      height={ICON_SIZE}
+                      aria-hidden="true"
+                      style={`--brand:${icon.light};--brand-dark:${icon.dark}`}
+                    >
+                      {icon.paths.map((path) => (
+                        <path d={path.d} fill={path.fill ?? "currentColor"} />
+                      ))}
+                    </svg>
+                  );
+                })()}
                 {tech}
               </li>
             ))}

@@ -17,16 +17,16 @@
  */
 
 // Timing (ms). Edge duration follows length so every packet moves at one steady speed.
-const SPEED = 0.26; // px per ms
-const EDGE_MIN = 420;
-const EDGE_MAX = 900;
-const HANDOFF = 180; // a node is visibly lit before its outgoing edges start
-const LIGHT = 420; // node fade from dim to full
-const GLOW_IN = 260;
-const GLOW_HOLD = 380;
-const GLOW_OUT = 520;
-const LOOP_GAP = 380;
-const ARROW_IN = 180;
+const SPEED = 0.13; // px per ms
+const EDGE_MIN = 800;
+const EDGE_MAX = 1500;
+const HANDOFF = 340; // a node is visibly lit before its outgoing edges start
+const LIGHT = 620; // node fade from dim to full
+const GLOW_IN = 380;
+const GLOW_HOLD = 800;
+const GLOW_OUT = 800;
+const LOOP_GAP = 700;
+const ARROW_IN = 280;
 const DIM = 0.32;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -87,7 +87,7 @@ function buildStage(svg: SVGSVGElement): Stage {
   const lit = new Map<string, number>();
   let stagger = 0;
   nodes.forEach((_, id) => {
-    if (!incoming.has(id) && !inLoop.has(id)) lit.set(id, stagger++ * 110);
+    if (!incoming.has(id) && !inLoop.has(id)) lit.set(id, stagger++ * 160);
   });
 
   // An edge leaves once its source is lit; a node lights when its last incoming edge lands.
@@ -499,3 +499,5 @@ document.querySelectorAll<HTMLElement>("[data-figure]").forEach((root) => {
   mount(root);
   linkSteps(root);
 });
+
+export {};

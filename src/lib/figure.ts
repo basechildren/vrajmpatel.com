@@ -16,20 +16,27 @@
  *   button[data-figure-control]       Pause / Play / Replay
  */
 
-const EDGE = 460;
-const HOP = 140;
-const LIGHT = 260;
-const PULSE = 720;
-const LOOP_GAP = 320;
-const LOOP_EDGE = 620;
-const DIM = 0.3;
+// Timing (ms). Edge duration follows length so every packet moves at one steady speed.
+const SPEED = 0.26; // px per ms
+const EDGE_MIN = 420;
+const EDGE_MAX = 900;
+const HANDOFF = 180; // a node is visibly lit before its outgoing edges start
+const LIGHT = 420; // node fade from dim to full
+const GLOW_IN = 260;
+const GLOW_HOLD = 380;
+const GLOW_OUT = 520;
+const LOOP_GAP = 380;
+const ARROW_IN = 180;
+const DIM = 0.32;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
-const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// Smooth start and stop without the cubic's harsh middle acceleration.
+const easeInOut = (p: number) => 0.5 - Math.cos(Math.PI * p) / 2;
 
 interface Edge {
   path: SVGPathElement;
@@ -37,19 +44,28 @@ interface Edge {
   to: string;
   start: number;
   end: number;
-  dashed: boolean;
-  labels: SVGElement[];
-  packet: SVGCircleElement | null;
   length: number;
+  labels: SVGElement[];
+  maskPath: SVGPathElement | null;
+  mask: SVGMaskElement | null;
+  packet: SVGCircleElement | null;
+  arrow: SVGPathElement | null;
+  /** Points sampled along the path once, so frames never measure geometry. */
+  samples: Float32Array | null;
 }
 
 interface Stage {
   svg: SVGSVGElement;
   lit: Map<string, number>;
+  /** Extra glow moments, e.g. when a feedback loop lands on a node. */
+  pulses: Map<string, number[]>;
   nodes: Map<string, SVGElement[]>;
   edges: Edge[];
   total: number;
+  prepared: boolean;
 }
+
+const edgeDuration = (length: number) => Math.min(EDGE_MAX, Math.max(EDGE_MIN, length / SPEED));
 
 function buildStage(svg: SVGSVGElement): Stage {
   const nodes = new Map<string, SVGElement[]>();
@@ -59,32 +75,29 @@ function buildStage(svg: SVGSVGElement): Stage {
   });
 
   const all = [...svg.querySelectorAll<SVGPathElement>("path[data-from][data-to]")];
-  all.forEach((p) => {
-    if (!p.classList.contains("arch-edge--async")) p.setAttribute("pathLength", "1");
-  });
+  const lengths = new Map(all.map((p) => [p, p.getTotalLength()]));
   const main = all.filter((p) => !p.dataset.loop);
   const loops = all
     .filter((p) => p.dataset.loop)
     .sort((a, b) => Number(a.dataset.loop) - Number(b.dataset.loop));
 
-  // Sources: nodes with no incoming main edge light first, in document order.
   const incoming = new Map<string, SVGPathElement[]>();
   main.forEach((p) => incoming.set(p.dataset.to!, [...(incoming.get(p.dataset.to!) ?? []), p]));
   const inLoop = new Set(loops.flatMap((p) => [p.dataset.from!, p.dataset.to!]));
   const lit = new Map<string, number>();
   let stagger = 0;
   nodes.forEach((_, id) => {
-    if (!incoming.has(id) && !inLoop.has(id)) lit.set(id, stagger++ * 80);
+    if (!incoming.has(id) && !inLoop.has(id)) lit.set(id, stagger++ * 110);
   });
 
-  // Relax: an edge starts once its source is lit; a node lights after its last incoming edge lands.
+  // An edge leaves once its source is lit; a node lights when its last incoming edge lands.
   const edgeTimes = new Map<SVGPathElement, [number, number]>();
   for (let pass = 0; pass < nodes.size + 1; pass++) {
     main.forEach((p) => {
       const from = lit.get(p.dataset.from!);
       if (from === undefined || edgeTimes.has(p)) return;
-      const start = from + LIGHT * 0.6 + HOP * 0.4;
-      edgeTimes.set(p, [start, start + EDGE]);
+      const start = from + HANDOFF;
+      edgeTimes.set(p, [start, start + edgeDuration(lengths.get(p)!)]);
     });
     incoming.forEach((paths, id) => {
       if (lit.has(id) || !paths.every((p) => edgeTimes.has(p))) return;
@@ -92,121 +105,217 @@ function buildStage(svg: SVGSVGElement): Stage {
     });
   }
 
-  let cursor = Math.max(0, ...lit.values()) + LIGHT;
+  const pulses = new Map<string, number[]>();
+  let cursor = Math.max(0, ...lit.values(), ...[...edgeTimes.values()].map(([, end]) => end)) + LIGHT;
   loops.forEach((p) => {
     let start = cursor + LOOP_GAP;
     const from = p.dataset.from!;
     const to = p.dataset.to!;
-    // A node that only takes part in the feedback loop appears when the loop reaches it.
     if (!lit.has(from)) {
       lit.set(from, start);
-      start += LIGHT;
+      start += HANDOFF + LIGHT * 0.5;
     }
-    edgeTimes.set(p, [start, start + LOOP_EDGE]);
-    if (!lit.has(to)) lit.set(to, start + LOOP_EDGE);
-    cursor = start + LOOP_EDGE;
+    const end = start + edgeDuration(lengths.get(p)!) * 1.15;
+    edgeTimes.set(p, [start, end]);
+    if (!lit.has(to)) lit.set(to, end);
+    else pulses.set(to, [...(pulses.get(to) ?? []), end]);
+    cursor = end;
   });
-  // Anything unreachable still ends lit.
   nodes.forEach((_, id) => {
     if (!lit.has(id)) lit.set(id, cursor);
   });
 
-  const edges: Edge[] = all
-    .filter((p) => edgeTimes.has(p))
-    .map((path) => {
-      const [start, end] = edgeTimes.get(path)!;
-      const key = `${path.dataset.from}>${path.dataset.to}`;
-      return {
-        path,
-        from: path.dataset.from!,
-        to: path.dataset.to!,
-        start,
-        end,
-        dashed: path.classList.contains("arch-edge--async"),
-        labels: [...svg.querySelectorAll<SVGElement>(`[data-edge-label="${key}"]`)],
-        packet: null,
-        length: 0,
-      };
-    });
+  const edges: Edge[] = all.map((path) => {
+    const [start, end] = edgeTimes.get(path)!;
+    const key = `${path.dataset.from}>${path.dataset.to}`;
+    return {
+      path,
+      from: path.dataset.from!,
+      to: path.dataset.to!,
+      start,
+      end,
+      length: lengths.get(path)!,
+      labels: [...svg.querySelectorAll<SVGElement>(`[data-edge-label="${key}"]`)],
+      maskPath: null,
+      mask: null,
+      packet: null,
+      arrow: null,
+      samples: null,
+    };
+  });
 
-  const total = Math.max(cursor, ...edges.map((e) => e.end), ...lit.values()) + PULSE;
-  return { svg, lit, nodes, edges, total };
+  const lastGlow = Math.max(...lit.values(), ...[...pulses.values()].flat());
+  const total = Math.max(cursor, ...edges.map((e) => e.end + ARROW_IN), lastGlow + GLOW_IN + GLOW_HOLD + GLOW_OUT);
+  return { svg, lit, pulses, nodes, edges, total, prepared: false };
 }
 
-function ensurePackets(stage: Stage) {
+let maskId = 0;
+
+/**
+ * Build the animation-only helpers: a mask that reveals each edge along its length (so solid
+ * and dashed lines draw the same way), a travelling packet, and a separate arrowhead that can
+ * fade in instead of popping. All are removed again by clear().
+ */
+function prepare(stage: Stage) {
+  if (stage.prepared) return;
+  stage.prepared = true;
+  const svg = stage.svg;
+  let defs = svg.querySelector("defs");
+  if (!defs) defs = svg.insertBefore(document.createElementNS(SVG_NS, "defs"), svg.firstChild);
+
   stage.edges.forEach((edge) => {
-    if (edge.packet) return;
-    edge.length = edge.path.getTotalLength();
-    const packet = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    // Sample geometry before anything changes the path's length units.
+    const count = Math.max(24, Math.ceil(edge.length / 3));
+    const samples = new Float32Array((count + 1) * 2);
+    for (let i = 0; i <= count; i++) {
+      const pt = edge.path.getPointAtLength((edge.length * i) / count);
+      samples[i * 2] = pt.x;
+      samples[i * 2 + 1] = pt.y;
+    }
+    edge.samples = samples;
+    const n = count;
+    const tip = { x: samples[n * 2], y: samples[n * 2 + 1] };
+    const back = { x: samples[(n - 1) * 2], y: samples[(n - 1) * 2 + 1] };
+
+    if (edge.path.classList.contains("arch-edge--async")) {
+      // Dashed lines can't use their own dash offset to draw in, so reveal them through a
+      // mask clipped tightly to the edge (a small region keeps the per-frame cost low).
+      const bb = edge.path.getBBox();
+      const id = `fig-mask-${++maskId}`;
+      const mask = document.createElementNS(SVG_NS, "mask");
+      mask.setAttribute("id", id);
+      mask.setAttribute("maskUnits", "userSpaceOnUse");
+      mask.setAttribute("x", String(bb.x - 8));
+      mask.setAttribute("y", String(bb.y - 8));
+      mask.setAttribute("width", String(bb.width + 16));
+      mask.setAttribute("height", String(bb.height + 16));
+      const reveal = document.createElementNS(SVG_NS, "path");
+      reveal.setAttribute("d", edge.path.getAttribute("d")!);
+      reveal.setAttribute("pathLength", "1");
+      reveal.setAttribute("fill", "none");
+      reveal.setAttribute("stroke", "#fff");
+      reveal.setAttribute("stroke-width", "6");
+      reveal.setAttribute("stroke-dasharray", "1 2");
+      reveal.style.strokeDashoffset = "1";
+      mask.appendChild(reveal);
+      defs!.appendChild(mask);
+      edge.mask = mask;
+      edge.maskPath = reveal;
+      edge.path.setAttribute("mask", `url(#${id})`);
+    } else {
+      // Solid lines draw in with their own dash offset: no mask, nearly free.
+      edge.path.setAttribute("pathLength", "1");
+      edge.path.style.strokeDasharray = "1 2";
+      edge.path.style.strokeDashoffset = "1";
+      edge.maskPath = edge.path;
+    }
+    edge.path.style.markerEnd = "none";
+
+    // Arrowhead drawn at the end point, oriented along the final tangent.
+    const angle = (Math.atan2(tip.y - back.y, tip.x - back.x) * 180) / Math.PI;
+    const arrow = document.createElementNS(SVG_NS, "path");
+    // Match the static marker exactly (8-unit box, ref 7,4, 6 units wide in stroke widths),
+    // so swapping back to the marker at the end is invisible.
+    const k = (6 / 8) * (parseFloat(getComputedStyle(edge.path).strokeWidth) || 1.6);
+    const pt = (x: number, y: number) => `${((x - 7) * k).toFixed(2)} ${((y - 4) * k).toFixed(2)}`;
+    arrow.setAttribute("d", `M ${pt(0, 0)} L ${pt(8, 4)} L ${pt(0, 8)} Z`);
+    arrow.setAttribute("class", "fig-arrow");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.setAttribute("transform", `translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)}) rotate(${angle.toFixed(1)})`);
+    arrow.style.opacity = "0";
+    svg.appendChild(arrow);
+    edge.arrow = arrow;
+
+    const packet = document.createElementNS(SVG_NS, "circle");
     packet.setAttribute("r", "3.6");
+    packet.setAttribute("cx", "0");
+    packet.setAttribute("cy", "0");
     packet.setAttribute("class", "fig-packet");
     packet.setAttribute("aria-hidden", "true");
     packet.style.opacity = "0";
-    stage.svg.appendChild(packet);
+    svg.appendChild(packet);
     edge.packet = packet;
   });
+}
+
+/** Write a style only when it changes, so idle elements cost nothing per frame. */
+function set(el: SVGElement, prop: string, value: string) {
+  const cache = ((el as SVGElement & { __fig?: Record<string, string> }).__fig ??= {});
+  if (cache[prop] === value) return;
+  cache[prop] = value;
+  el.style.setProperty(prop, value);
+}
+
+function glowAt(t: number, at: number) {
+  if (t < at) return 0;
+  const rise = easeOut(seg(t, at, at + GLOW_IN));
+  const fall = 1 - easeInOut(seg(t, at + GLOW_IN + GLOW_HOLD, at + GLOW_IN + GLOW_HOLD + GLOW_OUT));
+  return Math.min(rise, fall);
 }
 
 function render(stage: Stage, t: number) {
   stage.nodes.forEach((els, id) => {
     const at = stage.lit.get(id) ?? 0;
-    const p = easeOut(seg(t, at, at + LIGHT));
-    const active = t >= at && t < at + PULSE;
+    const p = easeOut(seg(t, at - 60, at + LIGHT));
+    const glow = Math.max(glowAt(t, at), ...(stage.pulses.get(id) ?? []).map((pt) => glowAt(t, pt)));
+    const opacity = (DIM + (1 - DIM) * p).toFixed(3);
+    const hl = glow.toFixed(3);
     els.forEach((el) => {
-      el.style.opacity = (DIM + (1 - DIM) * p).toFixed(3);
-      el.classList.toggle("is-active", active);
+      set(el, "opacity", opacity);
+      set(el, "--fig-glow", hl);
     });
-  });
-  // Feedback edges re-pulse their target when they land.
-  stage.edges.forEach((edge) => {
-    if (!edge.path.dataset.loop) return;
-    if (t >= edge.end && t < edge.end + PULSE) {
-      stage.nodes.get(edge.to)?.forEach((el) => el.classList.add("is-active"));
-    }
   });
 
   stage.edges.forEach((edge) => {
     const raw = seg(t, edge.start, edge.end);
     const p = easeInOut(raw);
-    const path = edge.path;
-    if (edge.dashed) {
-      path.style.opacity = raw <= 0 ? "0" : (0.25 + 0.75 * p).toFixed(3);
-    } else {
-      path.style.visibility = raw <= 0 ? "hidden" : "";
-      path.style.strokeDasharray = "1 1";
-      path.style.strokeDashoffset = String(1 - p);
-    }
-    path.style.markerEnd = raw >= 1 ? "" : "none";
-    edge.labels.forEach((label) => {
-      label.style.opacity = easeOut(seg(t, edge.end - 120, edge.end + 200)).toFixed(3);
-    });
+    if (edge.maskPath) set(edge.maskPath, "stroke-dashoffset", (1 - p).toFixed(4));
+    if (edge.arrow) set(edge.arrow, "opacity", easeOut(seg(t, edge.end - 40, edge.end + ARROW_IN)).toFixed(3));
+    edge.labels.forEach((label) => set(label, "opacity", easeOut(seg(t, edge.end - 80, edge.end + 320)).toFixed(3)));
     if (edge.packet) {
-      const moving = raw > 0 && raw < 1;
-      edge.packet.style.opacity = moving ? "1" : "0";
-      if (moving) {
-        const point = path.getPointAtLength(p * edge.length);
-        edge.packet.setAttribute("cx", point.x.toFixed(1));
-        edge.packet.setAttribute("cy", point.y.toFixed(1));
+      // Fade in as it leaves, fade out as it arrives: no pop at either end.
+      const fade = Math.min(seg(raw, 0, 0.12), 1 - seg(raw, 0.82, 1));
+      set(edge.packet, "opacity", raw > 0 && raw < 1 ? fade.toFixed(3) : "0");
+      if (raw > 0 && raw < 1 && edge.samples) {
+        const n = edge.samples.length / 2 - 1;
+        const f = p * n;
+        const i = Math.min(n - 1, Math.floor(f));
+        const k = f - i;
+        const x = edge.samples[i * 2] + (edge.samples[i * 2 + 2] - edge.samples[i * 2]) * k;
+        const y = edge.samples[i * 2 + 1] + (edge.samples[i * 2 + 3] - edge.samples[i * 2 + 1]) * k;
+        set(edge.packet, "transform", `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`);
       }
     }
   });
 }
 
-/** Restore the server-rendered final frame. */
+/** Remove every helper and inline style: back to the server-rendered final frame. */
 function clear(stage: Stage) {
   stage.nodes.forEach((els) =>
     els.forEach((el) => {
-      el.style.opacity = "";
-      el.classList.remove("is-active");
+      el.style.removeProperty("opacity");
+      el.style.removeProperty("--fig-glow");
+      delete (el as SVGElement & { __fig?: unknown }).__fig;
     }),
   );
   stage.edges.forEach((edge) => {
-    const s = edge.path.style;
-    s.opacity = s.visibility = s.strokeDasharray = s.strokeDashoffset = s.markerEnd = "";
-    edge.labels.forEach((label) => (label.style.opacity = ""));
+    edge.path.removeAttribute("mask");
+    edge.path.removeAttribute("pathLength");
+    edge.path.style.removeProperty("marker-end");
+    edge.path.style.removeProperty("stroke-dasharray");
+    edge.path.style.removeProperty("stroke-dashoffset");
+    delete (edge.path as SVGElement & { __fig?: unknown }).__fig;
+    edge.labels.forEach((label) => {
+      label.style.removeProperty("opacity");
+      delete (label as SVGElement & { __fig?: unknown }).__fig;
+    });
+    edge.mask?.remove();
     edge.packet?.remove();
-    edge.packet = null;
+    edge.arrow?.remove();
+    edge.mask = edge.maskPath = edge.packet = edge.arrow = null;
+    edge.samples = null;
   });
+  stage.prepared = false;
 }
 
 function mount(root: HTMLElement) {
@@ -282,7 +391,7 @@ function mount(root: HTMLElement) {
       stage = stageFor(next);
     }
     if (from !== undefined) t = from;
-    ensurePackets(stage);
+    prepare(stage);
     state = "playing";
     last = 0;
     sync();
@@ -314,7 +423,7 @@ function mount(root: HTMLElement) {
   (root as HTMLElement & { __figure?: unknown }).__figure = {
     seek(ms: number) {
       cancelAnimationFrame(raf);
-      ensurePackets(stage);
+      prepare(stage);
       t = Math.max(0, Math.min(ms, stage.total));
       state = "paused";
       render(stage, t);
@@ -348,6 +457,7 @@ function mount(root: HTMLElement) {
 
   // Show the opening frame before the figure scrolls in, so the first view is not a jump.
   state = "idle";
+  prepare(stage);
   render(stage, 0);
   caption(0);
   sync();
@@ -355,7 +465,10 @@ function mount(root: HTMLElement) {
   new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+        // 30% of the figure, or half the screen for figures taller than the viewport.
+        const enough =
+          entry.intersectionRatio >= 0.3 || entry.intersectionRect.height >= window.innerHeight * 0.5;
+        if (entry.isIntersecting && enough) {
           if (state === "idle") play(0);
           else if (state === "paused" && !userPaused) play();
         } else if (!entry.isIntersecting && state === "playing") {
@@ -363,7 +476,7 @@ function mount(root: HTMLElement) {
         }
       });
     },
-    { threshold: [0, 0.3] },
+    { threshold: [0, 0.1, 0.2, 0.3, 0.5] },
   ).observe(root);
 }
 

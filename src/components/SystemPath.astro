@@ -46,7 +46,6 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
   <figure
     class:list={["architecture-frame surface-card", hasDiagram && "architecture-frame--image"]}
     data-figure={hasDiagram ? undefined : ""}
-    data-reveal
   >
     <figcaption class="figure-head">
       <p class="eyebrow">{label}</p>
@@ -526,10 +525,17 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
   }
   [data-figure-caption] > p {
     opacity: 0;
+    transform: translateY(3px);
+    transition:
+      opacity 160ms ease-in,
+      transform 160ms ease-in;
   }
   [data-figure-caption] > p.is-current {
     opacity: 1;
-    transition: opacity 280ms var(--ease-out);
+    transform: none;
+    transition:
+      opacity 320ms var(--ease-out) 140ms,
+      transform 320ms var(--ease-out) 140ms;
   }
   .caption-num {
     margin-right: 0.35rem;
@@ -576,9 +582,19 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
   }
   :global(.fig-packet) {
     fill: var(--accent);
-    stroke: var(--surface);
+    stroke: var(--paper-2);
     stroke-width: 1.5;
     pointer-events: none;
+    will-change: transform, opacity;
+  }
+  :global(.fig-arrow) {
+    fill: var(--accent);
+    pointer-events: none;
+  }
+  /* While the engine drives the frame, CSS transitions would lag behind it and stutter. */
+  [data-figure]:not([data-figure-state="done"]) .arch-node rect,
+  [data-figure]:not([data-figure-state="done"]) .arch-chip {
+    transition: none;
   }
   .architecture-diagram--wide {
     min-width: 760px;
@@ -591,8 +607,8 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
     transition: opacity 160ms;
   }
   .arch-chip rect {
-    fill: var(--surface);
-    stroke: var(--line-strong);
+    fill: color-mix(in srgb, var(--surface), var(--accent) calc(var(--fig-glow, 0) * 9%));
+    stroke: color-mix(in srgb, var(--line-strong), var(--accent) calc(var(--fig-glow, 0) * 100%));
     stroke-width: 1;
   }
   .arch-chip--external rect {
@@ -627,8 +643,12 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
     outline: none;
   }
   .arch-node rect {
-    fill: var(--surface);
-    stroke: color-mix(in oklch, var(--line-strong), var(--ink) 38%);
+    fill: color-mix(in srgb, var(--surface), var(--accent) calc(var(--fig-glow, 0) * 11%));
+    stroke: color-mix(
+      in srgb,
+      color-mix(in oklch, var(--line-strong), var(--ink) 38%),
+      var(--accent) calc(var(--fig-glow, 0) * 100%)
+    );
     stroke-width: 1.2;
     transition: stroke 160ms, fill 160ms;
   }
@@ -637,17 +657,16 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
     stroke-width: 1.6;
   }
   .arch-node:hover rect,
-  .arch-node:global(.is-linked) rect,
-  .arch-node:global(.is-active) rect {
+  .arch-node:global(.is-linked) rect {
     stroke: var(--accent);
     stroke-width: 2;
-    fill: color-mix(in oklch, var(--surface), var(--accent) 9%);
+    fill: color-mix(in srgb, var(--surface), var(--accent) 9%);
   }
   .arch-node:focus-visible rect {
     stroke: var(--ink);
     stroke-width: 2.5;
     stroke-dasharray: none;
-    fill: color-mix(in oklch, var(--surface), var(--accent) 9%);
+    fill: color-mix(in srgb, var(--surface), var(--accent) 9%);
   }
   .node-num {
     fill: var(--accent);

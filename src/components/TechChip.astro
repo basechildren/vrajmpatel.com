@@ -22,7 +22,7 @@ const [, , w, h] = icon ? icon.viewBox.split(" ").map(Number) : [0, 0, 1, 1];
         style={`--brand:${icon.light};--brand-dark:${icon.dark}`}
       >
         {icon.paths.map((path) => (
-          <path d={path.d} fill={path.fill ?? "currentColor"} />
+          <path d={path.d} fill={path.fill ?? "currentColor"} transform={path.transform} />
         ))}
       </svg>
     )

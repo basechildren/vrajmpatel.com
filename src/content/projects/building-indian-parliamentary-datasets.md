@@ -6,7 +6,7 @@ order: 2
 visibility: 'public'
 presentation: 'case-study'
 topology: 'parliamentary'
-tech: ['Python', 'Selenium', 'SQLite', 'Amazon Transcribe', 'Amazon Translate', 'Amazon S3', 'PyMuPDF']
+tech: ['Python', 'Selenium', 'SQLite', 'Amazon Transcribe', 'Amazon Translate', 'Amazon S3', 'PyMuPDF', 'Google Speech-to-Text', 'Azure Speech', 'Deepgram Nova-2', 'NeuralSpace', 'Whisper']
 summary: "Restartable speech and archival pipelines transforming 200+ hours of Hindi campaign audio and 1951–2024 parliamentary PDFs into auditable research datasets."
 contribution: "Led 6-engine ASR benchmarking at CU Studio Lab, built the AWS speech pipeline at CU IBS, and engineered Princeton’s fault-tolerant parliamentary scraper and normalization stack."
 setting: "CU Boulder Studio Lab & IBS · Princeton University"

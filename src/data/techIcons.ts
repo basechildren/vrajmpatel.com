@@ -7,7 +7,7 @@
  */
 export interface TechIcon {
   viewBox: string;
-  paths: { d: string; fill?: string }[];
+  paths: { d: string; fill?: string; transform?: string }[];
   light: string;
   dark: string;
 }
@@ -174,6 +174,19 @@ export const techIcons: Record<string, TechIcon> = {
     light: "#EE0000",
     dark: "#FF4D4D",
   },
+  "Azure Speech": {
+    viewBox: "0 0 128 128",
+    paths: [{ d: "M46.09.002h40.685L44.541 125.137a6.485 6.485 0 01-6.146 4.413H6.733a6.482 6.482 0 01-5.262-2.699 6.474 6.474 0 01-.876-5.848L39.944 4.414A6.488 6.488 0 0146.09 0z", fill: "#0F5BA6", transform: "translate(.587 4.468) scale(.91904)" }, { d: "M97.28 81.607H37.987a2.743 2.743 0 00-1.874 4.751l38.1 35.562a5.991 5.991 0 004.087 1.61h33.574z", fill: "#0078D4" }, { d: "M98.055 4.408A6.476 6.476 0 0091.917.002H46.575a6.478 6.478 0 016.137 4.406l39.35 116.594a6.476 6.476 0 01-6.137 8.55h45.344a6.48 6.48 0 006.136-8.55z", fill: "#2FA6E6", transform: "translate(.587 4.468) scale(.91904)" }],
+    light: "#0078D4",
+    dark: "#0078D4",
+  },
+  "Deepgram Nova-2": {
+    viewBox: "0 0 24 24",
+    paths: [{ d: "M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z" }],
+    light: "#0FAF6E",
+    dark: "#13EF93",
+  },
+  "Google Speech-to-Text": googleCloudIcon,
   "Cloud Run": googleCloudIcon,
   "Firestore": googleCloudIcon,
   "Amazon Transcribe": awsIcon,

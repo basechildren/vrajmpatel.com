@@ -9,6 +9,9 @@ export const isCaseStudy = (entry: CollectionEntry<"projects">) =>
 export const isCodeProject = (entry: CollectionEntry<"projects">) =>
   entry.data.presentation === "code";
 
+export const hasDetailPage = (entry: CollectionEntry<"projects">) =>
+  isCaseStudy(entry) || (isCodeProject(entry) && entry.data.breakdown === true);
+
 export const isPublicExperience = (entry: CollectionEntry<"experience">) =>
   entry.data.visibility === "public";
 

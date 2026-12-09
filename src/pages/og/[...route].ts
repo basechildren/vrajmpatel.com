@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { OGImageRoute } from "astro-og-canvas";
 import { getCollection } from "astro:content";
-import { isCaseStudy, isPublicProject } from "../../lib/projects";
+import { hasDetailPage, isPublicProject } from "../../lib/projects";
 
 interface OgEntry {
   title: string;
@@ -52,7 +52,7 @@ const staticPages: Record<string, OgEntry> = {
 
 const collection = (await getCollection("projects"))
   .filter(isPublicProject)
-  .filter(isCaseStudy);
+  .filter(hasDetailPage);
 
 const projectPages = Object.fromEntries(
   collection.map(({ id, data }) => [

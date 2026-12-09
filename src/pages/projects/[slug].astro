@@ -8,13 +8,13 @@ import TicketOpsPreview from "../../components/TicketOpsPreview.astro";
 import PipelineWorkbenchPreview from "../../components/PipelineWorkbenchPreview.astro";
 import SeeMyRacePreview from "../../components/SeeMyRacePreview.astro";
 import { selectedEngineering } from "../../data/recruiter";
-import { isCaseStudy, isPublicProject, sortProjects } from "../../lib/projects";
+import { hasDetailPage, isCaseStudy, isPublicProject, sortProjects } from "../../lib/projects";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
   const projects = (await getCollection("projects"))
     .filter(isPublicProject)
-    .filter(isCaseStudy);
+    .filter(hasDetailPage);
   return projects.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },

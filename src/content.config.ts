@@ -53,6 +53,8 @@ const projects = defineCollection({
     /** Short label shown beside organization marks on project cards. */
     settingLabel: z.string().optional(),
     award: z.string().optional(),
+    /** Code projects with a written breakdown get their own detail page. */
+    breakdown: z.boolean().optional(),
     orgs: z.array(z.enum(['cu-boulder', 'princeton'])).optional(),
     status: z.string().optional(),
     overview: z.object({ problem: z.string(), built: z.string() }).optional(),

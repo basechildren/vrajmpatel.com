@@ -109,6 +109,20 @@ const orgs = entry.data.orgs ?? [];
         </ul>
       )}
       <div class="code-card-footer">
+        {entry.data.breakdown && (
+          <a
+            href={`/projects/${entry.id}/`}
+            class="text-link"
+            data-astro-prefetch
+            data-ph-event="project_opened"
+            data-ph-project={entry.id}
+            data-ph-placement="code_shelf"
+          >
+            <span class="link-label">Read breakdown</span>
+            <span class="sr-only"> — {entry.data.title}</span>
+            <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
+          </a>
+        )}
         {entry.data.github && (
           <a
             href={entry.data.github}

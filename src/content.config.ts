@@ -31,6 +31,7 @@ const projects = defineCollection({
       'Machine Learning',
       'Software Engineering',
       'Systems Infrastructure',
+      'Distributed Systems',
       'Research',
     ]),
     visibility: z.enum(['public', 'archived']),

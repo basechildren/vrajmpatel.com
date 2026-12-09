@@ -28,6 +28,7 @@ export function domainFilterGroup(
     case "Machine Learning":
       return "applied-ml";
     case "Systems Infrastructure":
+    case "Distributed Systems":
       return "infrastructure";
     default:
       return "backend-data";

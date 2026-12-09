@@ -86,7 +86,9 @@ test("flagship case studies render bespoke interactive previews and branching to
   assert.match(ticket, /0\.7563/);
   assert.match(ticket, /10,803/);
   assert.match(ticket, /24\.2 ms p50/);
-  assert.match(ticket, /04 POLICY GATE/);
+  assert.match(ticket, /04 OPERATOR CONSOLE/);
+  assert.match(ticket, /05 POLICY GATE/);
+  assert.match(ticket, /06 MODEL RELEASE/);
   assert.doesNotMatch(ticket, /ph-no-capture/, "case study previews must remain observable by analytics");
 
   assert.match(parliament, /data-pipeline-preview/);

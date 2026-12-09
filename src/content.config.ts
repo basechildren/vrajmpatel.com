@@ -24,7 +24,7 @@ const experience = defineCollection({
 
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     domain: z.enum([
       'Data Engineering',
@@ -62,6 +62,13 @@ const projects = defineCollection({
     systemPathHeading: z.string().optional(),
     systemPathDescription: z.string().optional(),
     topology: z.enum(['ticket-ops', 'parliamentary', 'seemyrace', 'linear']).optional(),
+    /** A real system diagram, shown in place of the generated topology. */
+    architectureImage: image().optional(),
+    architectureAlt: z.string().optional(),
+    /** One product screenshot with a short caption. */
+    screenshot: z
+      .object({ src: image(), alt: z.string(), caption: z.string().optional() })
+      .optional(),
     proof: z
       .array(
         z.object({

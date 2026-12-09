@@ -5,6 +5,8 @@ import { test } from "node:test";
 const budgets = [
   { file: "../src/assets/profile.jpg", maxBytes: 200_000 },
   { file: "../src/assets/seemyrace-production-site-poster.webp", maxBytes: 120_000 },
+  { file: "../src/assets/leadpulse/system-map.webp", maxBytes: 120_000 },
+  { file: "../src/assets/leadpulse/console-inbox.webp", maxBytes: 180_000 },
   { file: "../public/resume.pdf", maxBytes: 150_000 },
   { file: "../public/resumes/software.pdf", maxBytes: 150_000 },
   { file: "../public/resumes/data.pdf", maxBytes: 150_000 },

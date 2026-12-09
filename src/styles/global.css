@@ -945,7 +945,9 @@
   color: var(--ink);
 }
 
-.case-body p + p {
+.case-body p + p,
+.case-body ul + p,
+.case-body table + p {
   margin-top: 1rem;
 }
 
@@ -993,6 +995,36 @@
   align-items: center;
   color: var(--ink);
   font-weight: 500;
+}
+
+.case-body table {
+  width: 100%;
+  max-width: 40rem;
+  margin-block: 1.25rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-body th,
+.case-body td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.case-body th:first-child,
+.case-body td:first-child {
+  text-align: left;
+}
+
+.case-body th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* GitHub activity calendar */

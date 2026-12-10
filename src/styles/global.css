@@ -347,6 +347,22 @@
   color: var(--copy);
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 419px) {
+  .hero-actions .button-primary {
+    flex: 1 0 100%;
+  }
+  .hero-actions .button-secondary {
+    flex: 1 1 0;
+  }
+}
+
 /* Hero credentials: school mark, GPA figure, citizenship flag */
 .credential-list {
   display: grid;

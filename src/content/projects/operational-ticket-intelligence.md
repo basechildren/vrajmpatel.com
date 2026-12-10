@@ -7,6 +7,7 @@ visibility: 'public'
 presentation: 'case-study'
 topology: 'ticket-ops'
 privateRepo: true
+access: "The code stays private because the system runs on a live internal help desk at CU Boulder IBS. The interactive preview below uses made-up tickets, and every number on this page comes from the internal evaluation. I'm glad to walk through the code and design in an interview."
 tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'OpenShift (AWS ROSA)', 'SQLAlchemy', 'Recharts', 'PyTorch / BERT', 'Docker']
 summary: "A support-operations platform combining source reconciliation, advisory BERT ticket routing, and low-payload workload analytics behind human-in-the-loop controls."
 contribution: "Sole architect across FastAPI ingestion, PostgreSQL state modeling, BERT/XGBoost model evaluation, React/Recharts analytics, and fail-closed write controls."

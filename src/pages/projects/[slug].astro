@@ -138,6 +138,15 @@ const hasHeaderResources = Boolean(
         )
       }
 
+      {
+        entry.data.access && (
+          <aside class="case-access" aria-labelledby="case-access-heading">
+            <p id="case-access-heading" class="case-access-title">No public code</p>
+            <p>{entry.data.access}</p>
+          </aside>
+        )
+      }
+
       <div class="case-context">
         {entry.data.status && <p class="case-status">{entry.data.status}</p>}
         {entry.data.setting && <p>{entry.data.setting}</p>}
@@ -352,6 +361,26 @@ const hasHeaderResources = Boolean(
     align-items: center;
     gap: 0.75rem 1.4rem;
     margin-top: 1.35rem;
+  }
+  .case-access {
+    max-width: 68ch;
+    margin-top: 1.35rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--copy);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .case-access-title {
+    margin-bottom: 0.2rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .case-context {
     margin-top: 1rem;

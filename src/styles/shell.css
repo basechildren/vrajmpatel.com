@@ -462,7 +462,8 @@
     gap: 0.25rem;
   }
   .header-resume {
-    display: none;
+    min-height: 44px;
+    padding: 0.3rem 0.75rem;
   }
   .site-main {
     padding: 2.25rem 1.25rem 3.5rem;

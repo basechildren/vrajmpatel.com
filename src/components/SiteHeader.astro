@@ -6,7 +6,13 @@ import "../styles/header-command.css";
 const pathname = Astro.url.pathname.replace(/\/?$/, "/");
 const isCurrent = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href);
-const segments = pathname
+const isNotFound = /^\/404(\.html)?\/$/.test(pathname);
+// Pages without an on-page contact section send "Contact" to the home page's.
+const hasContactSection = !isNotFound && !pathname.startsWith("/privacy/");
+const contactHref = hasContactSection ? "#contact" : "/#contact";
+const segments = isNotFound
+  ? []
+  : pathname
   .split("/")
   .filter(Boolean)
   .map((segment, index, all) => ({
@@ -40,6 +46,14 @@ const segments = pathname
               </a>
             </span>
           ))
+        }
+        {
+          isNotFound && (
+            <span class="breadcrumb-segment">
+              <span aria-hidden="true" class="breadcrumb-divider">/</span>
+              <span aria-current="page">404</span>
+            </span>
+          )
         }
       </nav>
       <div class="header-command-preview" data-command-preview aria-hidden="true" hidden>
@@ -104,7 +118,7 @@ const segments = pathname
             <span>Resumes</span>
             <span aria-hidden="true" class="mobile-arrow">→</span>
           </a>
-          <a href="#contact">
+          <a href={contactHref}>
             <span>Contact</span>
             <span aria-hidden="true" class="mobile-arrow">↓</span>
           </a>

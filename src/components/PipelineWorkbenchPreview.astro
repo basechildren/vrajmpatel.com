@@ -31,12 +31,12 @@ const shards = [
 ] as const;
 
 const engines = [
-  { name: "Amazon Transcribe + 110K Hindi CLM", note: "Selected · 40.1% → 30.1% WER on held-out rally audio", selected: true },
+  { name: "Amazon Transcribe + 110K Hindi CLM", note: "Selected · 40.1% → 30.1% WER on held out rally audio", selected: true },
   { name: "Google Cloud Speech-to-Text", note: "Evaluated · Studio Lab WER comparison", selected: false },
   { name: "Azure AI Speech", note: "Evaluated · Studio Lab WER comparison", selected: false },
   { name: "Deepgram Nova-2", note: "Evaluated · Studio Lab WER comparison", selected: false },
   { name: "NeuralSpace", note: "Evaluated · regional Indic speech evaluation", selected: false },
-  { name: "OpenAI Whisper", note: "Evaluated · open-weights baseline", selected: false },
+  { name: "OpenAI Whisper", note: "Evaluated · open weights baseline", selected: false },
 ] as const;
 ---
 
@@ -76,7 +76,7 @@ const engines = [
         </div>
       </div>
 
-      <div class="shard-table-wrap">
+      <div class="shard-table-wrap" tabindex="0" role="region" aria-label="Archive shards and checkpoint status (scrollable)">
         <table class="shard-table">
           <caption class="sr-only">Illustrative parliamentary archive shards and SQLite checkpoint recovery state</caption>
           <thead>
@@ -128,14 +128,14 @@ const engines = [
               <div class="wer-track"><div class="wer-fill wer-fill--muted" style="width: 80.2%" /></div>
             </div>
             <div class="wer-row">
-              <div class="wer-head"><span>+ 110K-word Custom Language Model</span><strong>30.1% WER (−10.0 pts)</strong></div>
+              <div class="wer-head"><span>+ 110K word Custom Language Model</span><strong>30.1% WER (−10.0 pts)</strong></div>
               <div class="wer-track"><div class="wer-fill wer-fill--ok" style="width: 60.2%" /></div>
             </div>
           </div>
           <dl class="asr-stats">
             <div><dt>Total audio processed</dt><dd>200+ hours (300+ speeches · 40+ GB)</dd></div>
             <div><dt>2024 corpus completion</dt><dd>181 / 182 speeches (~110 hours)</dd></div>
-            <div><dt>AWS processing cost</dt><dd>~$216 total (~$0.03 / audio-minute)</dd></div>
+            <div><dt>AWS processing cost</dt><dd>~$216 total (~$0.03 / audio minute)</dd></div>
           </dl>
         </div>
 

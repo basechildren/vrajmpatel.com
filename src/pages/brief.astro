@@ -9,17 +9,18 @@ const projects = (await getCollection("projects"))
   .filter(isPublicProject)
   .filter(isCaseStudy)
   .sort(sortProjects);
+import BrandIcon from "../components/BrandIcon.astro";
 ---
 
 <BaseLayout
-  title="Recruiter Brief — Vraj Patel"
-  description="60-second executive brief for technical recruiters and hiring managers: target roles, technical stack, flagship systems, Space Force/L3Harris research, and tailored resumes."
+  title="Recruiter Brief | Vraj Patel"
+  description="60 second executive brief for technical recruiters and hiring managers: target roles, technical stack, flagship systems, Space Force/L3Harris research, and tailored resumes."
   ogImage="/og/brief.png"
-  ogImageAlt="Recruiter Brief — Vraj Patel"
+  ogImageAlt="Recruiter Brief | Vraj Patel"
 >
   <article class="recruiter-brief">
     <header>
-      <p class="eyebrow">Recruiter brief · 60-second overview</p>
+      <p class="eyebrow">Recruiter brief · 60 second overview</p>
       <h1 class="page-title">{profile.name}</h1>
       <p class="brief-position">
         {profile.role} · {profile.employer.short}
@@ -37,11 +38,12 @@ const projects = (await getCollection("projects"))
           data-ph-variant="software"
           data-ph-placement="recruiter_brief"
         >
+          <BrandIcon name="resume" />
           Software Resume (PDF)
           <span class="sr-only"> (opens in a new tab)</span>
-          <span aria-hidden="true">↗</span>
         </a>
         <a href="/resume/" class="button-secondary" data-astro-prefetch>
+          <BrandIcon name="resume" />
           All 4 role resumes
         </a>
         <button type="button" class="text-link" data-print-brief hidden>
@@ -104,7 +106,7 @@ const projects = (await getCollection("projects"))
                 <p>{entry.data.contribution}</p>
                 {entry.data.proof?.[0] && (
                   <p class="brief-evidence">
-                    <strong>{entry.data.proof[0].value}</strong> — {entry.data.proof[0].label}
+                    <strong>{entry.data.proof[0].value}</strong>: {entry.data.proof[0].label}
                   </p>
                 )}
               </div>
@@ -127,7 +129,7 @@ const projects = (await getCollection("projects"))
               Built Isolation Forest &amp; LSTM anomaly models on simulated NASA NOS3 satellite telemetry mapped to SPARTA and MITRE ATT&amp;CK.
             </p>
             <p class="brief-evidence">
-              <strong>U.S. Space Force &amp; defense briefing</strong> — Co-presented in Colorado Springs to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman &amp; CrowdStrike.
+              <strong>U.S. Space Force &amp; defense briefing</strong>. Jointly presented in Colorado Springs to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman &amp; CrowdStrike.
             </p>
           </div>
         </li>
@@ -152,7 +154,7 @@ const projects = (await getCollection("projects"))
     </section>
 
     <section class="brief-resumes print:hidden" aria-labelledby="brief-resumes-heading">
-      <h2 id="brief-resumes-heading" class="section-title">Role-specific resumes</h2>
+      <h2 id="brief-resumes-heading" class="section-title">Role specific resumes</h2>
       <div class="action-row">
         {
           resumeVariants.map((variant) => (
@@ -165,9 +167,9 @@ const projects = (await getCollection("projects"))
               data-ph-variant={variant.id}
               data-ph-placement="recruiter_brief_list"
             >
+              <BrandIcon name="resume" />
               {variant.label} ({variant.pages}p PDF)
               <span class="sr-only"> (opens in a new tab)</span>
-              <span aria-hidden="true">↗</span>
             </a>
           ))
         }
@@ -177,17 +179,17 @@ const projects = (await getCollection("projects"))
     <section class="brief-education" aria-labelledby="brief-education">
       <h2 id="brief-education" class="section-title">Education</h2>
       <p>
-        <strong>{profile.education}</strong> — University of Colorado Boulder ({profile.graduation}).
+        <strong>{profile.education}</strong>, University of Colorado Boulder ({profile.graduation}).
       </p>
       <p>
-        <strong>{profile.undergraduate.degree}</strong> — {profile.undergraduate.institution} ({profile.undergraduate.date}) · {profile.undergraduate.honors}.
+        <strong>{profile.undergraduate.degree}</strong>, {profile.undergraduate.institution} ({profile.undergraduate.date}) · {profile.undergraduate.honors}.
       </p>
     </section>
 
     <section id="contact" class="brief-contact" aria-labelledby="contact-heading">
       <h2 id="contact-heading" class="section-title">Contact</h2>
       <a
-        class="text-link"
+        class="brief-contact-link"
         href={profile.linkedin}
         target="_blank"
         rel="noopener noreferrer"
@@ -195,9 +197,12 @@ const projects = (await getCollection("projects"))
         data-ph-network="linkedin"
         data-ph-placement="recruiter_brief"
       >
-        <span class="link-label">Message me on LinkedIn</span>
+        <BrandIcon name="linkedin" size={32} />
+        <span class="brief-contact-text">
+          <span class="brief-contact-label">Message me on LinkedIn</span>
+          <span class="brief-contact-handle">{profile.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</span>
+        </span>
         <span class="sr-only"> (opens in a new tab)</span>
-        <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
       </a>
       <p class="print-address">linkedin.com/in/vrajmp/ · www.vrajmpatel.com</p>
     </section>

@@ -11,7 +11,7 @@ import {
 } from "../lib/githubActivity";
 
 if (!isGitHubActivityData(snapshotJson)) {
-  throw new Error("The checked-in GitHub activity snapshot is invalid");
+  throw new Error("The checked in GitHub activity snapshot is invalid");
 }
 
 const data = snapshotJson;
@@ -48,7 +48,7 @@ const cellStyle = (day: (typeof data.days)[number]) => {
 >
   <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <p class="text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
-      <span data-activity-total>{data.totalContributions}</span> public contributions across two accounts
+      <span data-activity-total>{data.totalContributions}</span> contributions across two accounts
     </p>
   </div>
   {
@@ -117,7 +117,7 @@ const cellStyle = (day: (typeof data.days)[number]) => {
 
   <div class="mt-6" data-activity-calendar>
     <p id="activity-calendar-summary" class="sr-only">
-      Public contribution calendar from {calendarStart} through {calendarEnd}.
+      Contribution calendar from {calendarStart} through {calendarEnd}.
       {data.totalContributions} contributions across both accounts:
       {personal.totalContributions} personal and {academic.totalContributions} academic.
       {fallbackAccount && ` ${fallbackAccount.label} activity is from the last verified snapshot.`}
@@ -195,55 +195,6 @@ const cellStyle = (day: (typeof data.days)[number]) => {
       Both on the same day
     </span>
   </div>
-
-  <details class="activity-text mt-5">
-    <summary>Daily activity in text</summary>
-    <p class="muted-copy">
-      Most recent first. Days with no recorded contributions are omitted; account
-      totals and verification dates above describe this snapshot.
-    </p>
-    <div
-      class="activity-table-scroll"
-      tabindex="0"
-      role="region"
-      aria-label="Daily contribution counts"
-    >
-      <table>
-        <caption class="sr-only">
-          Contributions per day for personal and academic accounts
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Personal</th>
-            <th scope="col">Academic</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            data.days
-              .filter(
-                (day) =>
-                  day.total > 0 &&
-                  day.date >= data.range.from &&
-                  day.date <= data.range.to,
-              )
-              .slice()
-              .reverse()
-              .map((day) => (
-                <tr>
-                  <th scope="row">
-                    <time datetime={day.date}>{day.date}</time>
-                  </th>
-                  <td>{day.personalCount}</td>
-                  <td>{day.academicCount}</td>
-                </tr>
-              ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </details>
 </div>
 
 <script>
@@ -299,11 +250,6 @@ const cellStyle = (day: (typeof data.days)[number]) => {
   }
   .activity-instrument .github-activity-cell {
     border-color: var(--line);
-  }
-  .activity-instrument .activity-text {
-    background: var(--paper-2);
-    border-radius: 8px;
-    padding: 0.25rem 1rem;
   }
   @media (max-width: 639px) {
     .activity-instrument {

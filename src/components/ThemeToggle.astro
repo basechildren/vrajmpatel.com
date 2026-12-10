@@ -3,7 +3,6 @@
   data-theme-toggle
   class="theme-toggle"
   aria-label="Switch to dark mode"
-  aria-pressed="false"
 >
   <span data-theme-label>Dark</span>
 </button>
@@ -21,7 +20,6 @@
 
   const syncThemeToggle = (button: HTMLButtonElement) => {
     const isDark = document.documentElement.classList.contains("dark");
-    button.setAttribute("aria-pressed", String(isDark));
     button.setAttribute(
       "aria-label",
       isDark ? "Switch to light mode" : "Switch to dark mode",

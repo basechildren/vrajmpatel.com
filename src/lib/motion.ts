@@ -13,7 +13,7 @@ function track(element: HTMLElement, cancel: () => void) {
   };
 }
 
-/** Subtle native Web Animations API entrance reveal — zero external runtime dependency. */
+/** Subtle native Web Animations API entrance reveal with zero external runtime dependency. */
 export function reveal(element: HTMLElement, distance = 8, delay = 0) {
   if (!eligible(element) || typeof element.animate !== "function") return;
   const animation = element.animate(

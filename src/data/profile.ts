@@ -24,6 +24,7 @@ export const profile = {
   description: resumeContent.person.description,
   education: resumeContent.person.education,
   graduation: resumeContent.person.graduation,
+  graduateGpa: "4.0 GPA",
   undergraduate: {
     degree: "B.S. Computer Science, Business Minor",
     institution: "University of Colorado Boulder",

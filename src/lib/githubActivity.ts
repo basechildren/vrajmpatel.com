@@ -213,7 +213,7 @@ export function activityLabel(day: GitHubActivityDay) {
     timeZone: "UTC",
   }).format(new Date(`${day.date}T00:00:00Z`));
   const totalLabel = `${day.total} contribution${day.total === 1 ? "" : "s"}`;
-  return `${date}: ${totalLabel} — ${day.personalCount} personal, ${day.academicCount} academic`;
+  return `${date}: ${totalLabel}, ${day.personalCount} personal, ${day.academicCount} academic`;
 }
 
 export function monthMarkers(days: GitHubActivityDay[]) {

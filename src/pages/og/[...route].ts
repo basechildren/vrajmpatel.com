@@ -19,7 +19,7 @@ const monoFont = require.resolve(
 // The homepage card is rendered separately in ./home.png.ts.
 const staticPages: Record<string, OgEntry> = {
   projects: {
-    title: "Projects & Open-Source Code",
+    title: "Projects & Open Source Code",
     description:
       "Flagship architecture case studies with interactive previews and public repositories.",
   },
@@ -34,14 +34,14 @@ const staticPages: Record<string, OgEntry> = {
       "M.S. Computer Science + M.E. Engineering Management · Boulder, Colorado",
   },
   brief: {
-    title: "Recruiter Brief — Vraj Patel",
+    title: "Recruiter Brief | Vraj Patel",
     description:
-      "60-second overview of role fit, technical stack, quantified outcomes, and resumes.",
+      "60 second overview of role fit, technical stack, quantified outcomes, and resumes.",
   },
   resume: {
     title: "Role-Specific Resumes",
     description:
-      "Tailored one-page Software, Data, and ML resumes plus a comprehensive master resume.",
+      "Tailored one page Software, Data, and ML resumes plus a comprehensive master resume.",
   },
   privacy: {
     title: "Privacy & Telemetry Controls",

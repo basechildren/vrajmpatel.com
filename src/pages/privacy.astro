@@ -4,16 +4,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="Privacy — Vraj Patel"
-  description="What this site collects, how first-party PostHog and Cloudflare Workers process telemetry, and how to opt out in this browser."
+  title="Privacy | Vraj Patel"
+  description="What this site collects, how first party PostHog and Cloudflare Workers process telemetry, and how to opt out in this browser."
   ogImage="/og/privacy.png"
-  ogImageAlt="Privacy Policy and Controls — Vraj Patel"
+  ogImageAlt="Privacy Policy and Controls | Vraj Patel"
 >
   <header class="privacy-header">
     <p class="eyebrow">Site / Privacy</p>
     <h1 class="page-title">Privacy</h1>
     <p>
-      I use first-party PostHog analytics and session replay to understand how
+      I use first party PostHog analytics and session replay to understand how
       visitors explore projects, interactive demos, and resumes, and to catch
       broken controls. Analytics and session replay are on by default. You can
       opt out of either below.
@@ -28,11 +28,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <p>
         PostHog records which pages people visit, active reading time, scroll
         depth, interactive preview usage, resume opens, clicks, heatmaps,
-        page-loading performance, errors, and dead clicks—clicks that produce no
-        visible response.
+        page loading performance, errors, and dead clicks (clicks that produce no
+        visible response).
       </p>
       <p>
-        Requests to the first-party ingestion proxy (<code>e.vrajmpatel.com</code>)
+        Requests to the first party ingestion proxy (<code>e.vrajmpatel.com</code>)
         also attach coarse network and geographic metadata from Cloudflare’s edge
         (network ASN/organization, country, region, city, and timezone) so I can
         understand regional and organizational interest without browser
@@ -58,7 +58,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <h2 id="storage-heading">What this browser stores</h2>
       <p>
         Your privacy settings are saved in local storage. PostHog uses
-        first-party cookies and local storage to associate visits across pages
+        first party cookies and local storage to associate visits across pages
         in this browser until you opt out.
       </p>
       <p>
@@ -71,7 +71,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <h2 id="processor-heading">Hosting and data processing</h2>
       <p>
         GitHub Pages hosts the static site. Cloudflare Workers operates the
-        first-party ingestion proxy and resume download counter at{" "}
+        first party ingestion proxy and resume download counter at{" "}
         <code>e.vrajmpatel.com</code>, forwarding telemetry to PostHog’s US
         Cloud service.
       </p>

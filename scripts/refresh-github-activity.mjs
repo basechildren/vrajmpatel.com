@@ -336,7 +336,7 @@ export async function refreshGitHubActivity({
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const activity = await refreshGitHubActivity();
   console.log(
-    `Synced ${activity.totalContributions} public contributions from ${activity.range.from} through ${activity.range.to}`,
+    `Synced ${activity.totalContributions} contributions from ${activity.range.from} through ${activity.range.to}`,
   );
   for (const account of activity.accounts) {
     if (account.source === "verified-snapshot-fallback") {

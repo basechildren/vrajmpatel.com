@@ -11,14 +11,12 @@ test("homepage and recruiter brief surface flagship engineering impact, skills, 
   const [homepage, brief] = await Promise.all([readPage(), readPage("brief")]);
 
   assert.equal((homepage.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(homepage, /82\.63% acc/);
-  assert.match(homepage, /66% gzip cut/);
-  assert.match(homepage, /40\.1% → 30\.1% WER/);
+  assert.match(homepage, /82\.63%/);
+  assert.match(homepage, /40\.1% → 30\.1%/);
   assert.match(homepage, /Space Force/);
   assert.match(homepage, /Expected May 2028/);
   assert.match(homepage, /3\.84/);
   assert.match(homepage, /U\.S\. Citizen/);
-  assert.match(homepage, /Studio Lab · University of Colorado Boulder/);
   assert.match(homepage, /The Data Mine of the Rockies · Purdue University and L3Harris/);
   assert.match(homepage, /github\.com\/basechildren/);
   assert.match(homepage, /github\.com\/PatVraj/);
@@ -34,7 +32,7 @@ test("homepage and recruiter brief surface flagship engineering impact, skills, 
   assert.equal(new Set(ids).size, ids.length, "DOM ids must be unique on homepage");
 
   assert.match(brief, /Technical stack/);
-  assert.match(brief, /Role-specific resumes/);
+  assert.match(brief, /Role specific resumes/);
   assert.match(brief, /U\.S\. Space Force/);
   assert.match(brief, /Expected May 2028/);
   assert.match(brief, /3\.84 technical GPA/);
@@ -46,7 +44,7 @@ test("projects page separates flagship case studies from inspectable open-source
 
   assert.match(projects, /data-domain-filters/);
   assert.match(projects, /Flagship case studies/);
-  assert.match(projects, /Selected open-source/);
+  assert.match(projects, /Selected open source/);
   assert.match(projects, /github\.com\/PatVraj\/home-cloud-infra/);
   assert.match(projects, /github\.com\/PatVraj\/mental-health-nlp-pipeline/);
   assert.match(projects, /github\.com\/PatVraj\/hate-blocker/);
@@ -68,7 +66,7 @@ test("about opens with public GitHub activity, then the professional background"
     githubIndex < backgroundIndex,
     "Public GitHub activity should sit at the top of About, before the professional background",
   );
-  assert.match(about, /public contributions across two accounts/);
+  assert.match(about, /contributions across two accounts/);
   assert.match(about, /data-account-total="personal">[1-9][0-9]*/);
   assert.match(about, /data-account-total="academic">[1-9][0-9]*/);
   assert.doesNotMatch(about, /github\.com\/IBS-Vraj/);
@@ -100,7 +98,7 @@ test("flagship case studies render bespoke interactive previews and branching to
   assert.match(parliament, /data-pipeline-preview/);
   assert.match(parliament, /40\.1% → 30\.1%/);
   assert.match(parliament, /200\+ hours/);
-  assert.match(parliament, /2,526 Lok Sabha/);
+  assert.match(parliament, /2,500\+ Lok Sabha/);
   assert.match(parliament, /03 PRINCETON SCRAPER/);
 
   assert.match(race, /data-seemyrace-preview/);
@@ -108,7 +106,7 @@ test("flagship case studies render bespoke interactive previews and branching to
   assert.match(race, /32 commits/);
   assert.match(race, /PostgreSQL \+ pgvector/);
   assert.match(race, /04 FACE BRANCH/);
-  assert.match(race, /non-commercial research restrictions/);
+  assert.match(race, /noncommercial research restrictions/);
 });
 
 test("resumes, discovery documents, OG PNGs, favicons, and JSON-LD are valid across dist", async () => {

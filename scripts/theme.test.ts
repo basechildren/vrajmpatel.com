@@ -46,7 +46,7 @@ for (const stored of [null, "dark", "light", "invalid", "blocked"]) {
     assert.equal(dark, !expected);
     assert.equal(root.style.colorScheme, dark ? "dark" : "light");
     assert.equal(label.textContent, dark ? "Light" : "Dark");
-    assert.equal(attributes.get("aria-pressed"), String(dark));
+    assert.equal(attributes.has("aria-pressed"), false);
     assert.equal(attributes.get("aria-label"), dark ? "Switch to light mode" : "Switch to dark mode");
   });
 }

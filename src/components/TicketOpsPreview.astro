@@ -29,7 +29,7 @@ const first = tickets[0];
   <p class="eyebrow">Interactive preview</p>
   <h2 id="ticket-preview-heading" class="section-title">The model suggests. A person decides.</h2>
   <p class="muted-copy">
-    Pick a ticket, then approve or reject the suggested queue. Nothing is written back to Freshdesk on the model's say-so. Sample tickets are synthetic.
+    Pick a ticket, then approve or reject the suggested queue. Nothing is written back to Freshdesk on the model's say so. Sample tickets are synthetic.
   </p>
 
   <div class="showcase-surface surface-card">
@@ -116,7 +116,7 @@ const first = tickets[0];
       if (gate) {
         const state = {
           pending: ["Freshdesk write blocked until a person approves", "gate-blocked"],
-          approved: [`Approved for ${queue}. The write still waits for read-only mode to be lifted.`, "gate-ok"],
+          approved: [`Approved for ${queue}. The write still waits for read only mode to be lifted.`, "gate-ok"],
           rejected: ["Rejected. A person routes this ticket, and the label stays out of training.", "gate-warn"],
         }[decision];
         gate.textContent = state[0];

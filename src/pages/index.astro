@@ -3,13 +3,12 @@ import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import portrait from "../assets/profile.jpg";
 import ExperienceItem from "../components/ExperienceItem.astro";
-import ProofGrid from "../components/ProofGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ContactBlock from "../components/ContactBlock.astro";
 import BadgeMark from "../components/BadgeMark.astro";
 import FlagIcon from "../components/FlagIcon.astro";
+import BrandIcon from "../components/BrandIcon.astro";
 import { profile } from "../data/profile";
-import { proofPoints } from "../data/recruiter";
 import {
   isCaseStudy,
   isPublicExperience,
@@ -26,14 +25,15 @@ const featured = (await getCollection("projects", ({ data }) => data.featured))
 
 const allExperience = (await getCollection("experience"))
   .filter(isPublicExperience)
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
 ---
 
 <BaseLayout
-  title="Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer"
+  title="Vraj Patel | Systems Integration, Backend, Data & Applied ML Engineer"
   description={profile.description}
   ogImage="/og/home.png"
-  ogImageAlt="Vraj Patel — Systems Integration, Backend, Data & Applied ML Engineer"
+  ogImageAlt="Vraj Patel | Systems Integration, Backend, Data & Applied ML Engineer"
   schemaType="Person"
 >
   <section class="home-hero" aria-labelledby="intro-heading">
@@ -54,19 +54,55 @@ const allExperience = (await getCollection("experience"))
         <div>
           <p class="home-name">{profile.name}</p>
           <p class="home-meta">
-            {profile.role} · {profile.employer.short} · {profile.location}
+            {profile.role} · <span class="nowrap-inline">CU Boulder</span>
           </p>
         </div>
       </div>
 
       <h1 id="intro-heading" class="home-headline">
         Software engineer making complex <em class="display-accent">AI and data systems</em>{" "}
-        simple, reliable, and human-reviewed.
+        simple, reliable, and human reviewed.
       </h1>
 
-      <p class="home-lede">
-        Python, TypeScript, PostgreSQL, PyTorch, AWS, and OpenShift.
-      </p>
+      <div class="hero-actions">
+        <a
+          href="/resume/"
+          class="button-primary hero-action"
+          data-astro-prefetch
+          data-ph-event="resume_clicked"
+          data-ph-placement="hero"
+        >
+          <BrandIcon name="resume" />
+          View resumes
+        </a>
+        <a
+          href={profile.linkedin}
+          class="hero-logo-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-ph-event="social_profile_clicked"
+          data-ph-network="linkedin"
+          data-ph-placement="hero"
+          title="LinkedIn"
+        >
+          <BrandIcon name="linkedin" size={30} />
+          <span class="sr-only">LinkedIn (opens in a new tab)</span>
+        </a>
+        <a
+          href={profile.githubProfiles[0].href}
+          class="hero-logo-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-ph-event="social_profile_clicked"
+          data-ph-network="github"
+          data-ph-account={profile.githubProfiles[0].accountKey}
+          data-ph-placement="hero"
+          title="GitHub"
+        >
+          <BrandIcon name="github" size={30} />
+          <span class="sr-only">GitHub (opens in a new tab)</span>
+        </a>
+      </div>
 
       <ul class="credential-list" aria-label="Key credentials">
         <li class="credential-degree">
@@ -100,11 +136,11 @@ const allExperience = (await getCollection("experience"))
       <div>
         <p class="eyebrow">01 / Flagship systems</p>
         <h2 id="work-heading" class="section-title">
-          Production engineering &amp; research systems
+          Selected work
         </h2>
       </div>
       <a href="/projects/" class="text-link" data-astro-prefetch>
-        <span class="link-label">All projects &amp; open-source code</span>
+        <span class="link-label">All projects &amp; open source code</span>
         <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
       </a>
     </div>
@@ -123,21 +159,6 @@ const allExperience = (await getCollection("experience"))
   </section>
 
   <section
-    id="impact"
-    class="page-section"
-    aria-labelledby="proof-heading"
-    data-track-section="engineering_impact"
-  >
-    <div data-reveal>
-      <p class="eyebrow">02 / Engineering impact</p>
-      <h2 id="proof-heading" class="section-title">
-        Measured outcomes in machine learning, systems, cloud, and security
-      </h2>
-    </div>
-    <ProofGrid items={proofPoints} columns={4} class="mt-6" />
-  </section>
-
-  <section
     id="experience"
     class="page-section"
     aria-labelledby="experience-heading"
@@ -145,9 +166,9 @@ const allExperience = (await getCollection("experience"))
   >
     <div class="section-heading" data-reveal>
       <div>
-        <p class="eyebrow">03 / Career</p>
+        <p class="eyebrow">02 / Career</p>
         <h2 id="experience-heading" class="section-title">
-          Engineering and research appointments
+          Experience
         </h2>
       </div>
       <a href="/experience/" class="text-link" data-astro-prefetch>

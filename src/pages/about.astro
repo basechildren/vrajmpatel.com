@@ -10,10 +10,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="About — Vraj Patel"
-  description="About Vraj Patel — Systems Integration Engineer at CU Boulder IBS, pursuing M.S. Computer Science and M.E. Engineering Management."
+  title="About | Vraj Patel"
+  description="About Vraj Patel, Systems Integration Engineer at CU Boulder IBS, pursuing M.S. Computer Science and M.E. Engineering Management."
   ogImage="/og/about.png"
-  ogImageAlt="About Vraj Patel — Engineer and Researcher at CU Boulder"
+  ogImageAlt="About Vraj Patel | Engineer and Researcher at CU Boulder"
   schemaType="ProfilePage"
   breadcrumbs={[
     { name: "Home", url: "/" },
@@ -26,7 +26,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <h1 class="page-title">About</h1>
       <p class="page-lede">
         Engineer focused on reliable backend software, restartable data
-        pipelines, and human-in-the-loop applied ML systems.
+        pipelines, and human in the loop applied ML systems.
       </p>
     </div>
     <figure class="about-portrait">
@@ -50,14 +50,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     data-track-section="github_activity"
   >
     <div class="max-w-3xl">
-      <p class="eyebrow">Public repositories</p>
+      <p class="eyebrow">Repositories</p>
       <h2 id="github-activity-heading" class="section-title">
-        Public GitHub activity
+        GitHub activity
       </h2>
       <p class="muted-copy">
-        Most of my day-to-day engineering work lives in private institutional
-        repositories (CU Boulder IBS and Princeton). This calendar tracks public
-        personal and academic contributions synced four times daily.
+        Most of my day to day engineering work lives in private institutional
+        repositories (CU Boulder IBS and Princeton). This calendar counts
+        contributions on my personal and academic accounts, including private
+        repositories, synced four times daily.
       </p>
     </div>
     <GitHubActivity />
@@ -72,15 +73,37 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
         <div>
           <dt>Current role</dt>
-          <dd>{profile.role} · {profile.employer.short}</dd>
+          <dd>{profile.role}, <span class="fact-chunk">CU Boulder IBS</span></dd>
         </div>
         <div>
           <dt>Graduate study</dt>
-          <dd>{profile.education} ({profile.graduation})</dd>
+          <dd>
+            {profile.education.split(" + ").map((degree) => (
+              <span class="fact-line">{degree}</span>
+            ))}
+            <span class="fact-line fact-detail">{profile.graduation}</span>
+            <span class="fact-line fact-detail">{profile.graduateGpa}</span>
+          </dd>
         </div>
         <div>
           <dt>Undergraduate</dt>
-          <dd>{profile.undergraduate.degree} ({profile.undergraduate.date}) · {profile.undergraduate.honors}</dd>
+          <dd>
+            <span class="fact-line">
+              {profile.undergraduate.degree.split(", ").map((part, index, parts) => (
+                <Fragment>
+                  {index > 0 && " "}
+                  <span class="fact-chunk">{part}{index < parts.length - 1 ? "," : ""}</span>
+                </Fragment>
+              ))}
+            </span>
+            <span class="fact-line fact-detail">{profile.undergraduate.date}</span>
+            <span class="fact-line fact-detail">
+              {profile.undergraduate.honors.split(" · ").slice(0, -1).join(" · ")}
+            </span>
+            <span class="fact-line fact-detail">
+              {profile.undergraduate.honors.split(" · ").at(-1)}
+            </span>
+          </dd>
         </div>
       </dl>
 
@@ -110,21 +133,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             I work as a Systems Integration Engineer at CU Boulder’s Institute of
             Behavioral Science, building internal FastAPI/PostgreSQL/React
             services, operational analytics, endpoint automation, and advisory
-            machine-learning workflows.
+            machine learning workflows.
           </p>
           <p>
-            Across connected research appointments—benchmarking six Hindi speech
+            Across connected research appointments (benchmarking six Hindi speech
             engines at Studio Lab, shipping the 200+ hour AWS speech pipeline at
-            IBS, and engineering Princeton’s fault-tolerant 1951–2024
-            parliamentary archive stack—I learned to treat recovery checkpoints
-            and auditability as first-class features.{" "}
+            IBS, and engineering Princeton’s fault tolerant 1951–2024
+            parliamentary archive stack), I learned to treat recovery checkpoints
+            and auditability as first class features.{" "}
             <a class="inline-link" href="/experience/" data-astro-prefetch>
               Read the full experience timeline
             </a>
             .
           </p>
           <p>
-            Through Purdue’s Data Mine of the Rockies and L3Harris, I co-built
+            Through Purdue’s Data Mine of the Rockies and L3Harris, I jointly built
             Isolation Forest and LSTM satellite cyberattack detectors and
             presented the findings to engineers from the U.S. Space Force,
             L3Harris, Lockheed Martin, Northrop Grumman, and CrowdStrike.
@@ -147,7 +170,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </h2>
         <p class="muted-copy">
           Authoring a research paper on secure GitHub collaboration workflows
-          for institutional teams operating under federal data-protection
+          for institutional teams operating under federal data protection
           agreements.
         </p>
       </section>
@@ -228,6 +251,23 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     font-size: 0.9rem;
     line-height: 1.55;
     color: var(--ink);
+  }
+  .fact-line {
+    display: block;
+  }
+  .fact-detail {
+    margin-top: 0.1rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .fact-chunk {
+    white-space: nowrap;
+  }
+  @media (min-width: 480px) and (max-width: 767px) {
+    .about-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem 2rem;
+    }
   }
   .about-quick-links {
     display: flex;

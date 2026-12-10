@@ -46,6 +46,8 @@ const projects = defineCollection({
     paperResource: z.enum(['paper', 'funding_proposal']).optional(),
     notebook: z.url().optional(),
     privateRepo: z.boolean().optional(),
+    /** Shown when there is no public code: why, and what a reviewer can still check. */
+    access: z.string().optional(),
     tags: z.array(z.string()).optional(),
     summary: z.string().optional(),
     contribution: z.string().optional(),

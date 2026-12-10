@@ -13,7 +13,7 @@
   --accent-soft: oklch(52% 0.21 var(--hue) / 0.08);
   --signal-ok: oklch(46% 0.14 155);
   --signal-ok-soft: oklch(52% 0.14 155 / 0.10);
-  --signal-warn: oklch(52% 0.15 72);
+  --signal-warn: oklch(50% 0.15 72);
   --signal-warn-soft: oklch(64% 0.15 72 / 0.12);
   --signal-block: oklch(50% 0.19 24);
   --signal-block-soft: oklch(55% 0.19 24 / 0.10);

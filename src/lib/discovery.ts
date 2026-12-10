@@ -120,7 +120,7 @@ export function profileMarkdown(
     ]),
     ...(codeProjects.length > 0
       ? [
-          "## Selected open-source and systems code",
+          "## Selected open source and systems code",
           "",
           ...codeProjects.map(
             (entry) =>
@@ -159,7 +159,7 @@ export function llmsIndex(
     `${profile.name} is based in ${profile.location} (${profile.citizenship}). Current role: ${profile.role} at ${profile.employer.short}.`,
     `${profile.education} at CU Boulder (${profile.graduation}). ${profile.undergraduate.degree}, ${profile.undergraduate.date} (${profile.undergraduate.honors}).`,
     "",
-    "Work spans backend services, source reconciliation, operational analytics, restartable research pipelines, satellite cyberattack anomaly detection, and human-in-the-loop ML workflows.",
+    "Work spans backend services, source reconciliation, operational analytics, restartable research pipelines, satellite cyberattack anomaly detection, and human in the loop ML workflows.",
     "",
     "## Profile and experience",
     "",
@@ -171,12 +171,12 @@ export function llmsIndex(
     link(
       "Recruiter brief",
       "/brief/",
-      "60-second role fit, technical skills, education, and selected engineering impact.",
+      "60 second role fit, technical skills, education, and selected engineering impact.",
     ),
     link(
       "Projects",
       "/projects/",
-      "Flagship case studies with interactive previews plus selected open-source repositories.",
+      "Flagship case studies with interactive previews plus selected open source repositories.",
     ),
     link(
       "Experience",
@@ -197,7 +197,7 @@ export function llmsIndex(
     ...(codeProjects.length > 0
       ? [
           "",
-          "## Selected open-source code",
+          "## Selected open source code",
           "",
           ...codeProjects.map((entry) =>
             entry.data.github
@@ -244,7 +244,7 @@ export function resumeMarkdown(variant: ResumeVariant) {
   );
   const projects = new Map(content.projects.map((entry) => [entry.id, entry]));
   return [
-    `# ${profile.name} — ${variant.label}`,
+    `# ${profile.name}: ${variant.label}`,
     "",
     `> ${variant.headline}`,
     "",

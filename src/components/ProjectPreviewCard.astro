@@ -331,13 +331,14 @@ const { slug } = Astro.props;
       transform 1100ms var(--ease-out);
     transition-delay: calc(var(--pm-i, 0) * 170ms + 120ms);
   }
+  /* Start states stay partly visible, so a card never reads as empty while it waits. */
   [data-preview-motion="pending"] [data-pm="rise"] {
-    opacity: 0;
+    opacity: 0.35;
     transform: translateY(8px);
   }
   [data-preview-motion="pending"] [data-pm="fade"],
   [data-preview-motion="pending"] [data-pm="arrow"] {
-    opacity: 0;
+    opacity: 0.3;
   }
   [data-preview-motion="pending"] [data-pm="arrow"] {
     transform: translateX(-4px);
@@ -352,7 +353,7 @@ const { slug } = Astro.props;
     transform: scaleX(0);
   }
   [data-preview-motion="pending"] [data-pm="stage"] {
-    opacity: 0.25;
+    opacity: 0.35;
     transform: translateY(4px);
   }
   [data-preview-motion="play"] [data-pm="zoom"] {

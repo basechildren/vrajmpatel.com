@@ -10,7 +10,7 @@ tech: ['Flask', 'PostgreSQL + pgvector', 'InsightFace / ArcFace', 'PaddleOCR', '
 privateRepo: true
 link: 'https://seemyrace.ecolocate.org/'
 summary: "Multimodal marathon photo search matching athletes by bib number or selfie, backed by authenticated match verification and GPX course creation."
-contribution: "Owned authenticated athlete confirm/deny review, GPX-validated race creation, admin & upload/search workflows (32 commits · 7 merged PRs across 24 paths), and bib OCR/SWT evaluation."
+contribution: "Owned authenticated athlete confirm/deny review, GPX-validated race creation, admin & upload/search workflows, and bib OCR/SWT evaluation."
 setting: "CU Boulder CS Senior Capstone · now a live commercial service"
 settingLabel: 'CS Senior Capstone → Commercial Service'
 orgs: ['cu-boulder']

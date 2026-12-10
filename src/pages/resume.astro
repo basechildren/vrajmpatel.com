@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BrandIcon from "../components/BrandIcon.astro";
 import ContactBlock from "../components/ContactBlock.astro";
 import { resolveResumePdfHref, resumeVariants } from "../data/resumes";
 
@@ -45,7 +46,6 @@ const focus: Record<string, string> = {
             {variant.pages === 1 ? "One page" : "Two pages"} · PDF
           </p>
           <h2>{variant.label}</h2>
-          <p class="resume-headline">{variant.headline}</p>
           <p class="resume-focus">{focus[variant.id]}</p>
           <div class="resume-actions">
             <a
@@ -57,9 +57,9 @@ const focus: Record<string, string> = {
               data-ph-variant={variant.id}
               data-ph-placement="resume_page"
             >
+              <BrandIcon name="resume" />
               View PDF
               <span class="sr-only">: {variant.label} (opens in a new tab)</span>
-              <span aria-hidden="true">↗</span>
             </a>
             <a
               href={variant.markdown}
@@ -98,13 +98,6 @@ const focus: Record<string, string> = {
     margin-top: 0.65rem;
     font-weight: 600;
     color: var(--ink);
-  }
-  .resume-headline {
-    margin-top: 0.45rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.6;
-    color: var(--accent);
   }
   .resume-focus {
     color: var(--copy);

@@ -13,10 +13,10 @@ export const resumeVariants = content.variants.map((variant) => ({
 export type ResumeVariant = (typeof resumeVariants)[number];
 
 /**
- * Resolve a resume PDF href. When a first-party Cloudflare Worker proxy is
+ * Resolve a resume PDF href. When a first party Cloudflare Worker proxy is
  * configured via PUBLIC_POSTHOG_HOST (distinct from us.i.posthog.com), route
  * PDF links through `<proxy>/r/<variant>.pdf` so direct and clicked PDF opens
- * emit server-side edge analytics before redirecting to the static PDF.
+ * emit server side edge analytics before redirecting to the static PDF.
  */
 export function resolveResumePdfHref(
   variantId: ResumeVariantId | "default" = "software",

@@ -146,7 +146,7 @@ try {
   await page.locator('[data-ticket-action="approve"]').click();
   check(
     "TicketOps approve records the decision while the write stays held by read-only mode",
-    (await page.locator("[data-detail-gate]").textContent())?.includes("read-only") ?? false,
+    (await page.locator("[data-detail-gate]").textContent())?.includes("read only") ?? false,
   );
 
   // Parliamentary pipeline preview

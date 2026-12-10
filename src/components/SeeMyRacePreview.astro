@@ -13,7 +13,7 @@ const candidates = [
   {
     id: "IMG-021",
     signal: "face",
-    signalLabel: "ArcFace 512-d only",
+    signalLabel: "ArcFace 512D only",
     score: "0.89 cosine · bib occluded",
     note: "Runner’s bib hidden behind arm swing; pgvector face search recovered frame.",
   },
@@ -93,7 +93,7 @@ const candidates = [
     <div class="explorer-head">
       <div>
         <p class="eyebrow">My ownership · illustrative candidate set</p>
-        <h3>Per-user candidate verification &amp; GPX allowlist</h3>
+        <h3>Per user candidate verification &amp; GPX allowlist</h3>
       </div>
       <div class="signal-filters preview-controls" role="group" aria-label="Filter candidate retrieval branch">
         <button type="button" class="filter-chip" data-signal-filter="all" aria-pressed="true">All (4)</button>
@@ -180,7 +180,7 @@ const candidates = [
         const card = root.querySelector<HTMLElement>(`[data-candidate-card="${id}"]`);
         const ts = new Date().toISOString().slice(11, 19);
         if (statusEl) {
-          statusEl.textContent = `State: ${next} · verified at ${ts} UTC (user-scoped)`;
+          statusEl.textContent = `State: ${next} · verified at ${ts} UTC (user scoped)`;
         }
         if (card) card.dataset.reviewState = next;
         emitRaceDemo(`review_${next}`, "review");

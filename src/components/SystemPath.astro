@@ -67,7 +67,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
           <slot name="diagram" />
         ) : topology === "ticket-ops" ? (
 <svg data-figure-stage class="fig-wide architecture-diagram architecture-diagram--wide" viewBox="0 0 960 356" width="960" height="356" aria-labelledby="architecture-diagram-title-wide">
-            <title id="architecture-diagram-title-wide">Operational Ticket Intelligence topology: three Freshdesk paths (account export, leased poll, webhook re-fetch) feed source reconciliation, which writes durable PostgreSQL state and a hash-chained event ledger. Advisory routing (rules, then a checked model release) produces suggestions for the operator console. Approved decisions pass a fail-closed policy gate before any Freshdesk write, which production keeps read-only. Human labels flow back to the ledger, and offline training snapshots must clear a promotion gate before a new model release reaches routing.</title>
+            <title id="architecture-diagram-title-wide">Operational Ticket Intelligence topology: three Freshdesk paths (account export, leased poll, webhook refetch) feed source reconciliation, which writes durable PostgreSQL state and a hash-chained event ledger. Advisory routing (rules, then a checked model release) produces suggestions for the operator console. Approved decisions pass a fail closed policy gate before any Freshdesk write, which production keeps read only. Human labels flow back to the ledger, and offline training snapshots must clear a promotion gate before a new model release reaches routing.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
@@ -85,7 +85,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
             </g>
             <g class="arch-chip" data-fig="webhook">
               <rect x="16" y="186" width="148" height="30" rx="7" />
-              <text x="28" y="205">Webhook → re-fetch</text>
+              <text x="28" y="205">Webhook → refetch</text>
             </g>
             <g class="arch-chip arch-chip--external" data-fig="write">
               <rect x="796" y="34" width="148" height="30" rx="7" />
@@ -109,7 +109,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
             <text class="edge-lbl" data-edge-label="3>4" x="659" y="234">suggestions</text>
             <text class="edge-lbl" data-edge-label="4>5" x="812" y="300">approved decision</text>
             <text class="edge-lbl" data-edge-label="4>2" x="508" y="312" text-anchor="middle">human labels</text>
-            <text class="edge-lbl" data-edge-label="5>write" x="857" y="84" text-anchor="end">read-only · cap 0</text>
+            <text class="edge-lbl" data-edge-label="5>write" x="857" y="84" text-anchor="end">read only · cap 0</text>
 
             <a href="#architecture-step-1" class="arch-node" data-architecture-node="1" data-fig="1">
               <rect x="196" y="121" width="140" height="88" rx="10" />
@@ -142,7 +142,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
             <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5" data-fig="5">
               <rect x="786" y="121" width="158" height="88" rx="10" />
               <text class="node-num" x="798" y="143">05 POLICY GATE</text>
-              <text class="node-lbl" x="798" y="165">Fail-closed</text>
+              <text class="node-lbl" x="798" y="165">Fail closed</text>
               <text class="node-lbl" x="798" y="182">delivery guard</text>
               <text class="node-sub" x="798" y="199">approval ≠ write</text>
             </a>
@@ -162,7 +162,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
           </svg>
         ) : topology === "leadpulse" ? (
 <svg data-figure-stage class="fig-wide architecture-diagram architecture-diagram--wide" viewBox="0 0 960 356" width="960" height="356" aria-labelledby="architecture-diagram-title-wide">
-            <title id="architecture-diagram-title-wide">LeadPulse topology on Google Cloud: console and Gmail inquiries enter the API service, which writes each inquiry and an outbox record in one Firestore transaction and publishes once to Pub/Sub. The inquiry worker claims it with a lease and generation counter, answers from the lease packet with BM25S retrieval and Gemini citations, and marks the delivery in progress before the Gmail API sends the renter one reply. Questions that need a person, and uncertain sends, go to manager review. Messages that fail ten pushes land in a dead-letter topic, and a Cloud Scheduler sweep republishes stuck inquiries to the worker.</title>
+            <title id="architecture-diagram-title-wide">LeadPulse topology on Google Cloud: console and Gmail inquiries enter the API service, which writes each inquiry and an outbox record in one Firestore transaction and publishes once to Pub/Sub. The inquiry worker claims it with a lease and generation counter, answers from the lease packet with BM25S retrieval and Gemini citations, and marks the delivery in progress before the Gmail API sends the renter one reply. Questions that need a person, and uncertain sends, go to manager review. Messages that fail ten pushes land in a dead letter topic, and a Cloud Scheduler sweep republishes stuck inquiries to the worker.</title>
             <defs>
               <marker id="arch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
@@ -273,7 +273,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
             <a href="#architecture-step-1" class="arch-node" data-architecture-node="1" data-fig="1">
               <rect x="16" y="18" width="180" height="76" rx="10" />
               <text class="node-num" x="28" y="40">01 STUDIO LAB</text>
-              <text class="node-lbl" x="28" y="62">6-engine Hindi ASR</text>
+              <text class="node-lbl" x="28" y="62">six engine Hindi ASR</text>
               <text class="node-sub" x="28" y="79">WER &amp; translation eval</text>
             </a>
             <a href="#architecture-step-2" class="arch-node" data-architecture-node="2" data-fig="2">
@@ -337,7 +337,7 @@ const portraitNodes = [...portrait.nodes.values()].map((node) => ({ ...node, lin
             <a href="#architecture-step-4" class="arch-node" data-architecture-node="4" data-fig="4">
               <rect x="396" y="126" width="160" height="76" rx="10" />
               <text class="node-num" x="408" y="148">04 FACE BRANCH</text>
-              <text class="node-lbl" x="408" y="170">ArcFace 512-d</text>
+              <text class="node-lbl" x="408" y="170">ArcFace 512D</text>
               <text class="node-sub" x="408" y="187">PostgreSQL + pgvector</text>
             </a>
             <a href="#architecture-step-5" class="arch-node arch-node--guard" data-architecture-node="5" data-fig="5">

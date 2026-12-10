@@ -32,7 +32,7 @@ test("homepage and recruiter brief surface flagship engineering impact, skills, 
   assert.equal(new Set(ids).size, ids.length, "DOM ids must be unique on homepage");
 
   assert.match(brief, /Technical stack/);
-  assert.match(brief, /Role-specific resumes/);
+  assert.match(brief, /Role specific resumes/);
   assert.match(brief, /U\.S\. Space Force/);
   assert.match(brief, /Expected May 2028/);
   assert.match(brief, /3\.84 technical GPA/);
@@ -44,7 +44,7 @@ test("projects page separates flagship case studies from inspectable open-source
 
   assert.match(projects, /data-domain-filters/);
   assert.match(projects, /Flagship case studies/);
-  assert.match(projects, /Selected open-source/);
+  assert.match(projects, /Selected open source/);
   assert.match(projects, /github\.com\/PatVraj\/home-cloud-infra/);
   assert.match(projects, /github\.com\/PatVraj\/mental-health-nlp-pipeline/);
   assert.match(projects, /github\.com\/PatVraj\/hate-blocker/);
@@ -106,7 +106,7 @@ test("flagship case studies render bespoke interactive previews and branching to
   assert.match(race, /32 commits/);
   assert.match(race, /PostgreSQL \+ pgvector/);
   assert.match(race, /04 FACE BRANCH/);
-  assert.match(race, /non-commercial research restrictions/);
+  assert.match(race, /noncommercial research restrictions/);
 });
 
 test("resumes, discovery documents, OG PNGs, favicons, and JSON-LD are valid across dist", async () => {

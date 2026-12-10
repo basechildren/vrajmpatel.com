@@ -55,7 +55,7 @@ const allExperience = (await getCollection("experience"))
         <div>
           <p class="home-name">{profile.name}</p>
           <p class="home-meta">
-            {profile.role} · {profile.employer.short} · {profile.location}
+            {profile.role} · <span class="nowrap-inline">CU Boulder</span>
           </p>
         </div>
       </div>
@@ -64,10 +64,6 @@ const allExperience = (await getCollection("experience"))
         Software engineer making complex <em class="display-accent">AI and data systems</em>{" "}
         simple, reliable, and human-reviewed.
       </h1>
-
-      <p class="home-lede">
-        Python, TypeScript, PostgreSQL, PyTorch, AWS, and OpenShift.
-      </p>
 
       <div class="hero-actions">
         <a

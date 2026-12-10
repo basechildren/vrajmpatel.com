@@ -339,19 +339,15 @@
   font-size: 1.08em;
 }
 
-.home-lede {
-  margin-top: 1.15rem;
-  max-width: 56ch;
-  font-size: clamp(1rem, 1.35vw, 1.09375rem);
-  line-height: 1.75;
-  color: var(--copy);
+.nowrap-inline {
+  white-space: nowrap;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 
 .hero-actions .hero-action {

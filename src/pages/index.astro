@@ -82,28 +82,30 @@ const allExperience = (await getCollection("experience"))
         </a>
         <a
           href={profile.linkedin}
-          class="button-secondary hero-action"
+          class="hero-logo-link"
           target="_blank"
           rel="noopener noreferrer"
           data-ph-event="social_profile_clicked"
           data-ph-network="linkedin"
           data-ph-placement="hero"
+          title="LinkedIn"
         >
-          <BrandIcon name="linkedin" />
-          LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+          <BrandIcon name="linkedin" size={30} />
+          <span class="sr-only">LinkedIn (opens in a new tab)</span>
         </a>
         <a
           href={profile.githubProfiles[0].href}
-          class="button-secondary hero-action"
+          class="hero-logo-link"
           target="_blank"
           rel="noopener noreferrer"
           data-ph-event="social_profile_clicked"
           data-ph-network="github"
           data-ph-account={profile.githubProfiles[0].accountKey}
           data-ph-placement="hero"
+          title="GitHub"
         >
-          <BrandIcon name="github" />
-          GitHub<span class="sr-only"> (opens in a new tab)</span>
+          <BrandIcon name="github" size={30} />
+          <span class="sr-only">GitHub (opens in a new tab)</span>
         </a>
       </div>
 

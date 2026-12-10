@@ -17,6 +17,17 @@ const routes = [
   robots="noindex, follow"
 >
   <section class="not-found surface-card" aria-labelledby="not-found-heading">
+    <div class="nf-terminal" data-nf-terminal aria-hidden="true">
+      <p class="nf-line">
+        <span class="nf-dollar">$</span><span data-nf-command>cd /that-page/</span><span class="nf-caret" data-nf-caret></span>
+      </p>
+      <p class="nf-line nf-error" data-nf-error>
+        cd: no such route: <span data-nf-path>/that-page/</span>
+      </p>
+      <p class="nf-line nf-ls" data-nf-ls>
+        <span class="nf-dollar">$</span>ls /
+      </p>
+    </div>
     <p class="eyebrow">404 · Route not found</p>
     <h1 id="not-found-heading" class="page-title">Page not found</h1>
     <p class="page-lede">
@@ -24,8 +35,8 @@ const routes = [
     </p>
     <nav class="not-found-routes" aria-label="Available pages">
       {
-        routes.map((route) => (
-          <a href={route.href} class="text-link" data-astro-prefetch>
+        routes.map((route, i) => (
+          <a href={route.href} class="text-link" data-astro-prefetch style={`--i: ${i}`}>
             <span class="link-label">{route.label}</span>
             <span class="link-arrow link-arrow--right" aria-hidden="true">→</span>
           </a>
@@ -35,7 +46,124 @@ const routes = [
   </section>
 </BaseLayout>
 
+<script>
+  // Types the missing path into the terminal, then shows the error and an `ls /`
+  // whose "output" is the list of real pages below. Without JS, or with reduced
+  // motion, the final frame is shown as rendered.
+  const MAX_PATH = 34;
+  const TYPE_MS = 38;
+
+  const run = () => {
+    const root = document.querySelector<HTMLElement>("[data-nf-terminal]");
+    if (!root || root.dataset.nfReady === "true") return;
+    root.dataset.nfReady = "true";
+
+    const raw = decodeURI(location.pathname || "/");
+    const path = raw.length > MAX_PATH ? `${raw.slice(0, MAX_PATH - 1)}…` : raw;
+    const command = root.querySelector<HTMLElement>("[data-nf-command]");
+    const pathEl = root.querySelector<HTMLElement>("[data-nf-path]");
+    const text = `cd ${path}`;
+    if (pathEl) pathEl.textContent = path;
+    if (command) command.textContent = text;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !command) return;
+
+    const section = root.closest<HTMLElement>(".not-found");
+    section?.classList.add("nf-animate");
+    command.textContent = "";
+    let i = 0;
+    const tick = () => {
+      i += 1;
+      command.textContent = text.slice(0, i);
+      if (i < text.length) {
+        window.setTimeout(tick, TYPE_MS);
+      } else {
+        window.setTimeout(() => section?.classList.add("nf-typed"), 220);
+      }
+    };
+    window.setTimeout(tick, 350);
+  };
+
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>
+
 <style>
+  .nf-terminal {
+    margin-bottom: 1.5rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-2);
+    font: 400 0.8125rem/1.7 var(--font-mono);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .nf-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nf-dollar {
+    color: var(--accent);
+    margin-right: 0.35rem;
+  }
+  .nf-error {
+    color: var(--signal-block);
+  }
+  .nf-ls {
+    color: var(--copy);
+  }
+  .nf-caret {
+    display: none;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 0.1em;
+    vertical-align: -0.15em;
+    background: var(--accent);
+  }
+
+  /* Animated path: only when JS has added .nf-animate and motion is allowed. */
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-animate .nf-caret {
+      display: inline-block;
+      animation: nf-blink 1s steps(1) 4;
+    }
+    .nf-animate.nf-typed .nf-caret {
+      display: none;
+    }
+    .nf-animate .nf-error,
+    .nf-animate .nf-ls,
+    .nf-animate .not-found-routes a {
+      opacity: 0;
+    }
+    .nf-animate.nf-typed .nf-error {
+      animation: nf-bump 420ms var(--ease-out) forwards;
+    }
+    .nf-animate.nf-typed .nf-ls {
+      animation: nf-in 320ms var(--ease-out) 380ms forwards;
+    }
+    .nf-animate.nf-typed .not-found-routes a {
+      animation: nf-in 360ms var(--ease-out) forwards;
+      animation-delay: calc(560ms + var(--i, 0) * 60ms);
+    }
+  }
+
+  @keyframes nf-blink {
+    50% { opacity: 0; }
+  }
+  @keyframes nf-bump {
+    0% { opacity: 0; transform: translateX(0); }
+    30% { opacity: 1; transform: translateX(-4px); }
+    55% { transform: translateX(3px); }
+    80% { transform: translateX(-1px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes nf-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .not-found {
     max-width: 44rem;
     margin: 2rem auto;

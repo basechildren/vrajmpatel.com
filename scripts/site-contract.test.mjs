@@ -66,7 +66,7 @@ test("about opens with public GitHub activity, then the professional background"
     githubIndex < backgroundIndex,
     "Public GitHub activity should sit at the top of About, before the professional background",
   );
-  assert.match(about, /public contributions across two accounts/);
+  assert.match(about, /contributions across two accounts/);
   assert.match(about, /data-account-total="personal">[1-9][0-9]*/);
   assert.match(about, /data-account-total="academic">[1-9][0-9]*/);
   assert.doesNotMatch(about, /github\.com\/IBS-Vraj/);

@@ -48,7 +48,7 @@ const cellStyle = (day: (typeof data.days)[number]) => {
 >
   <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <p class="text-lg font-semibold tracking-tight text-slate-950 dark:text-white">
-      <span data-activity-total>{data.totalContributions}</span> public contributions across two accounts
+      <span data-activity-total>{data.totalContributions}</span> contributions across two accounts
     </p>
   </div>
   {
@@ -117,7 +117,7 @@ const cellStyle = (day: (typeof data.days)[number]) => {
 
   <div class="mt-6" data-activity-calendar>
     <p id="activity-calendar-summary" class="sr-only">
-      Public contribution calendar from {calendarStart} through {calendarEnd}.
+      Contribution calendar from {calendarStart} through {calendarEnd}.
       {data.totalContributions} contributions across both accounts:
       {personal.totalContributions} personal and {academic.totalContributions} academic.
       {fallbackAccount && ` ${fallbackAccount.label} activity is from the last verified snapshot.`}

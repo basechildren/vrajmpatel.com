@@ -6,7 +6,7 @@ order: 2
 visibility: 'public'
 presentation: 'case-study'
 topology: 'parliamentary'
-access: "These pipelines were built for university research groups, so the code and datasets aren't published here. The interactive preview below uses illustrative records. I'm glad to walk through the code and design in an interview."
+access: "Built for university research groups. The preview uses illustrative records. Happy to walk through the architecture."
 tech: ['Python', 'Selenium', 'SQLite', 'Amazon Transcribe', 'Amazon Translate', 'Amazon S3', 'PyMuPDF', 'Google Speech-to-Text', 'Azure Speech', 'Deepgram Nova-2', 'NeuralSpace', 'Whisper']
 summary: "Restartable speech and archival pipelines transforming 200+ hours of Hindi campaign audio and 1951–2024 parliamentary PDFs into auditable research datasets."
 contribution: "Led six engine ASR benchmarking at CU Studio Lab, built the AWS speech pipeline at CU IBS, and engineered Princeton’s fault tolerant parliamentary scraper and normalization stack."

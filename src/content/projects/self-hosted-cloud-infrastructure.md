@@ -13,4 +13,4 @@ contribution: 'Provisioning automation with availability-domain retry logic, int
 
 Personal hybrid infrastructure spanning local TrueNAS SCALE / Docker nodes and a Terraform-managed Oracle Cloud A1 instance, with automated retry deployment across availability domains when ARM capacity is constrained.
 
-Runs a self-hosted AI gateway (`LiteLLM` routing across local `Ollama` and hosted models), `Open WebUI` backed by `PostgreSQL + pgvector`, and `n8n` automation—isolating database traffic on internal Docker networks with private Tailscale access.
+Runs a self-hosted AI gateway (`LiteLLM` routing across local `Ollama` and hosted models), `Open WebUI` backed by `PostgreSQL + pgvector`, and `n8n` automation, isolating database traffic on internal Docker networks with private Tailscale access.

@@ -1,6 +1,6 @@
 ---
 organization: 'Princeton University'
-title: 'Research Assistant, Data Engineering — Indian Parliamentary Data'
+title: 'Research Assistant, Data Engineering: Indian Parliamentary Data'
 period: 'January 15, 2025 – May 2026'
 order: 2
 visibility: 'public'

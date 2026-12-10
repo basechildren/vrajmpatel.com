@@ -34,7 +34,7 @@ const staticPages: Record<string, OgEntry> = {
       "M.S. Computer Science + M.E. Engineering Management · Boulder, Colorado",
   },
   brief: {
-    title: "Recruiter Brief — Vraj Patel",
+    title: "Recruiter Brief | Vraj Patel",
     description:
       "60-second overview of role fit, technical stack, quantified outcomes, and resumes.",
   },

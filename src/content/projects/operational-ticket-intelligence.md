@@ -9,7 +9,7 @@ topology: 'ticket-ops'
 privateRepo: true
 access: "The code stays private because the system runs on a live internal help desk at CU Boulder IBS. The interactive preview below uses made-up tickets, and every number on this page comes from the internal evaluation. I'm glad to walk through the code and design in an interview."
 tech: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'OpenShift (AWS ROSA)', 'SQLAlchemy', 'Recharts', 'PyTorch / BERT', 'Docker']
-summary: "A support-operations platform combining source reconciliation, advisory BERT ticket routing, and low-payload workload analytics behind human-in-the-loop controls."
+summary: "An IT and HR operations platform live on OpenShift at CU Boulder IBS that unifies 10,000+ Freshdesk tickets, routes them with reviewed rules plus staff confirmed model suggestions (BERT reached 82.6% accuracy in offline testing), and turns the history into workload analytics and Spotify Wrapped style stats for the director's institute wide updates."
 contribution: "Sole architect across FastAPI ingestion, PostgreSQL state modeling, BERT/XGBoost model evaluation, React/Recharts analytics, and fail-closed write controls."
 setting: 'Internal engineering · CU Boulder IBS'
 settingLabel: 'Institute of Behavioral Science'
@@ -45,7 +45,7 @@ systemPath:
     purpose: 'Training happens offline from versioned snapshots, and a new model reaches routing only through a reviewed, checksummed release.'
     technical: 'Encoders train on the university GPU cluster or a local machine, never inside the web app, and the serving image never contains PyTorch. A promotion gate rejects a staged model that misses the macro-F1 floor, regresses accuracy or any class by more than its tolerance, drops a class, lacks temporal-holdout metrics, or exceeds CPU latency and memory budgets. A manifest records provenance, library versions, metrics, and a SHA-256 for every file; the image build and app startup both verify it and fail closed, and admins can only switch between releases already in the image.'
 overview:
-  problem: "Support teams need accurate workload analytics and intelligent ticket triage across years of shifting tickets—without letting stale records or uncertain model predictions mutate external helpdesk state."
+  problem: "Support teams need accurate workload analytics and intelligent ticket triage across years of shifting tickets, without letting stale records or uncertain model predictions mutate external helpdesk state."
   built: "At CU Boulder’s Institute of Behavioral Science, I architected the FastAPI, PostgreSQL, and React/TypeScript platform unifying incremental Freshdesk reconciliation, advisory BERT routing evaluation, lifecycle-aware analytics, and fail-closed delivery guards."
 ---
 
@@ -53,7 +53,7 @@ overview:
 
 Rebuilding the canonical database yielded **10,399 canonical tickets** (`10,038` labeled), **35,001 conversations**, and **1,525 attachment metadata rows** with verified foreign keys, historical retention, and reconciled source IDs.
 
-Applying strict lifecycle, provenance, text-quality, group-policy, and minimum-support eligibility gates narrowed the supervised routing set to **6,137 training tickets** across seven destination queues. A fine-tuned BERT routing candidate reached **82.63% sealed-test accuracy** and **0.7563 macro-F1**—outperforming the prior XGBoost baseline by **+3.11 accuracy points** and **+5.36 macro-F1 points** while staying decoupled from production serving until operational release gates are met.
+Applying strict lifecycle, provenance, text-quality, group-policy, and minimum-support eligibility gates narrowed the supervised routing set to **6,137 training tickets** across seven destination queues. A fine-tuned BERT routing candidate reached **82.63% sealed-test accuracy** and **0.7563 macro-F1**, outperforming the prior XGBoost baseline by **+3.11 accuracy points** and **+5.36 macro-F1 points** while staying decoupled from production serving until operational release gates are met.
 
 <h2 id="current-operating-data">Reconciled corpus snapshot</h2>
 

@@ -13,10 +13,10 @@ import BrandIcon from "../components/BrandIcon.astro";
 ---
 
 <BaseLayout
-  title="Recruiter Brief — Vraj Patel"
+  title="Recruiter Brief | Vraj Patel"
   description="60-second executive brief for technical recruiters and hiring managers: target roles, technical stack, flagship systems, Space Force/L3Harris research, and tailored resumes."
   ogImage="/og/brief.png"
-  ogImageAlt="Recruiter Brief — Vraj Patel"
+  ogImageAlt="Recruiter Brief | Vraj Patel"
 >
   <article class="recruiter-brief">
     <header>
@@ -106,7 +106,7 @@ import BrandIcon from "../components/BrandIcon.astro";
                 <p>{entry.data.contribution}</p>
                 {entry.data.proof?.[0] && (
                   <p class="brief-evidence">
-                    <strong>{entry.data.proof[0].value}</strong> — {entry.data.proof[0].label}
+                    <strong>{entry.data.proof[0].value}</strong>: {entry.data.proof[0].label}
                   </p>
                 )}
               </div>
@@ -129,7 +129,7 @@ import BrandIcon from "../components/BrandIcon.astro";
               Built Isolation Forest &amp; LSTM anomaly models on simulated NASA NOS3 satellite telemetry mapped to SPARTA and MITRE ATT&amp;CK.
             </p>
             <p class="brief-evidence">
-              <strong>U.S. Space Force &amp; defense briefing</strong> — Co-presented in Colorado Springs to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman &amp; CrowdStrike.
+              <strong>U.S. Space Force &amp; defense briefing</strong>. Co-presented in Colorado Springs to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman &amp; CrowdStrike.
             </p>
           </div>
         </li>
@@ -179,10 +179,10 @@ import BrandIcon from "../components/BrandIcon.astro";
     <section class="brief-education" aria-labelledby="brief-education">
       <h2 id="brief-education" class="section-title">Education</h2>
       <p>
-        <strong>{profile.education}</strong> — University of Colorado Boulder ({profile.graduation}).
+        <strong>{profile.education}</strong>, University of Colorado Boulder ({profile.graduation}).
       </p>
       <p>
-        <strong>{profile.undergraduate.degree}</strong> — {profile.undergraduate.institution} ({profile.undergraduate.date}) · {profile.undergraduate.honors}.
+        <strong>{profile.undergraduate.degree}</strong>, {profile.undergraduate.institution} ({profile.undergraduate.date}) · {profile.undergraduate.honors}.
       </p>
     </section>
 

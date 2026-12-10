@@ -42,22 +42,22 @@ systemPath:
     technical: 'Raw media, intermediate transcripts/PDF text, and standardized mappings live in distinct layers so researchers can verify edge cases and resume interrupted batches cleanly.'
 overview:
   problem: "Political-science archives combine noisy regional-language rally audio, fragile paginated web portals, scanned multi-decade PDFs, and shifting ministry names. One network drop or opaque transformation can invalidate days of data collection."
-  built: "Across three connected research appointments—CU Boulder Studio Lab, CU Boulder IBS, and Princeton University—I benchmarked six speech engines, shipped the production AWS Hindi speech pipeline, and built Princeton’s resumable archival ingestion and PDF normalization system."
+  built: "Across three connected research appointments at CU Boulder Studio Lab, CU Boulder IBS, and Princeton University, I benchmarked six speech engines, shipped the production AWS Hindi speech pipeline, and built Princeton’s resumable archival ingestion and PDF normalization system."
 ---
 
 ## Studio Lab: 6-engine evaluation phase
 
-At CU Boulder’s Studio Lab (Jan–Apr 2024), I designed Word Error Rate (WER) benchmarks across **six Hindi speech-to-text engines**—Amazon Transcribe, Google Speech-to-Text, Azure Speech, Deepgram Nova-2, NeuralSpace, and Whisper—alongside parallel translation comparisons across Google Cloud Translation, Amazon Translate, and Azure Translator. Evaluating domain adaptation for Indian political names and regional vocabulary directly informed the choice of **Amazon Transcribe** for production.
+At CU Boulder’s Studio Lab (Jan–Apr 2024), I designed Word Error Rate (WER) benchmarks across **six Hindi speech-to-text engines** (Amazon Transcribe, Google Speech-to-Text, Azure Speech, Deepgram Nova-2, NeuralSpace, and Whisper), alongside parallel translation comparisons across Google Cloud Translation, Amazon Translate, and Azure Translator. Evaluating domain adaptation for Indian political names and regional vocabulary directly informed the choice of **Amazon Transcribe** for production.
 
 <h2 id="ibs-production-speech-pipeline-2024">IBS: production speech pipeline</h2>
 
-Under my concurrent research appointment at CU Boulder IBS, I built the end-to-end AWS speech pipeline spanning **2014, 2019, and 2024** campaign rallies—more than **300 speeches** and **200+ hours (`40+ GB`)** of audio in total. Audio was resampled to 16 kHz WAV, staged in Amazon S3 with a resumable job manifest, and processed through Amazon Transcribe and byte-chunked Amazon Translate. The 2024 corpus alone transcribed and translated **181 of 182 collected speeches (~110 hours)** for roughly **$216 total AWS spend (~$0.03 per audio-minute)**.
+Under my concurrent research appointment at CU Boulder IBS, I built the end-to-end AWS speech pipeline spanning **2014, 2019, and 2024** campaign rallies: more than **300 speeches** and **200+ hours (`40+ GB`)** of audio in total. Audio was resampled to 16 kHz WAV, staged in Amazon S3 with a resumable job manifest, and processed through Amazon Transcribe and byte-chunked Amazon Translate. The 2024 corpus alone transcribed and translated **181 of 182 collected speeches (~110 hours)** for roughly **$216 total AWS spend (~$0.03 per audio-minute)**.
 
 Training an Amazon Transcribe **custom language model** on roughly **110K words** of official Hindi transcripts cut Word Error Rate from **40.1% to 30.1%** on held-out evaluation audio. Transcripts were then reconciled back to source video metadata via fuzzy title matching.
 
 ## Princeton: parliamentary archive engineering
 
-Under a separate engineering appointment at **Princeton University** (Jan 2025–May 2026), I engineered collection and parsing workflows for **1951–2024** records from both chambers of India’s Parliament (**Lok Sabha**, the lower house, and **Rajya Sabha**, the upper house). Dynamic Selenium pagination was backed by **SQLite checkpoint tables** so multi-day runs resumed cleanly after interruptions—one retained checkpoint database captures **2,526 Lok Sabha debate records** spanning 1985–2024 (8th–18th Lok Sabha) as part of the wider archive.
+Under a separate engineering appointment at **Princeton University** (Jan 2025–May 2026), I engineered collection and parsing workflows for **1951–2024** records from both chambers of India’s Parliament (**Lok Sabha**, the lower house, and **Rajya Sabha**, the upper house). Dynamic Selenium pagination was backed by **SQLite checkpoint tables** so multi-day runs resumed cleanly after interruptions. One retained checkpoint database captures **2,526 Lok Sabha debate records** spanning 1985–2024 (8th–18th Lok Sabha) as part of the wider archive.
 
 Thousands of downloaded PDF statements were extracted with **PyMuPDF**, paired with OCR evaluation for older scanned pages, and mapped to a standardized ministry taxonomy using reviewable fuzzy matching.
 

@@ -13,4 +13,4 @@ contribution: 'End-to-end training pipeline for LoRA/QLoRA LLM adaptation and BE
 
 Academic NLP research project exploring intent classification and domain-adapted generation across **53,000+ text samples**. Fine-tuned **LLaMA 3.2 1B** with **LoRA / QLoRA** via Unsloth and trained BERT-family classifiers reaching **0.79 macro-F1** on aggregated research datasets.
 
-Explicitly scoped as an academic ML research pipeline—not a diagnostic, treatment, or clinical-decision tool.
+Explicitly scoped as an academic ML research pipeline, not a diagnostic, treatment, or clinical-decision tool.

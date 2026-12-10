@@ -7,7 +7,7 @@ presentation: 'code'
 visibility: 'public'
 tech: ['TensorFlow', 'Keras Tuner', 'scikit-learn', 'SHAP', 'Pandas', 'NumPy']
 github: 'https://github.com/PatVraj/Classifying-Diabetes/tree/main'
-summary: 'Built SVM (74.8%) and Hyperband-tuned Keras neural network (75.5%) plus SHAP DeepExplainer analysis on a balanced 70,692-row CDC BRFSS sample—cutting tuning compute ~40%.'
+summary: 'Built SVM (74.8%) and Hyperband-tuned Keras neural network (75.5%) plus SHAP DeepExplainer analysis on a balanced 70,692-row CDC BRFSS sample, cutting tuning compute ~40%.'
 contribution: 'Implemented coarse-to-fine SVM GridSearchCV, 133-trial Keras Tuner Hyperband search with early stopping, and SHAP DeepExplainer feature attribution.'
 ---
 

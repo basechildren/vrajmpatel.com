@@ -244,7 +244,7 @@ export function resumeMarkdown(variant: ResumeVariant) {
   );
   const projects = new Map(content.projects.map((entry) => [entry.id, entry]));
   return [
-    `# ${profile.name} — ${variant.label}`,
+    `# ${profile.name}: ${variant.label}`,
     "",
     `> ${variant.headline}`,
     "",

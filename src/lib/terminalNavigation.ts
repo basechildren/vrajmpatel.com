@@ -1,6 +1,6 @@
 import { animatedNavigation, getNavigationCommand } from "./siteNavigation";
 
-/** Non-blocking hover/focus breadcrumb preview — clicks always navigate immediately. */
+/** Non-blocking hover/focus breadcrumb preview; clicks always navigate immediately. */
 export function setupTerminalNavigation() {
   const header = document.querySelector<HTMLElement>(".site-header");
   const prompt = header?.querySelector<HTMLElement>("[data-header-prompt]");

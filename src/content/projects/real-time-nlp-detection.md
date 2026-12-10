@@ -13,4 +13,4 @@ contribution: 'Owned EDA, 5,000-term TF-IDF + 17 stylometric features, grid-sear
 
 In a five-person project filtering toxic posts via a Chrome extension and FastAPI service (24,783 labeled tweets; 2,479 held-out test examples), I owned the classical-ML track: exploratory analysis, a 5,000-term TF-IDF vocabulary paired with 17 engineered stylometric features, and grid-searched logistic regression, SVM, random forest, naive Bayes, and XGBoost baselines.
 
-XGBoost achieved **90.72% test accuracy**—within one point of teammates’ fine-tuned GPU BERT (`91.61%`) without GPU serving overhead—and serves as the default serialized model in the team’s FastAPI backend. Minority hateful-class recall remained `0.24`, documented as the primary target for class-reweighting follow-up.
+XGBoost achieved **90.72% test accuracy**, within one point of teammates’ fine-tuned GPU BERT (`91.61%`) without GPU serving overhead, and serves as the default serialized model in the team’s FastAPI backend. Minority hateful-class recall remained `0.24`, documented as the primary target for class-reweighting follow-up.

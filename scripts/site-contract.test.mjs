@@ -12,12 +12,11 @@ test("homepage and recruiter brief surface flagship engineering impact, skills, 
 
   assert.equal((homepage.match(/<h1\b/g) ?? []).length, 1);
   assert.match(homepage, /82\.63%/);
-  assert.match(homepage, /40\.1% → 30\.1% WER/);
+  assert.match(homepage, /40\.1% → 30\.1%/);
   assert.match(homepage, /Space Force/);
   assert.match(homepage, /Expected May 2028/);
   assert.match(homepage, /3\.84/);
   assert.match(homepage, /U\.S\. Citizen/);
-  assert.match(homepage, /Studio Lab · University of Colorado Boulder/);
   assert.match(homepage, /The Data Mine of the Rockies · Purdue University and L3Harris/);
   assert.match(homepage, /github\.com\/basechildren/);
   assert.match(homepage, /github\.com\/PatVraj/);

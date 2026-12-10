@@ -6,7 +6,7 @@ order: 3
 visibility: 'public'
 organizationMark: 'cu-boulder'
 context: 'Concurrent IBS research appointment'
-highlight: '200+ hrs Hindi AWS speech pipeline (40.1% → 30.1% WER CLM), 111K+ state legislative bills (40% fewer API calls), and PyTorch/ResNet50 vision research.'
+highlight: "Built the AWS pipeline that transcribed and translated 200+ hours of Hindi campaign speeches, alongside legislative-data and computer-vision research."
 relatedProject: "building-indian-parliamentary-datasets"
 ---
 

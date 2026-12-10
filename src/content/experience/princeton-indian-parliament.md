@@ -6,7 +6,7 @@ order: 2
 visibility: 'public'
 organizationMark: 'princeton'
 context: 'Parliamentary-data engineering · separate Princeton appointment'
-highlight: 'Fault-tolerant 1951–2024 parliamentary archive scraper (Lok Sabha & Rajya Sabha), resumable SQLite checkpoints, and PyMuPDF ministry normalization.'
+highlight: "Built resumable scrapers and PDF extraction that turn India's 1951–2024 parliamentary archives into research data."
 relatedProject: "building-indian-parliamentary-datasets"
 ---
 

@@ -5,7 +5,7 @@ period: 'May 2025 – Present'
 order: 1
 visibility: 'public'
 organizationMark: 'cu-boulder'
-highlight: 'FastAPI/React/PostgreSQL ticket platform (10.8K tickets), BERT routing (+5.36 macro-F1), 66% dashboard bundle cut, and AD offboarding automation.'
+highlight: "Building the institute's help-desk platform, its ML ticket routing, and endpoint automation."
 relatedProject: "operational-ticket-intelligence"
 ---
 

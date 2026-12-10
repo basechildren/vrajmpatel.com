@@ -25,7 +25,8 @@ const featured = (await getCollection("projects", ({ data }) => data.featured))
 
 const allExperience = (await getCollection("experience"))
   .filter(isPublicExperience)
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
 ---
 
 <BaseLayout

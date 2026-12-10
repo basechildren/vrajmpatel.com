@@ -6,7 +6,7 @@ order: 4
 visibility: 'public'
 organizationMark: 'purdue-l3harris'
 context: 'Purdue research program · L3Harris industry collaboration'
-highlight: 'Isolation Forest & LSTM cyberattack anomaly detection on simulated satellite telemetry; presented to U.S. Space Force, L3Harris, Lockheed Martin, Northrop Grumman & CrowdStrike.'
+highlight: "Built satellite cyberattack detectors with Purdue and L3Harris and presented them to the U.S. Space Force and defense engineers."
 poster: 'https://datamine.purdue.edu/posters/1-DMR_S25_Poster_L3_48-x-36-1.pdf'
 posterLabel: 'Spring 2025 research poster (PDF)'
 ---

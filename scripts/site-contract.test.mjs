@@ -89,6 +89,12 @@ test("flagship case studies render bespoke interactive previews and branching to
   assert.match(ticket, /04 OPERATOR CONSOLE/);
   assert.match(ticket, /05 POLICY GATE/);
   assert.match(ticket, /06 MODEL RELEASE/);
+  for (const page of [ticket, parliament, race]) {
+    assert.match(page, /data-figure[ >]/, "architecture figure must mount the animation engine");
+    assert.equal(page.match(/data-figure-stage/g)?.length, 2, "each figure needs a wide and a portrait stage");
+    assert.match(page, /data-figure-control/);
+    assert.match(page, /data-at="end"/);
+  }
   assert.doesNotMatch(ticket, /ph-no-capture/, "case study previews must remain observable by analytics");
 
   assert.match(parliament, /data-pipeline-preview/);

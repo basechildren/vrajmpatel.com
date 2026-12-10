@@ -61,7 +61,7 @@ const projects = defineCollection({
     systemPathLabel: z.string().optional(),
     systemPathHeading: z.string().optional(),
     systemPathDescription: z.string().optional(),
-    topology: z.enum(['ticket-ops', 'parliamentary', 'seemyrace', 'linear']).optional(),
+    topology: z.enum(['ticket-ops', 'parliamentary', 'seemyrace', 'leadpulse', 'linear']).optional(),
     /** A real system diagram, shown in place of the generated topology. */
     architectureImage: image().optional(),
     architectureAlt: z.string().optional(),

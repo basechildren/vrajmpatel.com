@@ -11,19 +11,19 @@ const { slug } = Astro.props;
 
 {
   slug === "operational-ticket-intelligence" && (
-    <div class="preview-card preview-card--ticket" aria-label="Operational Ticket Intelligence benchmark and policy preview">
+    <div class="preview-card preview-card--ticket" data-preview-motion aria-label="Operational Ticket Intelligence benchmark and policy preview">
       <div class="preview-chrome">
         <span class="preview-chrome-title">ticket-ops · eval &amp; guardrails</span>
-        <span class="preview-pill preview-pill--ok">Read-only guard</span>
+        <span class="preview-pill preview-pill--ok" data-pm="fade" style="--pm-i: 5">Read-only guard</span>
       </div>
       <div class="preview-body">
         <div class="preview-metrics-row">
-          <div class="preview-kpi">
+          <div class="preview-kpi" data-pm="rise" style="--pm-i: 0">
             <span class="preview-kpi-label">BERT sealed-test</span>
             <strong class="preview-kpi-value">82.63%</strong>
             <span class="preview-kpi-delta">+5.36 macro-F1 vs XGBoost</span>
           </div>
-          <div class="preview-kpi">
+          <div class="preview-kpi" data-pm="rise" style="--pm-i: 1">
             <span class="preview-kpi-label">Gzip chart payload</span>
             <strong class="preview-kpi-value">123 KB</strong>
             <span class="preview-kpi-delta">−66% from Plotly (361 KB)</span>
@@ -32,16 +32,16 @@ const { slug } = Astro.props;
         <div class="preview-bars" aria-hidden="true">
           <div class="preview-bar-row">
             <span>BERT candidate</span>
-            <div class="preview-bar-track"><div class="preview-bar-fill preview-bar-fill--accent" style="width: 82.6%" /></div>
+            <div class="preview-bar-track"><div class="preview-bar-fill preview-bar-fill--accent" data-pm="grow" style="width: 82.6%; --pm-i: 2" /></div>
             <strong>0.756 F1</strong>
           </div>
           <div class="preview-bar-row">
             <span>XGBoost baseline</span>
-            <div class="preview-bar-track"><div class="preview-bar-fill preview-bar-fill--muted" style="width: 74%" /></div>
+            <div class="preview-bar-track"><div class="preview-bar-fill preview-bar-fill--muted" data-pm="grow" style="width: 74%; --pm-i: 3" /></div>
             <strong>0.703 F1</strong>
           </div>
         </div>
-        <div class="preview-policy-strip">
+        <div class="preview-policy-strip" data-pm="fade" style="--pm-i: 4">
           <span>10,803 reconciled tickets</span>
           <span>35,001 conversations</span>
           <span>24.2 ms p50 read</span>
@@ -53,32 +53,32 @@ const { slug } = Astro.props;
 
 {
   slug === "building-indian-parliamentary-datasets" && (
-    <div class="preview-card preview-card--pipeline" aria-label="Indian Parliamentary Data ASR and checkpoint pipeline preview">
+    <div class="preview-card preview-card--pipeline" data-preview-motion aria-label="Indian Parliamentary Data ASR and checkpoint pipeline preview">
       <div class="preview-chrome">
         <span class="preview-chrome-title">parliament-etl · asr + sqlite</span>
-        <span class="preview-pill preview-pill--accent">200+ hrs · 1951–2024</span>
+        <span class="preview-pill preview-pill--accent" data-pm="fade" style="--pm-i: 6">200+ hrs · 1951–2024</span>
       </div>
       <div class="preview-body">
         <div class="preview-metrics-row">
-          <div class="preview-kpi">
+          <div class="preview-kpi" data-pm="rise" style="--pm-i: 0">
             <span class="preview-kpi-label">Hindi CLM Word Error Rate</span>
             <strong class="preview-kpi-value">40.1% → 30.1%</strong>
             <span class="preview-kpi-delta">−10.0 pts · 110K-word CLM</span>
           </div>
-          <div class="preview-kpi">
+          <div class="preview-kpi" data-pm="rise" style="--pm-i: 1">
             <span class="preview-kpi-label">AWS run efficiency</span>
             <strong class="preview-kpi-value">$0.03/min</strong>
             <span class="preview-kpi-delta">181 speeches · ~$216 spend</span>
           </div>
         </div>
         <div class="preview-stages" aria-hidden="true">
-          <span class="preview-stage preview-stage--done">S3 Manifest ✓</span>
-          <span class="preview-stage-arrow">→</span>
-          <span class="preview-stage preview-stage--done">SQLite Cursor ✓</span>
-          <span class="preview-stage-arrow">→</span>
-          <span class="preview-stage preview-stage--active">PyMuPDF + Fuzzy</span>
+          <span class="preview-stage preview-stage--done" data-pm="stage" style="--pm-i: 2">S3 Manifest ✓</span>
+          <span class="preview-stage-arrow" data-pm="arrow" style="--pm-i: 3">→</span>
+          <span class="preview-stage preview-stage--done" data-pm="stage" style="--pm-i: 4">SQLite Cursor ✓</span>
+          <span class="preview-stage-arrow" data-pm="arrow" style="--pm-i: 5">→</span>
+          <span class="preview-stage preview-stage--active" data-pm="stage" style="--pm-i: 6">PyMuPDF + Fuzzy</span>
         </div>
-        <div class="preview-policy-strip">
+        <div class="preview-policy-strip" data-pm="fade" style="--pm-i: 7">
           <span>6 ASR engines evaluated</span>
           <span>2,526 Lok Sabha checkpoint</span>
         </div>
@@ -89,7 +89,7 @@ const { slug } = Astro.props;
 
 {
   slug === "full-stack-biometric-marathon" && (
-    <figure class="preview-card preview-card--product">
+    <figure class="preview-card preview-card--product" data-preview-motion>
       <div class="preview-chrome">
         <span class="preview-chrome-title">seemyrace.ecolocate.org</span>
       </div>
@@ -105,6 +105,7 @@ const { slug } = Astro.props;
         aria-label="Open SeeMyRace live production website (opens in a new tab)"
       >
         <Image
+          data-pm="zoom"
           src={seeMyRacePoster}
           alt="SeeMyRace live production web application homepage"
           width={2760}
@@ -123,6 +124,10 @@ const { slug } = Astro.props;
     </figure>
   )
 }
+
+<script>
+  import "../lib/preview-motion";
+</script>
 
 <style>
   .preview-card {
@@ -313,6 +318,62 @@ const { slug } = Astro.props;
     .preview-bar-track {
       grid-column: 1 / -1;
       order: 3;
+    }
+  }
+  /*
+   * Play-once entrance, driven by preview-motion.ts. Only transform and opacity move,
+   * so it stays on the compositor. Without JS, or with reduced motion, nothing is
+   * hidden: the attribute is only added when the animation can run.
+   */
+  [data-preview-motion="play"] [data-pm] {
+    transition:
+      opacity 900ms var(--ease-out),
+      transform 1100ms var(--ease-out);
+    transition-delay: calc(var(--pm-i, 0) * 170ms + 120ms);
+  }
+  /* Start states stay partly visible, so a card never reads as empty while it waits. */
+  [data-preview-motion="pending"] [data-pm="rise"] {
+    opacity: 0.35;
+    transform: translateY(8px);
+  }
+  [data-preview-motion="pending"] [data-pm="fade"],
+  [data-preview-motion="pending"] [data-pm="arrow"] {
+    opacity: 0.3;
+  }
+  [data-preview-motion="pending"] [data-pm="arrow"] {
+    transform: translateX(-4px);
+  }
+  [data-preview-motion] [data-pm="grow"] {
+    transform-origin: left center;
+  }
+  [data-preview-motion="play"] [data-pm="grow"] {
+    transition-duration: 900ms, 1400ms;
+  }
+  [data-preview-motion="pending"] [data-pm="grow"] {
+    transform: scaleX(0);
+  }
+  [data-preview-motion="pending"] [data-pm="stage"] {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  [data-preview-motion="play"] [data-pm="zoom"] {
+    transition-duration: 1200ms, 1800ms;
+    transition-delay: 0ms;
+  }
+  [data-preview-motion="pending"] [data-pm="zoom"] {
+    opacity: 0.55;
+    transform: scale(1.04);
+  }
+  /* The active stage settles with one soft ring once the flow reaches it. */
+  [data-preview-motion="play"] .preview-stage--active[data-pm] {
+    animation: preview-ring 1400ms var(--ease-out) calc(var(--pm-i, 0) * 170ms + 700ms) 1 both;
+  }
+  @keyframes preview-ring {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent);
     }
   }
 </style>

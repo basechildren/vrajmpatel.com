@@ -34,7 +34,7 @@
         "sync": "Designed incremental source reconciliation with durable watermarks, idempotent upserts, lifecycle aware records, and fail closed readiness checks.",
         "bert": "Trained an unreleased BERT routing candidate on 6,137 tickets: 82.63% sealed test accuracy and 0.7563 macro-F1, above the prior XGBoost baseline by 3.11 and 5.36 points.",
         "boundary": "Keep model predictions advisory, with provenance, human review, separate training/serving paths, and runtime controls around external updates.",
-        "analytics": "Reduced the analytics visualization payload from 361 KB to 123 KB gzip (66%) by replacing Plotly with Recharts and accessible chart tables.",
+        "analytics": "Made the analytics dashboards 66% lighter by replacing Plotly with Recharts and accessible chart tables.",
         "cohorts": "Separate source intake from reportable workload and training eligibility; the dated 10,803 ticket snapshot yielded 6,487 eligible records across seven routing classes.",
         "automation": "Automated Active Directory offboarding with PowerShell, reducing typical group cleanup effort from about 15 minutes to under one minute per user.",
         "delivery": "Containerized the platform for CU's Red Hat OpenShift environment and am integrating Microsoft Entra ID single sign on for internal access."

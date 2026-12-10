@@ -18,8 +18,8 @@ status: "Active internal development · read only Freshdesk integration"
 proof:
   - value: "82.63% acc · +5.36 F1"
     label: "Finetuned BERT routing candidate vs prior XGBoost baseline on 6,137 labeled tickets (sealed test set)."
-  - value: "66% smaller bundle"
-    label: "Cut visualization payload from 361 KB to 123 KB gzip (61% raw) by migrating Plotly to Recharts; snapshot reads under 25 ms p50 and 50 ms p95."
+  - value: "66% lighter dashboards"
+    label: "Replaced Plotly with Recharts and added an accessible data table behind every chart; snapshot reads under 25 ms p50 and 50 ms p95."
   - value: "10,000+ tickets"
     label: "Reconciled Freshdesk corpus spanning 4 years, 35,000+ conversations, and 1,500+ attachment records."
 systemPathLabel: 'System topology'
@@ -37,7 +37,7 @@ systemPath:
     technical: 'Rules are measured against real tickets before they are accepted and never override a person. The served model is an ONNX INT8 encoder with a traditional LightGBM/XGBoost/linear fallback; if nothing can serve, the API returns no_prediction instead of a guessed label. Prediction logs are immutable, and correctness is computed by joining each one to the latest trusted label (human decision first, then the group Freshdesk held at resolution). Model and rule output are never treated as ground truth or recycled into training unless a person verifies them.'
   - title: 'Operator console and analytics'
     purpose: 'React/TypeScript views unify the prediction review queue, the labeling workspace, workload dashboards, and audit provenance.'
-    technical: 'Approving a suggestion records a routing decision and queues it for delivery; it never writes to the help desk directly. Corrections flow back into the ledger as trusted human labels, and the labeling queue prioritizes the tickets the model is least sure about. Migrating from Plotly to Recharts with accessible fallback tables cut visualization assets from 1.07 MB to 415 KB raw (361 KB to 123 KB gzip) while keeping busiest weekdays and peak hours independently inspectable. The server enforces four roles; the browser only hides what a role cannot use.'
+    technical: 'Approving a suggestion records a routing decision and queues it for delivery; it never writes to the help desk directly. Corrections flow back into the ledger as trusted human labels, and the labeling queue prioritizes the tickets the model is least sure about. Migrating from Plotly to Recharts with accessible fallback tables made the dashboards 66% lighter while keeping busiest weekdays and peak hours independently inspectable. The server enforces four roles; the browser only hides what a role cannot use.'
   - title: 'Fail closed delivery controls'
     purpose: 'An external write needs an explicit approval and a runtime policy clearance, and production is pinned to read only.'
     technical: 'Read only mode, disabled auto push, and a daily push cap of zero are locked in the deployment manifest, so a credential alone never enables writes. When an operator deliberately promotes a rule, delivery still enforces the daily budget, batch limits, blocked destination groups, dry run validation, bounded retries with backoff into a dead letter state, supersession of stale approvals, and a final lifecycle check that skips tickets already closed, merged, or deleted.'
@@ -77,7 +77,7 @@ In the August 27, 2026 local PostgreSQL snapshot (covering October 4, 2022 throu
 
 ## Operational evidence
 
-Replacing Plotly with Recharts and accessible chart tables trimmed analytics bundle weight by **61% raw (`1.07 MB → 415 KB`)** and **66% gzip (`361 KB → 123 KB`)**, while separating raw intake from reportable workload and exposing busiest weekdays and peak hours independently.
+Replacing Plotly with Recharts and accessible chart tables made the analytics dashboards **66% lighter**, while separating raw intake from reportable workload and exposing busiest weekdays and peak hours independently.
 
 Across the first **248 authenticated requests** logged against the persisted analytics snapshot endpoint inside the Docker Compose service container, server side response time measured **24.2 ms p50** and **45.8 ms p95**.
 

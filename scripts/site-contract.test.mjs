@@ -11,8 +11,7 @@ test("homepage and recruiter brief surface flagship engineering impact, skills, 
   const [homepage, brief] = await Promise.all([readPage(), readPage("brief")]);
 
   assert.equal((homepage.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(homepage, /82\.63% acc/);
-  assert.match(homepage, /66% gzip cut/);
+  assert.match(homepage, /82\.63%/);
   assert.match(homepage, /40\.1% → 30\.1% WER/);
   assert.match(homepage, /Space Force/);
   assert.match(homepage, /Expected May 2028/);

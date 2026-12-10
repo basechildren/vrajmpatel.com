@@ -3,14 +3,12 @@ import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import portrait from "../assets/profile.jpg";
 import ExperienceItem from "../components/ExperienceItem.astro";
-import ProofGrid from "../components/ProofGrid.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ContactBlock from "../components/ContactBlock.astro";
 import BadgeMark from "../components/BadgeMark.astro";
 import FlagIcon from "../components/FlagIcon.astro";
 import BrandIcon from "../components/BrandIcon.astro";
 import { profile } from "../data/profile";
-import { proofPoints } from "../data/recruiter";
 import {
   isCaseStudy,
   isPublicExperience,
@@ -160,21 +158,6 @@ const allExperience = (await getCollection("experience"))
   </section>
 
   <section
-    id="impact"
-    class="page-section"
-    aria-labelledby="proof-heading"
-    data-track-section="engineering_impact"
-  >
-    <div data-reveal>
-      <p class="eyebrow">02 / Engineering impact</p>
-      <h2 id="proof-heading" class="section-title">
-        Measured outcomes in machine learning, systems, cloud, and security
-      </h2>
-    </div>
-    <ProofGrid items={proofPoints} columns={4} class="mt-6" />
-  </section>
-
-  <section
     id="experience"
     class="page-section"
     aria-labelledby="experience-heading"
@@ -182,7 +165,7 @@ const allExperience = (await getCollection("experience"))
   >
     <div class="section-heading" data-reveal>
       <div>
-        <p class="eyebrow">03 / Career</p>
+        <p class="eyebrow">02 / Career</p>
         <h2 id="experience-heading" class="section-title">
           Engineering and research appointments
         </h2>

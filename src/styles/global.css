@@ -1098,7 +1098,6 @@
   border-color: #334155;
 }
 
-.activity-text summary,
 #main article details > summary {
   min-height: 44px;
   padding-block: 0.55rem;
@@ -1106,37 +1105,6 @@
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
-}
-
-.activity-table-scroll {
-  max-height: 22rem;
-  overflow: auto;
-  margin-top: 0.85rem;
-}
-
-.activity-table-scroll table {
-  width: 100%;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  border-collapse: collapse;
-}
-
-.activity-table-scroll th,
-.activity-table-scroll td {
-  text-align: left;
-  padding: 0.7rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.activity-table-scroll th {
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.activity-table-scroll thead th {
-  position: sticky;
-  top: 0;
-  background: var(--surface);
 }
 
 #main article details[open] > summary {

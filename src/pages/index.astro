@@ -8,6 +8,7 @@ import ProjectCard from "../components/ProjectCard.astro";
 import ContactBlock from "../components/ContactBlock.astro";
 import BadgeMark from "../components/BadgeMark.astro";
 import FlagIcon from "../components/FlagIcon.astro";
+import BrandIcon from "../components/BrandIcon.astro";
 import { profile } from "../data/profile";
 import { proofPoints } from "../data/recruiter";
 import {
@@ -71,28 +72,29 @@ const allExperience = (await getCollection("experience"))
       <div class="hero-actions">
         <a
           href="/resume/"
-          class="button-primary"
+          class="button-primary hero-action"
           data-astro-prefetch
           data-ph-event="resume_clicked"
           data-ph-placement="hero"
         >
+          <BrandIcon name="resume" />
           View resumes
         </a>
         <a
           href={profile.linkedin}
-          class="button-secondary"
+          class="button-secondary hero-action"
           target="_blank"
           rel="noopener noreferrer"
           data-ph-event="social_profile_clicked"
           data-ph-network="linkedin"
           data-ph-placement="hero"
         >
+          <BrandIcon name="linkedin" />
           LinkedIn<span class="sr-only"> (opens in a new tab)</span>
-          <span aria-hidden="true">↗</span>
         </a>
         <a
           href={profile.githubProfiles[0].href}
-          class="button-secondary"
+          class="button-secondary hero-action"
           target="_blank"
           rel="noopener noreferrer"
           data-ph-event="social_profile_clicked"
@@ -100,8 +102,8 @@ const allExperience = (await getCollection("experience"))
           data-ph-account={profile.githubProfiles[0].accountKey}
           data-ph-placement="hero"
         >
+          <BrandIcon name="github" />
           GitHub<span class="sr-only"> (opens in a new tab)</span>
-          <span aria-hidden="true">↗</span>
         </a>
       </div>
 

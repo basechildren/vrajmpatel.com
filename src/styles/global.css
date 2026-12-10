@@ -354,6 +354,10 @@
   margin-top: 1.5rem;
 }
 
+.hero-actions .hero-action {
+  gap: 0.55rem;
+}
+
 @media (max-width: 419px) {
   .hero-actions .button-primary {
     flex: 1 0 100%;

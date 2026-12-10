@@ -9,6 +9,7 @@ const projects = (await getCollection("projects"))
   .filter(isPublicProject)
   .filter(isCaseStudy)
   .sort(sortProjects);
+import BrandIcon from "../components/BrandIcon.astro";
 ---
 
 <BaseLayout
@@ -37,11 +38,12 @@ const projects = (await getCollection("projects"))
           data-ph-variant="software"
           data-ph-placement="recruiter_brief"
         >
+          <BrandIcon name="resume" />
           Software Resume (PDF)
           <span class="sr-only"> (opens in a new tab)</span>
-          <span aria-hidden="true">↗</span>
         </a>
         <a href="/resume/" class="button-secondary" data-astro-prefetch>
+          <BrandIcon name="resume" />
           All 4 role resumes
         </a>
         <button type="button" class="text-link" data-print-brief hidden>
@@ -165,9 +167,9 @@ const projects = (await getCollection("projects"))
               data-ph-variant={variant.id}
               data-ph-placement="recruiter_brief_list"
             >
+              <BrandIcon name="resume" />
               {variant.label} ({variant.pages}p PDF)
               <span class="sr-only"> (opens in a new tab)</span>
-              <span aria-hidden="true">↗</span>
             </a>
           ))
         }
@@ -195,9 +197,9 @@ const projects = (await getCollection("projects"))
         data-ph-network="linkedin"
         data-ph-placement="recruiter_brief"
       >
+        <BrandIcon name="linkedin" />
         <span class="link-label">Message me on LinkedIn</span>
         <span class="sr-only"> (opens in a new tab)</span>
-        <span class="link-arrow link-arrow--up-right" aria-hidden="true">↗</span>
       </a>
       <p class="print-address">linkedin.com/in/vrajmp/ · www.vrajmpatel.com</p>
     </section>

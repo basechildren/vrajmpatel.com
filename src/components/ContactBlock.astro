@@ -1,5 +1,6 @@
 ---
 import { profile } from "../data/profile";
+import BrandIcon from "./BrandIcon.astro";
 
 interface Props {
   project?: string;
@@ -41,13 +42,14 @@ const onResumePage = Astro.url.pathname.startsWith("/resume");
       data-ph-placement="contact"
       data-ph-project={projectSlug}
     >
+      <BrandIcon name="linkedin" mono />
       Message on LinkedIn
       <span class="sr-only"> (opens in a new tab)</span>
-      <span aria-hidden="true">↗</span>
     </a>
     {
       !onResumePage && (
         <a href="/resume/" class="button-secondary" data-astro-prefetch>
+          <BrandIcon name="resume" />
           Choose a resume
         </a>
       )

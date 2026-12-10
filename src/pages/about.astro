@@ -72,15 +72,37 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
         <div>
           <dt>Current role</dt>
-          <dd>{profile.role} · {profile.employer.short}</dd>
+          <dd>{profile.role}, <span class="fact-chunk">CU Boulder IBS</span></dd>
         </div>
         <div>
           <dt>Graduate study</dt>
-          <dd>{profile.education} ({profile.graduation})</dd>
+          <dd>
+            {profile.education.split(" + ").map((degree) => (
+              <span class="fact-line">{degree}</span>
+            ))}
+            <span class="fact-line fact-detail">{profile.graduation}</span>
+            <span class="fact-line fact-detail">{profile.graduateGpa}</span>
+          </dd>
         </div>
         <div>
           <dt>Undergraduate</dt>
-          <dd>{profile.undergraduate.degree} ({profile.undergraduate.date}) · {profile.undergraduate.honors}</dd>
+          <dd>
+            <span class="fact-line">
+              {profile.undergraduate.degree.split(", ").map((part, index, parts) => (
+                <Fragment>
+                  {index > 0 && " "}
+                  <span class="fact-chunk">{part}{index < parts.length - 1 ? "," : ""}</span>
+                </Fragment>
+              ))}
+            </span>
+            <span class="fact-line fact-detail">{profile.undergraduate.date}</span>
+            <span class="fact-line fact-detail">
+              {profile.undergraduate.honors.split(" · ").slice(0, -1).join(" · ")}
+            </span>
+            <span class="fact-line fact-detail">
+              {profile.undergraduate.honors.split(" · ").at(-1)}
+            </span>
+          </dd>
         </div>
       </dl>
 
@@ -228,6 +250,23 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     font-size: 0.9rem;
     line-height: 1.55;
     color: var(--ink);
+  }
+  .fact-line {
+    display: block;
+  }
+  .fact-detail {
+    margin-top: 0.1rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .fact-chunk {
+    white-space: nowrap;
+  }
+  @media (min-width: 480px) and (max-width: 767px) {
+    .about-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem 2rem;
+    }
   }
   .about-quick-links {
     display: flex;

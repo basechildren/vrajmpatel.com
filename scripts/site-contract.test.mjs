@@ -98,7 +98,7 @@ test("flagship case studies render bespoke interactive previews and branching to
   assert.match(parliament, /data-pipeline-preview/);
   assert.match(parliament, /40\.1% → 30\.1%/);
   assert.match(parliament, /200\+ hours/);
-  assert.match(parliament, /2,526 Lok Sabha/);
+  assert.match(parliament, /2,500\+ Lok Sabha/);
   assert.match(parliament, /03 PRINCETON SCRAPER/);
 
   assert.match(race, /data-seemyrace-preview/);

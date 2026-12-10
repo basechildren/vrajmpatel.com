@@ -57,7 +57,7 @@ Training an Amazon Transcribe **custom language model** on roughly **110K words*
 
 ## Princeton: parliamentary archive engineering
 
-Under a separate engineering appointment at **Princeton University** (Jan 2025–May 2026), I engineered collection and parsing workflows for **1951–2024** records from both chambers of India’s Parliament (**Lok Sabha**, the lower house, and **Rajya Sabha**, the upper house). Dynamic Selenium pagination was backed by **SQLite checkpoint tables** so multiday runs resumed cleanly after interruptions. One retained checkpoint database captures **2,526 Lok Sabha debate records** spanning 1985–2024 (8th–18th Lok Sabha) as part of the wider archive.
+Under a separate engineering appointment at **Princeton University** (Jan 2025–May 2026), I engineered collection and parsing workflows for **1951–2024** records from both chambers of India’s Parliament (**Lok Sabha**, the lower house, and **Rajya Sabha**, the upper house). Dynamic Selenium pagination was backed by **SQLite checkpoint tables** so multiday runs resumed cleanly after interruptions. One retained checkpoint database captures **2,500+ Lok Sabha debate records** spanning 1985–2024 (8th–18th Lok Sabha) as part of the wider archive.
 
 Thousands of downloaded PDF statements were extracted with **PyMuPDF**, paired with OCR evaluation for older scanned pages, and mapped to a standardized ministry taxonomy using reviewable fuzzy matching.
 

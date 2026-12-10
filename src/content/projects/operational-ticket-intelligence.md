@@ -19,9 +19,9 @@ proof:
   - value: "82.63% acc · +5.36 F1"
     label: "Finetuned BERT routing candidate vs prior XGBoost baseline on 6,137 labeled tickets (sealed test set)."
   - value: "66% smaller bundle"
-    label: "Cut visualization payload from 361 KB to 123 KB gzip (61% raw) by migrating Plotly to Recharts; 24.2 ms p50 snapshot reads."
-  - value: "10,803 tickets"
-    label: "Reconciled Freshdesk corpus spanning 4 years, 35,001 conversations, and 1,525 attachment records."
+    label: "Cut visualization payload from 361 KB to 123 KB gzip (61% raw) by migrating Plotly to Recharts; snapshot reads under 25 ms p50 and 50 ms p95."
+  - value: "10,000+ tickets"
+    label: "Reconciled Freshdesk corpus spanning 4 years, 35,000+ conversations, and 1,500+ attachment records."
 systemPathLabel: 'System topology'
 systemPathHeading: 'How reconciliation, advisory ML, and delivery controls stay decoupled'
 systemPathDescription: 'Ingestion, durable state, advisory routing, human review, outbound policy, and model release are separate layers, each with one job and its own failure mode. Select any node to jump to its design rationale.'

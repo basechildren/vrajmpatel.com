@@ -30,7 +30,7 @@
       "organization": "CU Boulder | Institute of Behavioral Science",
       "period": "May 2025 - Present",
       "bullets": {
-        "platform": "Build a FastAPI, React/TypeScript, and PostgreSQL support operations platform around 10,803 reconciled Freshdesk tickets in the August 2026 snapshot.",
+        "platform": "Build a FastAPI, React/TypeScript, and PostgreSQL support operations platform with 10,000+ reconciled Freshdesk tickets.",
         "sync": "Designed incremental source reconciliation with durable watermarks, idempotent upserts, lifecycle aware records, and fail closed readiness checks.",
         "bert": "Trained an unreleased BERT routing candidate on 6,137 tickets: 82.63% sealed test accuracy and 0.7563 macro-F1, above the prior XGBoost baseline by 3.11 and 5.36 points.",
         "boundary": "Keep model predictions advisory, with provenance, human review, separate training/serving paths, and runtime controls around external updates.",

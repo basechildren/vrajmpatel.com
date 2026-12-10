@@ -13,8 +13,8 @@ export const proofPoints: readonly ProofPoint[] = [
     linkLabel: "Machine Learning",
   },
   {
-    value: "66% gzip cut · 24.2 ms p50",
-    label: "Replaced Plotly with Recharts (361 KB → 123 KB gzip) and persisted snapshots for fast dashboard reads.",
+    value: "66% gzip cut · < 25 ms p50",
+    label: "Replaced Plotly with Recharts (361 KB → 123 KB gzip) and persisted snapshots for dashboard reads under 50 ms p95.",
     href: "/projects/operational-ticket-intelligence/#operational-evidence",
     linkLabel: "Systems Design",
   },

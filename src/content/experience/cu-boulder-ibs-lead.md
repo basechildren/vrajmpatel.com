@@ -5,7 +5,6 @@ period: 'March 2023 – May 2025'
 order: 3
 visibility: 'public'
 organizationMark: 'cu-boulder'
-context: 'Concurrent IBS research appointment'
 highlight: "Built the AWS pipeline that transcribed and translated 200+ hours of Hindi campaign speeches, alongside legislative data and computer vision research."
 relatedProject: "building-indian-parliamentary-datasets"
 ---

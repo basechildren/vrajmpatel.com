@@ -5,7 +5,7 @@ period: 'January 15, 2025 – May 2026'
 order: 2
 visibility: 'public'
 organizationMark: 'princeton'
-context: 'Parliamentary data engineering · separate Princeton appointment'
+context: 'Parliamentary data engineering'
 highlight: "Built resumable scrapers and PDF extraction that turn India's 1951–2024 parliamentary archives into research data."
 relatedProject: "building-indian-parliamentary-datasets"
 ---

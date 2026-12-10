@@ -189,7 +189,7 @@ import BrandIcon from "../components/BrandIcon.astro";
     <section id="contact" class="brief-contact" aria-labelledby="contact-heading">
       <h2 id="contact-heading" class="section-title">Contact</h2>
       <a
-        class="text-link"
+        class="brief-contact-link"
         href={profile.linkedin}
         target="_blank"
         rel="noopener noreferrer"
@@ -197,8 +197,11 @@ import BrandIcon from "../components/BrandIcon.astro";
         data-ph-network="linkedin"
         data-ph-placement="recruiter_brief"
       >
-        <BrandIcon name="linkedin" />
-        <span class="link-label">Message me on LinkedIn</span>
+        <BrandIcon name="linkedin" size={32} />
+        <span class="brief-contact-text">
+          <span class="brief-contact-label">Message me on LinkedIn</span>
+          <span class="brief-contact-handle">{profile.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</span>
+        </span>
         <span class="sr-only"> (opens in a new tab)</span>
       </a>
       <p class="print-address">linkedin.com/in/vrajmp/ · www.vrajmpatel.com</p>

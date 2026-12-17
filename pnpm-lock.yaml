@@ -36,8 +36,8 @@ importers:
         specifier: 0.42.0
         version: 0.42.0
       posthog-js:
-        specifier: 1.461.0
-        version: 1.461.0
+        specifier: 1.464.0
+        version: 1.464.0
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -512,14 +512,14 @@ packages:
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
-  '@posthog/browser-common@0.16.6':
-    resolution: {integrity: sha512-ZHOPpv1sOtq0r+JqWxAcoN7YghV83GmkShimDel5klFZ3h/SqyYvVAZqeeti6GnwmbZag+Cwmo7zJsyBdvR/yQ==}
+  '@posthog/browser-common@0.16.8':
+    resolution: {integrity: sha512-eB1X2g2Kv815L83t5IKTuu2euHzEH3tyjM1kKcLEBAEc5Y/dFnrPQjI8DEB8Bnx9f3URbRsiOdE4gY0d5epu8A==}
 
-  '@posthog/core@1.73.3':
-    resolution: {integrity: sha512-I9ubfhjJKSYHrVYHP5rlJlYi9CGWrfoLRlqkmHY2Pv+LdpXy69Xuc1d97jq3PkRvom3keBz90xIvvEt0ksC2Cg==}
+  '@posthog/core@1.73.6':
+    resolution: {integrity: sha512-GFyJdVwoit9nQ++AAejDMfYBn8bBP3ad1rOtsIGZCFwJaAZeJ1ZF19LOALkTd1W9etytlu5UT9NvT/5gvWW9vw==}
 
-  '@posthog/types@1.429.0':
-    resolution: {integrity: sha512-PjlCxurkPXpBjozGGR560r7qEfFXGQqYd5f2JHTH0Y5u9YCa6BJjSHQ1kt983pdBk27z/HLpSpxx3F4nvRmkSw==}
+  '@posthog/types@1.429.3':
+    resolution: {integrity: sha512-3Zsv3DD4qnoESOfVaPBOmfvtHuQ0cfVsQaQ7kS5FkjW+mzVm3wViKwwM34LXtSXABfOX1676x33RKyKCK3UC5Q==}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
@@ -1349,8 +1349,8 @@ packages:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
-  posthog-js@1.461.0:
-    resolution: {integrity: sha512-zX9gHPD7vIwKU9qoOtsn0Q+Eu6gQ1NmT2W8yyOoDBvRsERJrYmj19JDe6GSWS1mZdUQynFUtHqtLK6o1PArcgw==}
+  posthog-js@1.464.0:
+    resolution: {integrity: sha512-XVis2t3qV/X4vB35zyhtYskYDUaOQ1+M/YimXnZZEXg4NcTaF2V8hU2Z7fXHduLP1UvFPidwTlhPMcTRVd70EA==}
     peerDependencies:
       '@types/react': '>=16.8.0'
       react: '>=16.8.0'
@@ -1383,9 +1383,6 @@ packages:
 
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
-
-  query-selector-shadow-dom@1.0.1:
-    resolution: {integrity: sha512-lT5yCqEBgfoMYpf3F2xQRK7zEr1rhIIZuceDK6+xRkJQ4NMbHTwXqk4NkwDwQMNqXgG9r9fyHnzwNVs6zV5KRw==}
 
   radix3@1.1.2:
     resolution: {integrity: sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==}
@@ -2279,21 +2276,21 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@posthog/browser-common@0.16.6':
+  '@posthog/browser-common@0.16.8':
     dependencies:
-      '@posthog/core': 1.73.3
-      '@posthog/types': 1.429.0
+      '@posthog/core': 1.73.6
+      '@posthog/types': 1.429.3
       dompurify: 3.5.0
       fflate: 0.4.9
       preact: 10.29.8
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@posthog/core@1.73.3':
+  '@posthog/core@1.73.6':
     dependencies:
-      '@posthog/types': 1.429.0
+      '@posthog/types': 1.429.3
 
-  '@posthog/types@1.429.0': {}
+  '@posthog/types@1.429.3': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
@@ -3077,16 +3074,15 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  posthog-js@1.461.0:
+  posthog-js@1.464.0:
     dependencies:
-      '@posthog/browser-common': 0.16.6
-      '@posthog/core': 1.73.3
-      '@posthog/types': 1.429.0
+      '@posthog/browser-common': 0.16.8
+      '@posthog/core': 1.73.6
+      '@posthog/types': 1.429.3
       core-js: 3.51.0
       dompurify: 3.5.0
       fflate: 0.4.9
       preact: 10.29.8
-      query-selector-shadow-dom: 1.0.1
       web-vitals: 6.2.3
       web-vitals-soft-navs: web-vitals@6.2.1
     transitivePeerDependencies:
@@ -3101,8 +3097,6 @@ snapshots:
   process-ancestry@0.1.0: {}
 
   property-information@7.2.0: {}
-
-  query-selector-shadow-dom@1.0.1: {}
 
   radix3@1.1.2: {}
 
